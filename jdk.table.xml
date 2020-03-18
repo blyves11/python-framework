@@ -1,0 +1,406 @@
+<application>
+  <component name="ProjectJdkTable">
+    <jdk version="2">
+      <name value="Python 3.5 (fieldSim)" />
+      <type value="Python SDK" />
+      <version value="Python 3.5.4" />
+      <homePath value="C:\Users\blyve\Envs\fieldSim\Scripts\python3.exe" />
+      <roots>
+        <classPath>
+          <root type="composite">
+            <root url="file://C:/Program Files (x86)/CambridgeSoft/ChemOffice2015/ChemScript/Lib" type="simple" />
+            <root url="file://$USER_HOME$/Envs/fieldSim/Lib" type="simple" />
+            <root url="file://$USER_HOME$/Envs/fieldSim/Scripts" type="simple" />
+            <root url="file://$USER_HOME$/AppData/Local/Programs/Python/Python35/Lib" type="simple" />
+            <root url="file://$USER_HOME$/AppData/Local/Programs/Python/Python35/DLLs" type="simple" />
+            <root url="file://$USER_HOME$/Envs/fieldSim" type="simple" />
+            <root url="file://$USER_HOME$/Envs/fieldSim/Lib/site-packages" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/auxiliaries_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/materials_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/tools_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/models_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/simulation_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/Moloreader_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/image_processing_pkg" type="simple" />
+            <root url="file://$USER_HOME$/.PyCharmCE2018.3/system/python_stubs/-942545381" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/python-skeletons" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/stdlib/3" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/stdlib/2and3" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/third_party/3" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/third_party/2and3" type="simple" />
+          </root>
+        </classPath>
+        <sourcePath>
+          <root type="composite" />
+        </sourcePath>
+      </roots>
+      <additional ASSOCIATED_PROJECT_PATH="$USER_HOME$/Documents/PHD/Focal-molography/focalmolography" />
+    </jdk>
+    <jdk version="2">
+      <name value="Python 3.5 (fieldSim) (2)" />
+      <type value="Python SDK" />
+      <version value="Python 3.5.4" />
+      <homePath value="C:\Users\blyve\Envs\fieldSim\Scripts\python3.exe" />
+      <roots>
+        <classPath>
+          <root type="composite">
+            <root url="file://C:/Program Files (x86)/CambridgeSoft/ChemOffice2015/ChemScript/Lib" type="simple" />
+            <root url="file://$USER_HOME$/Envs/fieldSim/Lib" type="simple" />
+            <root url="file://$USER_HOME$/Envs/fieldSim/Scripts" type="simple" />
+            <root url="file://$USER_HOME$/AppData/Local/Programs/Python/Python35/Lib" type="simple" />
+            <root url="file://$USER_HOME$/AppData/Local/Programs/Python/Python35/DLLs" type="simple" />
+            <root url="file://$USER_HOME$/Envs/fieldSim" type="simple" />
+            <root url="file://$USER_HOME$/Envs/fieldSim/Lib/site-packages" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/auxiliaries_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/models_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/materials_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/farfield_Bragg_pkg" type="simple" />
+            <root url="file://$USER_HOME$/.PyCharmCE2018.3/system/python_stubs/-942545381" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/python-skeletons" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/stdlib/3" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/stdlib/2and3" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/third_party/3" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/third_party/2and3" type="simple" />
+          </root>
+        </classPath>
+        <sourcePath>
+          <root type="composite" />
+        </sourcePath>
+      </roots>
+      <additional ASSOCIATED_PROJECT_PATH="$USER_HOME$/Documents/PHD/Focal-molography/focalmolography" />
+    </jdk>
+    <jdk version="2">
+      <name value="Python 3.5" />
+      <type value="Python SDK" />
+      <version value="Python 3.5.4" />
+      <homePath value="C:\Users\blyve\AppData\Local\Programs\Python\Python35\python.exe" />
+      <roots>
+        <classPath>
+          <root type="composite">
+            <root url="file://C:/Program Files (x86)/CambridgeSoft/ChemOffice2015/ChemScript/Lib" type="simple" />
+            <root url="file://$USER_HOME$/AppData/Local/Programs/Python/Python35/DLLs" type="simple" />
+            <root url="file://$USER_HOME$/AppData/Local/Programs/Python/Python35/Lib" type="simple" />
+            <root url="file://$USER_HOME$/AppData/Local/Programs/Python/Python35" type="simple" />
+            <root url="file://$USER_HOME$/AppData/Local/Programs/Python/Python35/Lib/site-packages" type="simple" />
+            <root url="file://$USER_HOME$/.PyCharmCE2018.3/system/python_stubs/1481213798" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/python-skeletons" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/stdlib/3" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/stdlib/2and3" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/third_party/3" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/third_party/2and3" type="simple" />
+          </root>
+        </classPath>
+        <sourcePath>
+          <root type="composite" />
+        </sourcePath>
+      </roots>
+      <additional />
+    </jdk>
+    <jdk version="2">
+      <name value="Python 3.5 (fieldSim) (3)" />
+      <type value="Python SDK" />
+      <version value="Python 3.5.4" />
+      <homePath value="C:\Users\blyve\Envs\fieldSim\Scripts\python3.exe" />
+      <roots>
+        <classPath>
+          <root type="composite">
+            <root url="file://C:/Program Files (x86)/CambridgeSoft/ChemOffice2015/ChemScript/Lib" type="simple" />
+            <root url="file://$USER_HOME$/Envs/fieldSim/Lib" type="simple" />
+            <root url="file://$USER_HOME$/Envs/fieldSim/Scripts" type="simple" />
+            <root url="file://$USER_HOME$/AppData/Local/Programs/Python/Python35/Lib" type="simple" />
+            <root url="file://$USER_HOME$/AppData/Local/Programs/Python/Python35/DLLs" type="simple" />
+            <root url="file://$USER_HOME$/Envs/fieldSim" type="simple" />
+            <root url="file://$USER_HOME$/Envs/fieldSim/Lib/site-packages" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/auxiliaries_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/materials_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/farfield_Bragg_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/tools_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/models_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/simulation_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/Moloreader_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/image_processing_pkg" type="simple" />
+            <root url="file://$USER_HOME$/.PyCharmCE2018.3/system/python_stubs/-942545381" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/python-skeletons" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/stdlib/3" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/stdlib/2and3" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/third_party/3" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/third_party/2and3" type="simple" />
+          </root>
+        </classPath>
+        <sourcePath>
+          <root type="composite" />
+        </sourcePath>
+      </roots>
+      <additional ASSOCIATED_PROJECT_PATH="$USER_HOME$/Documents/PHD/Focal-molography/focalmolography" />
+    </jdk>
+    <jdk version="2">
+      <name value="Python 3.5 (fieldSim) (4)" />
+      <type value="Python SDK" />
+      <version value="Python 3.5.4" />
+      <homePath value="C:\Users\blyve\Envs\fieldSim\Scripts\python3.exe" />
+      <roots>
+        <classPath>
+          <root type="composite">
+            <root url="file://C:/Program Files (x86)/CambridgeSoft/ChemOffice2015/ChemScript/Lib" type="simple" />
+            <root url="file://$USER_HOME$/Envs/fieldSim/Lib" type="simple" />
+            <root url="file://$USER_HOME$/Envs/fieldSim/Scripts" type="simple" />
+            <root url="file://$USER_HOME$/AppData/Local/Programs/Python/Python35/Lib" type="simple" />
+            <root url="file://$USER_HOME$/AppData/Local/Programs/Python/Python35/DLLs" type="simple" />
+            <root url="file://$USER_HOME$/Envs/fieldSim" type="simple" />
+            <root url="file://$USER_HOME$/Envs/fieldSim/Lib/site-packages" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/auxiliaries_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/models_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/materials_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/farfield_Bragg_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/simulation_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/tools_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/image_processing_pkg" type="simple" />
+            <root url="file://$USER_HOME$/.PyCharmCE2018.3/system/python_stubs/-942545381" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/python-skeletons" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/stdlib/3" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/stdlib/2and3" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/third_party/3" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/third_party/2and3" type="simple" />
+          </root>
+        </classPath>
+        <sourcePath>
+          <root type="composite" />
+        </sourcePath>
+      </roots>
+      <additional ASSOCIATED_PROJECT_PATH="$USER_HOME$/Documents/PHD/Focal-molography/focalmolography" />
+    </jdk>
+    <jdk version="2">
+      <name value="Python 3.5 (fieldSim) (5)" />
+      <type value="Python SDK" />
+      <version value="Python 3.5.4" />
+      <homePath value="C:\Users\blyve\Envs\fieldSim\Scripts\python3.exe" />
+      <roots>
+        <classPath>
+          <root type="composite">
+            <root url="file://C:/Program Files (x86)/CambridgeSoft/ChemOffice2015/ChemScript/Lib" type="simple" />
+            <root url="file://$USER_HOME$/Envs/fieldSim/Lib" type="simple" />
+            <root url="file://$USER_HOME$/Envs/fieldSim/Scripts" type="simple" />
+            <root url="file://$USER_HOME$/AppData/Local/Programs/Python/Python35/Lib" type="simple" />
+            <root url="file://$USER_HOME$/AppData/Local/Programs/Python/Python35/DLLs" type="simple" />
+            <root url="file://$USER_HOME$/Envs/fieldSim" type="simple" />
+            <root url="file://$USER_HOME$/Envs/fieldSim/Lib/site-packages" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/auxiliaries_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/materials_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/farfield_Bragg_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/tools_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/image_processing_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/models_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/simulation_pkg" type="simple" />
+            <root url="file://$USER_HOME$/.PyCharmCE2018.3/system/python_stubs/-942545381" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/python-skeletons" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/stdlib/3" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/stdlib/2and3" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/third_party/3" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/third_party/2and3" type="simple" />
+          </root>
+        </classPath>
+        <sourcePath>
+          <root type="composite" />
+        </sourcePath>
+      </roots>
+      <additional ASSOCIATED_PROJECT_PATH="$USER_HOME$/Documents/PHD/Focal-molography/focalmolography" />
+    </jdk>
+    <jdk version="2">
+      <name value="Python 2.7 (phasemask)" />
+      <type value="Python SDK" />
+      <version value="Python 2.7.15" />
+      <homePath value="C:\Users\blyve\Envs\phasemask\Scripts\python.exe" />
+      <roots>
+        <classPath>
+          <root type="composite">
+            <root url="file://C:/Program Files (x86)/CambridgeSoft/ChemOffice2015/ChemScript/Lib" type="simple" />
+            <root url="file://$USER_HOME$/Envs/phasemask/Lib" type="simple" />
+            <root url="file://$USER_HOME$/Envs/phasemask/Scripts" type="simple" />
+            <root url="file://C:/Python27/Lib" type="simple" />
+            <root url="file://C:/Python27/DLLs" type="simple" />
+            <root url="file://C:/Python27/Lib/lib-tk" type="simple" />
+            <root url="file://$USER_HOME$/Envs/phasemask" type="simple" />
+            <root url="file://$USER_HOME$/Envs/phasemask/Lib/site-packages" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/models_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/phase_mask_analyzer_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/auxiliaries_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/phase_mask_optimizer_pkg" type="simple" />
+            <root url="file://$USER_HOME$/.PyCharmCE2018.3/system/python_stubs/1630835592" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/python-skeletons" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/stdlib/2" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/stdlib/2and3" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/third_party/2" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/third_party/2and3" type="simple" />
+          </root>
+        </classPath>
+        <sourcePath>
+          <root type="composite" />
+        </sourcePath>
+      </roots>
+      <additional ASSOCIATED_PROJECT_PATH="$USER_HOME$/Documents/PHD/Focal-molography/focalmolography" />
+    </jdk>
+    <jdk version="2">
+      <name value="Python 3.5 (fieldSim) (6)" />
+      <type value="Python SDK" />
+      <version value="Python 3.5.4" />
+      <homePath value="C:\Users\blyve\Envs\fieldSim\Scripts\python3.exe" />
+      <roots>
+        <classPath>
+          <root type="composite">
+            <root url="file://C:/Program Files (x86)/CambridgeSoft/ChemOffice2015/ChemScript/Lib" type="simple" />
+            <root url="file://$USER_HOME$/Envs/fieldSim/Lib" type="simple" />
+            <root url="file://$USER_HOME$/Envs/fieldSim/Scripts" type="simple" />
+            <root url="file://$USER_HOME$/AppData/Local/Programs/Python/Python35/Lib" type="simple" />
+            <root url="file://$USER_HOME$/AppData/Local/Programs/Python/Python35/DLLs" type="simple" />
+            <root url="file://$USER_HOME$/Envs/fieldSim" type="simple" />
+            <root url="file://$USER_HOME$/Envs/fieldSim/Lib/site-packages" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/auxiliaries_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/materials_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/tools_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/models_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/simulation_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/Moloreader_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/image_processing_pkg" type="simple" />
+            <root url="file://$USER_HOME$/.PyCharmCE2018.3/system/python_stubs/-942545381" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/python-skeletons" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/stdlib/3" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/stdlib/2and3" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/third_party/3" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/third_party/2and3" type="simple" />
+          </root>
+        </classPath>
+        <sourcePath>
+          <root type="composite" />
+        </sourcePath>
+      </roots>
+      <additional ASSOCIATED_PROJECT_PATH="$USER_HOME$/Documents/PHD/Focal-molography/focalmolography" />
+    </jdk>
+    <jdk version="2">
+      <name value="Python 3.5 (newMoloreader)" />
+      <type value="Python SDK" />
+      <version value="Python 3.5.4" />
+      <homePath value="C:\Users\blyve\Envs\newMoloreader\Scripts\python3.exe" />
+      <roots>
+        <classPath>
+          <root type="composite">
+            <root url="file://C:/Program Files (x86)/CambridgeSoft/ChemOffice2015/ChemScript/Lib" type="simple" />
+            <root url="file://$USER_HOME$/Envs/newMoloreader/Lib" type="simple" />
+            <root url="file://$USER_HOME$/Envs/newMoloreader/Scripts" type="simple" />
+            <root url="file://$USER_HOME$/AppData/Local/Programs/Python/Python35/Lib" type="simple" />
+            <root url="file://$USER_HOME$/AppData/Local/Programs/Python/Python35/DLLs" type="simple" />
+            <root url="file://$USER_HOME$/Envs/newMoloreader" type="simple" />
+            <root url="file://$USER_HOME$/Envs/newMoloreader/Lib/site-packages" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/models_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/auxiliaries_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/materials_pkg" type="simple" />
+            <root url="file://$USER_HOME$/.PyCharmCE2018.3/system/python_stubs/-131322252" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/python-skeletons" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/stdlib/3" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/stdlib/2and3" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/third_party/3" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/third_party/2and3" type="simple" />
+          </root>
+        </classPath>
+        <sourcePath>
+          <root type="composite" />
+        </sourcePath>
+      </roots>
+      <additional ASSOCIATED_PROJECT_PATH="$USER_HOME$/Documents/PHD/Focal-molography/focalmolography" />
+    </jdk>
+    <jdk version="2">
+      <name value="Python 3.5 (newMoloreader) (2)" />
+      <type value="Python SDK" />
+      <version value="Python 3.5.4" />
+      <homePath value="C:\Users\blyve\Envs\newMoloreader\Scripts\python3.exe" />
+      <roots>
+        <classPath>
+          <root type="composite">
+            <root url="file://C:/Program Files (x86)/CambridgeSoft/ChemOffice2015/ChemScript/Lib" type="simple" />
+            <root url="file://$USER_HOME$/Envs/newMoloreader/Lib" type="simple" />
+            <root url="file://$USER_HOME$/Envs/newMoloreader/Scripts" type="simple" />
+            <root url="file://$USER_HOME$/AppData/Local/Programs/Python/Python35/Lib" type="simple" />
+            <root url="file://$USER_HOME$/AppData/Local/Programs/Python/Python35/DLLs" type="simple" />
+            <root url="file://$USER_HOME$/Envs/newMoloreader" type="simple" />
+            <root url="file://$USER_HOME$/Envs/newMoloreader/Lib/site-packages" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/models_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/auxiliaries_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/materials_pkg" type="simple" />
+            <root url="file://$USER_HOME$/.PyCharmCE2018.3/system/python_stubs/-131322252" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/python-skeletons" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/stdlib/3" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/stdlib/2and3" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/third_party/3" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/third_party/2and3" type="simple" />
+          </root>
+        </classPath>
+        <sourcePath>
+          <root type="composite" />
+        </sourcePath>
+      </roots>
+      <additional ASSOCIATED_PROJECT_PATH="$USER_HOME$/Documents/PHD/Focal-molography/focalmolography" />
+    </jdk>
+    <jdk version="2">
+      <name value="Python 3.5 (newMoloreader) (3)" />
+      <type value="Python SDK" />
+      <version value="Python 3.5.4" />
+      <homePath value="C:\Users\blyve\Envs\newMoloreader\Scripts\python3.exe" />
+      <roots>
+        <classPath>
+          <root type="composite">
+            <root url="file://C:/Program Files (x86)/CambridgeSoft/ChemOffice2015/ChemScript/Lib" type="simple" />
+            <root url="file://$USER_HOME$/Envs/newMoloreader/Lib" type="simple" />
+            <root url="file://$USER_HOME$/Envs/newMoloreader/Scripts" type="simple" />
+            <root url="file://$USER_HOME$/AppData/Local/Programs/Python/Python35/Lib" type="simple" />
+            <root url="file://$USER_HOME$/AppData/Local/Programs/Python/Python35/DLLs" type="simple" />
+            <root url="file://$USER_HOME$/Envs/newMoloreader" type="simple" />
+            <root url="file://$USER_HOME$/Envs/newMoloreader/Lib/site-packages" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/models_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/auxiliaries_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Focal-molography/focalmolography/materials_pkg" type="simple" />
+            <root url="file://$USER_HOME$/.PyCharmCE2018.3/system/python_stubs/-131322252" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/python-skeletons" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/stdlib/3" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/stdlib/2and3" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/third_party/3" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/third_party/2and3" type="simple" />
+          </root>
+        </classPath>
+        <sourcePath>
+          <root type="composite" />
+        </sourcePath>
+      </roots>
+      <additional ASSOCIATED_PROJECT_PATH="$USER_HOME$/Documents/PHD/Focal-molography/focalmolography" />
+    </jdk>
+    <jdk version="2">
+      <name value="Python 3.5 (stripping)" />
+      <type value="Python SDK" />
+      <version value="Python 3.5.4" />
+      <homePath value="C:\Users\blyve\Envs\stripping\Scripts\python3.exe" />
+      <roots>
+        <classPath>
+          <root type="composite">
+            <root url="file://C:/Program Files (x86)/CambridgeSoft/ChemOffice2015/ChemScript/Lib" type="simple" />
+            <root url="file://$USER_HOME$/Envs/stripping/Lib" type="simple" />
+            <root url="file://$USER_HOME$/Envs/stripping/Scripts" type="simple" />
+            <root url="file://$USER_HOME$/AppData/Local/Programs/Python/Python35/Lib" type="simple" />
+            <root url="file://$USER_HOME$/AppData/Local/Programs/Python/Python35/DLLs" type="simple" />
+            <root url="file://$USER_HOME$/Envs/stripping" type="simple" />
+            <root url="file://$USER_HOME$/Envs/stripping/Lib/site-packages" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Python Framework/models_pkg" type="simple" />
+            <root url="file://$USER_HOME$/Documents/PHD/Python Framework/data_analysis_pkg" type="simple" />
+            <root url="file://$USER_HOME$/.PyCharmCE2018.3/system/python_stubs/1741700118" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/python-skeletons" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/stdlib/3" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/stdlib/2and3" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/third_party/3" type="simple" />
+            <root url="file://$APPLICATION_HOME_DIR$/helpers/typeshed/third_party/2and3" type="simple" />
+          </root>
+        </classPath>
+        <sourcePath>
+          <root type="composite" />
+        </sourcePath>
+      </roots>
+      <additional ASSOCIATED_PROJECT_PATH="T:/alex_yves/Python scripts" />
+    </jdk>
+  </component>
+</application>

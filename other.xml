@@ -1,0 +1,53 @@
+<application>
+  <component name="PropertiesComponent">
+    <property name="#xdebugger.evaluate.splitter" value="0.29166666" />
+    <property name="Copy.OpenInEditor" value="true" />
+    <property name="ExpandBeforeRunStepsPanel" value="true" />
+    <property name="FindSplitterProportion" value="0.050264537" />
+    <property name="KEYMAP" value="comment&#10;toggl" />
+    <property name="PyCharm.InitialConfiguration" value="true" />
+    <property name="PyCharm.InitialConfiguration.V2" value="true" />
+    <property name="PyCharm.InitialConfiguration.V3" value="true" />
+    <property name="PyCharm.InitialConfiguration.V4" value="true" />
+    <property name="PyCharm.InitialConfiguration.V5" value="true" />
+    <property name="PyCharm.InitialConfiguration.V6" value="true" />
+    <property name="PyCharm.InitialConfiguration.V7" value="true" />
+    <property name="PyCharm.initialConfigurationShown" value="true" />
+    <property name="com.intellij.history.integration.ui.views.DirectoryHistoryDialog.0" value="300" />
+    <property name="com.intellij.history.integration.ui.views.FileHistoryDialog.0" value="300" />
+    <property name="com.intellij.history.integration.ui.views.FileHistoryDialog.1" value="800" />
+    <property name="file.chooser.recent.files" value="$USER_HOME$/Documents/PHD/Python Framework&#10;C:/Users/blyve/Envs/stripping/Scripts/python3.exe&#10;T:/alex_yves/Python scripts&#10;C:/Users/blyve/Envs/newMoloreader/Scripts/python3.exe&#10;C:/Users/blyve/Envs/fieldSim/Scripts/python3.exe&#10;C:/Users/blyve/Envs/phasemask/Scripts/python.exe&#10;C:/Users/blyve/Documents/PHD/Focal-molography/focalmolography&#10;C:/Users/blyve/Envs/Master/Scripts/python.exe&#10;C:/Users/blyve/Documents/PHD/Focal-molography/SimulationFramework&#10;C:/Users/blyve/Envs/newMoloreader" />
+    <property name="file.gist.reindex.count" value="39540" />
+    <property name="fileTypeChangedCounter" value="8" />
+    <property name="lastTip" value="63" />
+  </component>
+  <component name="PyTestFrameworkService">
+    <option name="SDK_TO_PYTEST">
+      <map>
+        <entry key="C:\Users\blyve\Envs\Master\Scripts\python.exe" value="false" />
+        <entry key="C:\Users\blyve\Envs\fieldSim\Scripts\python3.exe" value="false" />
+        <entry key="C:\Users\blyve\Envs\newMoloreader\Scripts\python3.exe" value="false" />
+        <entry key="C:\Users\blyve\Envs\phasemask\Scripts\python.exe" value="false" />
+        <entry key="C:\Users\blyve\Envs\stripping\Scripts\python3.exe" value="true" />
+      </map>
+    </option>
+    <option name="SDK_TO_NOSETEST">
+      <map>
+        <entry key="C:\Users\blyve\Envs\Master\Scripts\python.exe" value="false" />
+        <entry key="C:\Users\blyve\Envs\fieldSim\Scripts\python3.exe" value="false" />
+        <entry key="C:\Users\blyve\Envs\newMoloreader\Scripts\python3.exe" value="false" />
+        <entry key="C:\Users\blyve\Envs\phasemask\Scripts\python.exe" value="false" />
+        <entry key="C:\Users\blyve\Envs\stripping\Scripts\python3.exe" value="false" />
+      </map>
+    </option>
+    <option name="SDK_TO_TRIALTEST">
+      <map>
+        <entry key="C:\Users\blyve\Envs\Master\Scripts\python.exe" value="false" />
+        <entry key="C:\Users\blyve\Envs\fieldSim\Scripts\python3.exe" value="false" />
+        <entry key="C:\Users\blyve\Envs\newMoloreader\Scripts\python3.exe" value="false" />
+        <entry key="C:\Users\blyve\Envs\phasemask\Scripts\python.exe" value="false" />
+        <entry key="C:\Users\blyve\Envs\stripping\Scripts\python3.exe" value="false" />
+      </map>
+    </option>
+  </component>
+</application>
