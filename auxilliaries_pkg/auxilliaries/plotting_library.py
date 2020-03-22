@@ -10,8 +10,8 @@ def standard_figure_settings(figsize_x = 8.5, figsize_y= 8.5):
     :return:
     """
 
-    figsize_x_inch = figsize_x * 2.54
-    figsize_y_inch = figsize_y * 2.54
+    figsize_x_inch = figsize_x /2.54
+    figsize_y_inch = figsize_y /2.54
     # print(mpl.rcParams.keys())
 
 
@@ -29,7 +29,15 @@ def standard_figure_settings(figsize_x = 8.5, figsize_y= 8.5):
     mpl.rcParams['legend.fontsize'] = 8
     mpl.rcParams['axes.prop_cycle'] = mpl.cycler('color', ['#0066cc', '#009999', '#9999ff', '#000099', '#CC6677',  '#DDCC77',
                                         '#882255', '#AA4499'])
+    mpl.rcParams['xtick.color'] = 'grey'
+    mpl.rcParams['ytick.color'] = 'grey'
+    mpl.rcParams['xtick.color'] = 'grey'
+    mpl.rcParams['axes.edgecolor'] = 'grey'
+    mpl.rcParams['axes.labelcolor'] = 'grey'
 
+    mpl.rcParams['lines.linestyle'] = ''
+    mpl.rcParams['lines.marker'] = 'o'
+    mpl.rcParams['lines.markersize'] ='3'
 
 if __name__ == '__main__':
 
