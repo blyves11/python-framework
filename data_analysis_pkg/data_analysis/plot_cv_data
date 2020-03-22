@@ -1,9 +1,10 @@
 import numpy as np
 import matplotlib.pyplot as plt
 import csv
+from scipy.optimize import curve_fit
 
 
-def plot_all_curves(directory, fname):
+def plot_all_curves_pulse(directory, fname):
 
     """plots all the cv curves of a pulsed dissolution process"""
 
@@ -55,6 +56,47 @@ def plot_all_curves(directory, fname):
 
 
 
+def plot_all_curves_cycle(directory, fname):
+    """plots all curves of a cycling dissolution process"""
+
+    """plots all the cv curves of a pulsed dissolution process"""
+
+    ocp = np.loadtxt(directory + fname + '.txt', skiprows=1)
+    dissolving = np.loadtxt(directory + fname + '(1).txt', skiprows=1)
+    plating = np.loadtxt(directory + fname + '(2).txt', skiprows=1)
+    cv = np.loadtxt(directory + fname + '(3).txt', skiprows=1)
+
+    # with open(directory + fname + '_pulse.txt') as f:
+    #     it = (line for line in f if line[0] != 'T' )
+    #     print(it)
+    #     dissolving = np.genfromtxt(it)
+
+    fig1 = plt.figure()
+    plt.plot(ocp[:, 2], ocp[:, 1])
+    plt.xlabel('potential [V]')
+    plt.ylabel('current [A]')
+    fig1.savefig(directory + fname + '_ocp' + '.png', dpi=600, format='png')
+
+    fig2 = plt.figure()
+    plt.plot(dissolving[:, 0]-dissolving[0,0], dissolving[:, 1])
+    plt.xlabel('time [s]')
+    plt.ylabel('current [A]')
+    fig2.savefig(directory + fname + '_dissolving' + '.png', dpi=600, format='png')
+
+
+    fig2 = plt.figure()
+    plt.plot(plating[:, 0]-plating[0,0], plating[:, 1])
+    plt.xlabel('time [s]')
+    plt.ylabel('current [A]')
+    fig2.savefig(directory + fname + '_plating' + '.png', dpi=600, format='png')
+
+    fig4 = plt.figure()
+    plt.plot(cv[:, 2], cv[:, 1])
+    plt.xlabel('potential [V]')
+    plt.ylabel('current [A]')
+    fig4.savefig(directory + fname + '_cv' + '.png', dpi=600, format='png')
+
+
 
 
 def plot_multiple_curves(directory,fname,label):
@@ -71,21 +113,158 @@ def plot_multiple_curves(directory,fname,label):
         plt.ylabel('current [A]')
         plt.legend()
 
-    fig.savefig(directory[0] + fname[0] + '_' + str(len(directory)) + '_comparison_Pt.png', dpi = 600, format = 'png')
+    fig.savefig(directory[0] + fname[0] + '_' + str(len(directory)) + '_comparison.png', dpi = 600, format = 'png')
+
+
+def plot_area_under_peak(directory,fname,x_axis = '', savename='_area_under_peak_',cutoff = [0,0.5]):
+    """plots multiple cv curves over one another"""
+
+    area_under_curve = []
+    for i in range(len(directory)):
+
+        cv = np.loadtxt(directory[i] + fname[i] + '.txt', skiprows=1)
+        cv1 = cv[:1000,:]
+        cvp = cv1[cv1[:,2] > cutoff[0]]
+        cvp = cvp[cvp[:,2]<cutoff[1]]
+
+        area = np.sum(cvp[:,1]) * (cutoff[1] - cutoff[0])/len(cvp[:,1])
+        area_under_curve.append(area)
+
+
+    fig = plt.figure()
+
+    if x_axis != '':
+        plt.plot(x_axis, area_under_curve)
+        plt.xlabel('Au Particle concentration with respect to normal')
+    else:
+        plt.plot(area_under_curve)
+    fig.savefig(directory[0] + fname[0] + '_' + str(len(directory)) + savename + '.png', dpi = 600, format = 'png')
+
+
+
+def analize_plating(directory,fname, cutoff = 0, x_axis = ''):
+    """:param directory: list of directories
+    :param fname: list of fnames
+    :param cutoff: lower cutoff time
+    :param x_axis: values corresponding to the x axis of the list"""
+
+
+    decay = []
+    initial = []
+    for i in range(len(directory)):
+
+        plating = np.loadtxt(directory[i] + fname[i] + '(2).txt', skiprows=1)
+        fig = plt.figure()
+        time = plating[1+cutoff:, 0]-plating[0,0]
+        initial.append(plating[0,2])
+        current = plating[1+cutoff:, 1]
+
+        f_reciprocal = lambda x,a: a/(x)
+        f_exponential = lambda x,a,b: a * np.exp(-b * x)
+        f_tot = lambda x,a,b,c: a * np.exp(-b * x) + c/np.sqrt(x)
+        f_tot_fixed = lambda x,a:  -0.00016328823* np.exp(-0.22996734157 *x) +a/x
+
+        popt_rez, conv_rez = curve_fit(f_reciprocal, time, current,p0 = [-1])
+        # popt_exp, conv_exp = curve_fit(f_exponential, time, current, p0 = [-1,0.1,0])
+        # potp_tot, conv_tot = curve_fit(f_tot,time, current, p0 = [-1,1,-1])
+        potp_tot, conv_tot = curve_fit(f_tot_fixed, time, current, p0=[-1])
+        decay.append(popt_rez)
+        # print(str(potp_tot[0]) + 'exp('+ str(-potp_tot[1]) + 'x) +' + str(potp_tot[2]) + '/x' )
+        plt.plot(time[:], current[:], label = 'data')
+        # plt.plot(time[:], f_tot(time[:], potp_tot[0],potp_tot[1],potp_tot[2]), alpha=0.5, label='')
+        plt.plot(time[:], f_tot_fixed(time[:], potp_tot[0]), alpha=0.5, label='fixed ftot')
+        # plt.plot(time[:],f_reciprocal  (time[:], popt_rez[0]), alpha = 0.5, label = 'reziprocal fit')
+        # plt.plot(time[:],f_exponential (time[:], popt_exp[0], popt_exp[1], popt_exp[2]), alpha  = 0.5, label = 'exponential')
+        plt.legend()
+        plt.xlabel('time [s]')
+        plt.ylabel('current [A]')
+        # plt.show()
+        plt.show()
+        # fig.savefig(directory[i] + fname[i] + '_' + '_fitted_plating' + '.png', dpi=600, format='png')
+
+    # fig2 = plt.figure()
+    #
+    # if x_axis != '':
+    #     plt.plot(x_axis, decay)
+    #     plt.xlabel('Au Particle concentration with respect to normal')
+    # else:
+    #     plt.plot(decay)
+    #
+    # plt.ylabel('decay constant')
+    # fig2.savefig(directory[0] + fname[0] + '_' + str(cutoff) + '_decay_curent' + '.png', dpi = 600, format = 'png')
+    #
+    # fig3 = plt.figure()
+    #
+    # if x_axis != '':
+    #     plt.plot(x_axis, initial)
+    #     plt.xlabel('Au Particle concentration with respect to normal')
+    # else:
+    #
+    #     plt.plot(initial)
+    #
+    #
+    # plt.ylabel('initial current [A]')
+    # fig3.savefig(directory[0] + fname[0] + '_' + '_initial_plating_curent' + '.png', dpi=600, format='png')
+
+
+    # fig2.savefig(directory + fname + '_plating' + '.png', dpi=600, format='png')
+
+
+
+
 
 
 
 if __name__ == '__main__':
-    # directory = 'T:\\alex_yves\Experiments\Yves Blickenstorfer\YB001 (Establish procedure for assay with LFA)\Strip 5\\'
-# #     # fname = '1_5mMKI_no gold'
-# #     #
-# #     # plot_all_curves(directory ,fname
+
+    # directory = 'T:\\alex_yves\Experiments\Yves Blickenstorfer\YB002 (Reliably dissolve the gold)\Strip 20\\'
+    # fname = 'dissolution_10mM_1to18Vno gold'
+    #
+    # plot_plating(directory, fname)
 
 
-    fname = np.array(['1_5mMKI_doubleCarbon_run2(3)','1_wettedFirstTimeWith5mMKItest(3)'])
-    directory = np.array(['T:\\alex_yves\Experiments\Yves Blickenstorfer\YB001 (Establish procedure for assay with LFA)\Strip 12\\',
-                          'T:\\alex_yves\Experiments\Yves Blickenstorfer\YB001 (Establish procedure for assay with LFA)\Strip 10\\'])
+    fname = np.array(['100x_dilution_20mMKi',
+                      '10x_dilution_20mMKi',
+                      '5x_dilution_20mMKi',
+                      '2x_dilution_20mMKi',
+                      '1x_dilution_20mMKi'])
+
+
+    directory = np.array(['T:\\alex_yves\Experiments\Yves Blickenstorfer\YB003\Strip 1\\',
+                          'T:\\alex_yves\Experiments\Yves Blickenstorfer\YB003\Strip 2\\',
+                          'T:\\alex_yves\Experiments\Yves Blickenstorfer\YB003\Strip 4\\',
+                          'T:\\alex_yves\Experiments\Yves Blickenstorfer\YB003\Strip 5\\',
+                          'T:\\alex_yves\Experiments\Yves Blickenstorfer\YB003\Strip 3\\'])
+
+    x_axis = [1 / 100, 1 / 10, 1 / 5, 1 / 2, 1]
+
+    analize_plating(directory, fname,cutoff = 1,x_axis=x_axis)
+
+    # for i in range(len(directory)):
+    #     plot_all_curves_cycle(directory[i],fname[i])
+    #
+    # for i in range(len(directory)):
+    #
+    #     plot_plating(directory[i],fname[i])
+
+    # plot_all_curves_cycle(directory ,fname)
+    #
+    # fname = np.array(['100x_dilution_20mMKi(3)',
+    #                   '10x_dilution_20mMKi(3)',
+    #                   '5x_dilution_20mMKi(3)',
+    #                   '2x_dilution_20mMKi(3)',
+    #                   '1x_dilution_20mMKi(3)'])
+    #
+    # directory = np.array(['T:\\alex_yves\Experiments\Yves Blickenstorfer\YB003\Strip 1\\',
+    #                       'T:\\alex_yves\Experiments\Yves Blickenstorfer\YB003\Strip 2\\',
+    #                       'T:\\alex_yves\Experiments\Yves Blickenstorfer\YB003\Strip 4\\',
+    #                       'T:\\alex_yves\Experiments\Yves Blickenstorfer\YB003\Strip 5\\',
+    #                       'T:\\alex_yves\Experiments\Yves Blickenstorfer\YB003\Strip 3\\'])
+
+
+
     # directory = np.full(np.shape(fname),'T:\\alex_yves\Experiments\Yves Blickenstorfer\YB001 (Establish procedure for assay with LFA)\Strip 12\\')
-    label = np.array(['carbon', 'Pt'])
+    # label = np.array(['100x', '10x', '1x', '5x', '2x'])
 
-    plot_multiple_curves(directory,fname,label)
+    # x_axis = [1/100, 1/10, 1/5, 1/2, 1]
+    # plot_area_under_peak(directory,fname,x_axis)
