@@ -1,6 +1,7 @@
 setup.py
 data_analysis/__init__.py
 data_analysis/analize_comsol_simulation.py
+data_analysis/analize_pictures.py
 data_analysis.egg-info/PKG-INFO
 data_analysis.egg-info/SOURCES.txt
 data_analysis.egg-info/dependency_links.txt

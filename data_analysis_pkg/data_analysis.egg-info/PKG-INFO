@@ -10,5 +10,5 @@ Description: UNKNOWN
 Platform: UNKNOWN
 Classifier: Programming Language :: Python :: 3
 Classifier: Topic :: Utilities
-Provides-Extra: dev
 Provides-Extra: test
+Provides-Extra: dev
