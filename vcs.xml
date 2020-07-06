@@ -10,12 +10,11 @@
           <option name="url" value="http://git.ee.ethz.ch" />
           <option name="userName" value="blyves" />
         </UrlAndUserName>
-        <UrlAndUserName>
-          <option name="url" value="https://git.ee.ethz.ch/afrutig/Focal-molography.git" />
-          <option name="userName" value="" />
-        </UrlAndUserName>
       </list>
     </option>
-    <option name="cloneParentDir" value="C:\Users\blyve\Documents" />
+    <option name="cloneParentDir" value="E:\UsersData\Yves" />
+  </component>
+  <component name="VcsApplicationSettings">
+    <option name="COMMIT_FROM_LOCAL_CHANGES" value="true" />
   </component>
 </application>
