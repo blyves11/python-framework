@@ -35,6 +35,18 @@ class Nanoparticles():
         return atom_weight_conc /(self.molar_weight * self.atoms_per_particle_molar())
 
 
+    def diffusion_coefficient(self,T = 293.15, viscosity = 1e-3):
+        """according to stokes einstein relation
+        :param T: Temperature in K (default = 293.15)
+        :param viscosity: dynamic viscosity (default 1 mPa * s (water)
+
+        :returns D_p: diffusio koefitien [m^2/s]
+
+        """
+        self.D_p = constants.k_b * T / (6 * np.pi * viscosity * self.diameter/2)
+        return self.D_p
+
+
 class GoldNanoparticles(Nanoparticles):
     def __init__(self,diameter):
         super().__init__(diameter)
@@ -47,9 +59,17 @@ class GoldNanoparticles(Nanoparticles):
 
 
 if __name__ == '__main__':
-    AuNp = GoldNanoparticles(16e-9)
+    AuNp = GoldNanoparticles(40e-9)
+
+    surface_area = 4*np.pi*(20e-9)**2
+    area_enzyme = 5e-9*5e-9
+    number_enzyme = surface_area /area_enzyme
+    print(AuNp.atoms_per_particle())
+    print(number_enzyme)
+    print(AuNp.atoms_per_particle()/number_enzyme)
     print(AuNp.concentration_particles_from_atom_weight_conc(46e-6))
     print(12.5/2**8)
+
 
 
 
