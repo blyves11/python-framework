@@ -71,10 +71,10 @@ class Bipot_Measurement():
 
 if __name__ == '__main__':
 # #     #
-    directory = 'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB024 ()\\Strip 22\\'
+    directory = 'E:\\UsersData\\Yves\\YB025\\Strip 12\\'
 # #    directory = 'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB015 (Electrode side)\Strip ' + str(i)+'\\'
 #     directory = 'C:\\Users\\blyve\Documents\PHD\Potentiostat\Data\YB024\\Strip 17\\'
-    fname1 = 'Strip 22'
+    fname1 = 'Strip 12'
 # #     # #fname1 = 'Strip ' + str(i)5
 # #     #
     sig = Bipot_Measurement(directory,fname1)
@@ -83,8 +83,8 @@ if __name__ == '__main__':
 # #     # # back = Bipot_Measurement(directory,fname1)
 # #     #
 # #     # # P_WE1_cv = sig.P_WE1[(sig.line_number == 5) | (sig.line_number == 6)]
-#     plt.plot(sig.line_number)
-#     plt.show()
+    plt.plot(sig.line_number)
+    plt.show()
 # #     # sig.save_plot_data(7)
 # #     # data=np.loadtxt(directory + fname1 + 'plot.txt')
 # #     # plt.plot(data[0],data[1])
@@ -101,9 +101,9 @@ if __name__ == '__main__':
 # #     # c1_cv    = sig.curr1[(sig.line_number == 5) | (sig.line_number == 6)]
 # #     # c2_cv    = sig.curr2[(sig.line_number == 5) |  (sig.line_number == 6)]
 # #
-    P_WE1_cv_ref = sig.P_WE1[(sig.line_number <= 4)]
-    c1_cv_ref    = sig.curr1[(sig.line_number <= 4)]
-    c2_cv_ref    = sig.curr2[(sig.line_number <= 4)]
+    P_WE1_cv_ref = sig.P_WE1[(sig.line_number < 4)]
+    c1_cv_ref    = sig.curr1[(sig.line_number < 4)]
+    c2_cv_ref    = sig.curr2[(sig.line_number < 4)]
 
 
     P_WE1_cv = sig.P_WE1[(sig.line_number >= 7)]
