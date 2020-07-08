@@ -71,102 +71,102 @@ class Bipot_Measurement():
 
 if __name__ == '__main__':
 # #     #
-    directory = 'E:\\UsersData\\Yves\\YB025\\Strip 12\\'
-# #    directory = 'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB015 (Electrode side)\Strip ' + str(i)+'\\'
-#     directory = 'C:\\Users\\blyve\Documents\PHD\Potentiostat\Data\YB024\\Strip 17\\'
-    fname1 = 'Strip 12'
-# #     # #fname1 = 'Strip ' + str(i)5
-# #     #
-    sig = Bipot_Measurement(directory,fname1)
-# #     #
-# #     #
-# #     # # back = Bipot_Measurement(directory,fname1)
-# #     #
-# #     # # P_WE1_cv = sig.P_WE1[(sig.line_number == 5) | (sig.line_number == 6)]
-    plt.plot(sig.line_number)
-    plt.show()
-# #     # sig.save_plot_data(7)
-# #     # data=np.loadtxt(directory + fname1 + 'plot.txt')
-# #     # plt.plot(data[0],data[1])
+#     directory = 'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB024 ()\\Strip 22\\'
+# # #    directory = 'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB015 (Electrode side)\Strip ' + str(i)+'\\'
+# #     directory = 'C:\\Users\\blyve\Documents\PHD\Potentiostat\Data\YB024\\Strip 17\\'
+#     fname1 = 'Strip 22'
+# # #     # #fname1 = 'Strip ' + str(i)5
+# # #     #
+#     sig = Bipot_Measurement(directory,fname1)
+# # #     #
+# # #     #
+# # #     # # back = Bipot_Measurement(directory,fname1)
+# # #     #
+# # #     # # P_WE1_cv = sig.P_WE1[(sig.line_number == 5) | (sig.line_number == 6)]
+# #     plt.plot(sig.line_number)
+# #     plt.show()
+# # #     # sig.save_plot_data(7)
+# # #     # data=np.loadtxt(directory + fname1 + 'plot.txt')
+# # #     # plt.plot(data[0],data[1])
+# # #
+# #     # for i in range(23,24):
+# #     #     directory = 'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB023 (Check if plating is an issue for Bipot)\\Strip ' + str(i)
+# #     #     fname1 = '\\Strip ' + str(i)
+# #     #     sig = Bipot_Measurement(directory,fname1)
+# #     #     sig.save_plot_data(7)
+# #     #     data=np.loadtxt(directory + fname1 + 'plot.txt')
 # #
-#     # for i in range(23,24):
-#     #     directory = 'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB023 (Check if plating is an issue for Bipot)\\Strip ' + str(i)
-#     #     fname1 = '\\Strip ' + str(i)
-#     #     sig = Bipot_Measurement(directory,fname1)
-#     #     sig.save_plot_data(7)
-#     #     data=np.loadtxt(directory + fname1 + 'plot.txt')
+# # #
+# # #
+# # #     # c1_cv    = sig.curr1[(sig.line_number == 5) | (sig.line_number == 6)]
+# # #     # c2_cv    = sig.curr2[(sig.line_number == 5) |  (sig.line_number == 6)]
+# # #
+#     P_WE1_cv_ref = sig.P_WE1[(sig.line_number <= 4)]
+#     c1_cv_ref    = sig.curr1[(sig.line_number <= 4)]
+#     c2_cv_ref    = sig.curr2[(sig.line_number <= 4)]
 #
-# #
-# #
-# #     # c1_cv    = sig.curr1[(sig.line_number == 5) | (sig.line_number == 6)]
-# #     # c2_cv    = sig.curr2[(sig.line_number == 5) |  (sig.line_number == 6)]
-# #
-    P_WE1_cv_ref = sig.P_WE1[(sig.line_number < 4)]
-    c1_cv_ref    = sig.curr1[(sig.line_number < 4)]
-    c2_cv_ref    = sig.curr2[(sig.line_number < 4)]
-
-
-    P_WE1_cv = sig.P_WE1[(sig.line_number >= 7)]
-    c1_cv    = sig.curr1[(sig.line_number >= 7)]
-    c2_cv    = sig.curr2[(sig.line_number >= 7)]
-# #
-# #     P_WE1_cv = sig.P_WE1[(sig.line_number >= np.max(sig.line_number)-2)]
-# #     c1_cv    = sig.curr1[(sig.line_number >= np.max(sig.line_number)-2)]
-# #     c2_cv    = sig.curr2[(sig.line_number >= np.max(sig.line_number)-2)]
-# #
-# #     # P_WE1_cv = sig.P_WE1
-# #     # c1_cv    = sig.curr1
-# #     # c2_cv    = sig.curr2
-# #
-# #     # c1_cv = (c2_cv1 - np.min(c2_cv1)) - (c1_cv1 - np.min(c1_cv1))
-# #     # c2_cv = c2_cv1 + c1_cv1
-# #
-# #
-# #     # P_WE1_cv = sig.P_WE1
-# #     # c1_cv    = sig.curr1
-# #     # c2_cv    = sig.curr2
-# #     #
-# #     # P_WE1_cv = sig.P_WE1[sig.P_WE1>-0.4]
-# #     # c1_cv    = sig.curr1[sig.P_WE1>-0.4]
-# #     # c2_cv    = sig.curr2[sig.P_WE1>-0.4]
-# #
-# #     # P_WE1_cv = P_WE1_cv_1[P_WE1_cv_1>-0]
-# #     # c1_cv    = c1_cv[P_WE1_cv_1>-0]
-# #     # c2_cv    = c2_cv[P_WE1_cv_1>-0]
-# #
-# #
-# #     # c3_cv_b    = back.curr3[back.P_WE1>-0.4]
-    fig = plt.figure()
-# #     plt.subplot(4,1,1)
-    plt.plot(P_WE1_cv_ref[P_WE1_cv_ref>-1],c1_cv_ref[P_WE1_cv_ref>-1])
-    plt.plot(P_WE1_cv[P_WE1_cv>-1],c1_cv[P_WE1_cv>-1])
-    fig.savefig(directory + 'ref and data.png', format ='png', dpi =150)
-    plt.show()
-
-    reference = interpolate.interp1d(P_WE1_cv_ref,c1_cv_ref)
-
-    fig_2 = plt.figure()
-    plt.plot(P_WE1_cv[P_WE1_cv>-1],c1_cv[P_WE1_cv>-1]-reference(P_WE1_cv[P_WE1_cv>-1]))
-    fig_2.savefig(directory + 'corrected.png', format ='png', dpi =150)
-    plt.show()
-# #     # plt.ylim((np.min(c1_cv), np.max(sig.curr1[sig.line_number ==5])))
-# #     # plt.ylim((3.22e-10,4e-10))
-# #     # plt.plot(P_WE1_cv_b,c1_cv_b)
-    fig3 = plt.figure()
-    plt.subplot(4,1,1)
-    plt.plot(P_WE1_cv_ref[P_WE1_cv_ref>-1],c1_cv_ref[P_WE1_cv_ref>-1])
-    plt.plot(P_WE1_cv[P_WE1_cv>-1],c1_cv[P_WE1_cv>-1])
-    plt.subplot(4,1,2)
-    plt.plot(P_WE1_cv_ref[P_WE1_cv_ref>-1],c2_cv_ref[P_WE1_cv_ref>-1])
-    plt.plot(P_WE1_cv[P_WE1_cv>-1],c2_cv[P_WE1_cv>-1])
-    plt.subplot(4,1,3)
-    plt.plot(P_WE1_cv_ref[P_WE1_cv_ref>-1],c1_cv_ref[P_WE1_cv_ref>-1]+c2_cv_ref[P_WE1_cv_ref>-1])
-    plt.plot(P_WE1_cv[P_WE1_cv>-1],c1_cv[P_WE1_cv>-1]+c2_cv[P_WE1_cv>-1])
-    plt.subplot(4,1,4)
-    plt.plot(P_WE1_cv_ref[P_WE1_cv_ref>-1],c1_cv_ref[P_WE1_cv_ref>-1]-c2_cv_ref[P_WE1_cv_ref>-1])
-    plt.plot(P_WE1_cv[P_WE1_cv>-1],c1_cv[P_WE1_cv>-1]-c2_cv[P_WE1_cv>-1])
-    fig3.savefig(directory + 'all.png', format ='png', dpi =150)
-    plt.show()
+#
+#     P_WE1_cv = sig.P_WE1[(sig.line_number >= 7)]
+#     c1_cv    = sig.curr1[(sig.line_number >= 7)]
+#     c2_cv    = sig.curr2[(sig.line_number >= 7)]
+# # #
+# # #     P_WE1_cv = sig.P_WE1[(sig.line_number >= np.max(sig.line_number)-2)]
+# # #     c1_cv    = sig.curr1[(sig.line_number >= np.max(sig.line_number)-2)]
+# # #     c2_cv    = sig.curr2[(sig.line_number >= np.max(sig.line_number)-2)]
+# # #
+# # #     # P_WE1_cv = sig.P_WE1
+# # #     # c1_cv    = sig.curr1
+# # #     # c2_cv    = sig.curr2
+# # #
+# # #     # c1_cv = (c2_cv1 - np.min(c2_cv1)) - (c1_cv1 - np.min(c1_cv1))
+# # #     # c2_cv = c2_cv1 + c1_cv1
+# # #
+# # #
+# # #     # P_WE1_cv = sig.P_WE1
+# # #     # c1_cv    = sig.curr1
+# # #     # c2_cv    = sig.curr2
+# # #     #
+# # #     # P_WE1_cv = sig.P_WE1[sig.P_WE1>-0.4]
+# # #     # c1_cv    = sig.curr1[sig.P_WE1>-0.4]
+# # #     # c2_cv    = sig.curr2[sig.P_WE1>-0.4]
+# # #
+# # #     # P_WE1_cv = P_WE1_cv_1[P_WE1_cv_1>-0]
+# # #     # c1_cv    = c1_cv[P_WE1_cv_1>-0]
+# # #     # c2_cv    = c2_cv[P_WE1_cv_1>-0]
+# # #
+# # #
+# # #     # c3_cv_b    = back.curr3[back.P_WE1>-0.4]
+#     fig = plt.figure()
+# # #     plt.subplot(4,1,1)
+#     plt.plot(P_WE1_cv_ref[P_WE1_cv_ref>-1],c1_cv_ref[P_WE1_cv_ref>-1])
+#     plt.plot(P_WE1_cv[P_WE1_cv>-1],c1_cv[P_WE1_cv>-1])
+#     fig.savefig(directory + 'ref and data.png', format ='png', dpi =150)
+#     plt.show()
+#
+#     reference = interpolate.interp1d(P_WE1_cv_ref,c1_cv_ref)
+#
+#     fig_2 = plt.figure()
+#     plt.plot(P_WE1_cv[P_WE1_cv>-1],c1_cv[P_WE1_cv>-1]-reference(P_WE1_cv[P_WE1_cv>-1]))
+#     fig_2.savefig(directory + 'corrected.png', format ='png', dpi =150)
+#     plt.show()
+# # #     # plt.ylim((np.min(c1_cv), np.max(sig.curr1[sig.line_number ==5])))
+# # #     # plt.ylim((3.22e-10,4e-10))
+# # #     # plt.plot(P_WE1_cv_b,c1_cv_b)
+#     fig3 = plt.figure()
+#     plt.subplot(4,1,1)
+#     plt.plot(P_WE1_cv_ref[P_WE1_cv_ref>-1],c1_cv_ref[P_WE1_cv_ref>-1])
+#     plt.plot(P_WE1_cv[P_WE1_cv>-1],c1_cv[P_WE1_cv>-1])
+#     plt.subplot(4,1,2)
+#     plt.plot(P_WE1_cv_ref[P_WE1_cv_ref>-1],c2_cv_ref[P_WE1_cv_ref>-1])
+#     plt.plot(P_WE1_cv[P_WE1_cv>-1],c2_cv[P_WE1_cv>-1])
+#     plt.subplot(4,1,3)
+#     plt.plot(P_WE1_cv_ref[P_WE1_cv_ref>-1],c1_cv_ref[P_WE1_cv_ref>-1]+c2_cv_ref[P_WE1_cv_ref>-1])
+#     plt.plot(P_WE1_cv[P_WE1_cv>-1],c1_cv[P_WE1_cv>-1]+c2_cv[P_WE1_cv>-1])
+#     plt.subplot(4,1,4)
+#     plt.plot(P_WE1_cv_ref[P_WE1_cv_ref>-1],c1_cv_ref[P_WE1_cv_ref>-1]-c2_cv_ref[P_WE1_cv_ref>-1])
+#     plt.plot(P_WE1_cv[P_WE1_cv>-1],c1_cv[P_WE1_cv>-1]-c2_cv[P_WE1_cv>-1])
+#     fig3.savefig(directory + 'all.png', format ='png', dpi =150)
+#     plt.show()
 
 
 #   plt.plot(P_WE1_cv[P_WE1_cv>-0.6],c2_cv[P_WE1_cv>-0.6]) # - c2_cv[np.argmin(np.abs(P_WE1_cv - 0))]
@@ -253,11 +253,12 @@ if __name__ == '__main__':
 #
 #
 #
-#
-#     #
+# #
+# #     #
 #     directory = 'C:\\Users\\blyve\Documents\PHD\Potentiostat\Data\YB024\\'
-#     names = ['Strip 4','Strip 5', 'Strip 6','Strip 7', 'Strip 11', 'Strip 15', 'Strip 16', 'Strip 17']
-#     label = ['20 mM', '20 mM', '20 mM', '20 mM', '20 mM', '5 mM', '5 mM', '20 mM']
+#
+#     names = ['Strip 1','Strip 2', 'Strip 3','Strip 4','Strip 5', 'Strip 6','Strip 7','Strip 8','Strip 9','Strip 10',    'Strip 11', 'Strip 12', 'Strip 13', 'Strip 15', 'Strip 16', 'Strip 17', 'Strip 18','Strip 19','Strip 20','Strip 21','Strip 22']
+#     label = ['20 mM', '20 mM', '20 mM', '20 mM', '20 mM', '20 mM', '20 mM', '20 mM', '20 mM', '20 mM',  '20 mM','5 mM', '5 mM', '5 mM', '5 mM', '20 mM',  '50 mM','50 mM','50 mM','50 mM','50 mM']
 #     i = -1
 #     for name in names:
 #         i = i + 1
@@ -272,15 +273,23 @@ if __name__ == '__main__':
 #         c1_cv    = sig.curr1[(sig.line_number >= 7)]
 #         c2_cv    = sig.curr2[(sig.line_number >= 7)]
 #
-#         # plt.plot(P_WE1_cv_ref[P_WE1_cv_ref>-1],c1_cv_ref[P_WE1_cv_ref>-1], label = label[i])
-#         plt.plot(P_WE1_cv[P_WE1_cv>-1],c1_cv[P_WE1_cv>-1],  label = label[i])
+#
+#         if label[i] =='5 mM':
+#             col = 'C1'
+#         elif label[i] =='20 mM':
+#             col = 'C2'
+#         elif label[i] =='50 mM':
+#             col = 'C3'
+#
+#         # plt.plot(P_WE1_cv[P_WE1_cv>-1],c1_cv[P_WE1_cv>-1],  color = col, label = label[i])
+#         plt.plot(P_WE1_cv_ref[P_WE1_cv_ref>-1],c1_cv_ref[P_WE1_cv_ref>-1], color = col, label = label[i])
 #
 #
 #
-#     plt.legend()
+#     # plt.legend()
 #     plt.show()
+# # #
 # #
-#
     #
     # directory = 'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB023 (Check if plating is an issue for Bipot)\\'
     # names = ['Strip 19','Strip 20', 'Strip 21', 'Strip 23', 'Strip 24']
