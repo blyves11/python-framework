@@ -65,6 +65,7 @@ if __name__ == '__main__':
     area_enzyme = 5e-9*5e-9
     number_enzyme = surface_area /area_enzyme
     print(AuNp.atoms_per_particle())
+    print(AuNp.volume())
     print(number_enzyme)
     print(AuNp.atoms_per_particle()/number_enzyme)
     print(AuNp.concentration_particles_from_atom_weight_conc(46e-6))

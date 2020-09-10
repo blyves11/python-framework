@@ -2,6 +2,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import csv
 from scipy.optimize import curve_fit
+import auxilliaries.constants as con
 
 
 def plot_all_curves_pulse(directory, fname):
@@ -108,20 +109,61 @@ def plot_multiple_curves(directory,fname,label):
     """plots multiple cv curves over one another"""
 
     fig = plt.figure()
-    marker = ['o','x',]
+
     for i in range(len(directory)):
 
         cv = np.loadtxt(directory[i] + fname[i] + '.txt', skiprows=1)
-        plt.plot(cv[0:800:10,2],cv[0:800:10,1]*10**6,color = 'k',marker = marker[i], label = label[i], markersize = 3,mfc='none',linestyle = '')
-        plt.xlim([0,1])
-        # plt.ylim([0,7e-6])
-        plt.xticks([-0.5,0,0.5,1])
-        plt.yticks([0,30,60])
-        plt.xlabel('Potential [V]')
-        plt.ylabel('Current [$\\rm{\mu}$A]')
-        plt.legend()
+        # plt.plot(cv[0:800:10,2],cv[0:800:10,1]*10**6, label = label[i], markersize = 3,mfc='none',linestyle = '')
+        plt.plot(cv[:,2],cv[:,1]*10**6, label = label[i], markersize = 1,linestyle = '')
 
-    fig.savefig(directory[0] + fname[0] + '_' + str(len(directory)) + '_black_comparison.png', dpi = 600, format = 'png')
+        # plt.xlim([0,1])
+        # plt.ylim([0,7e-6])
+        # plt.xticks([-0.5,0,0.5,1])
+        # plt.yticks([0,30,60])
+    plt.xlabel('Potential [V]')
+    plt.ylabel('Current [$\\rm{\mu}$A]')
+    plt.legend()
+
+    fig.savefig(directory[0] + fname[0] + '_' + str(len(directory)) + '_comparison_all.png', dpi = 600, format = 'png')
+
+
+def tafel_analysis(directory,fname, equilibrium_potential,min, max,n,A,conc):
+    cv = np.loadtxt(directory + fname + '.txt', skiprows=1)
+
+    f = lambda x,a,b: a + b*np.log(x)
+    f1 = lambda x,a,b: a *np.exp(b*x)
+    print(np.argmax(cv[:,1]))
+    P = cv[:np.argmax(cv[:,1]),2]
+    I = cv[:np.argmax(cv[:,1]),1]
+    fig, ax = plt.subplots()
+
+    # popt, conv = curve_fit(f,I[(P>min)&(P<max)],P[(P>min)&(P<max)]-equilibrium_potential)
+    popt, conv = curve_fit(f1,P[(P>min)&(P<max)]-equilibrium_potential,I[(P>min)&(P<max)])
+    plt.semilogy(P-equilibrium_potential,I)
+    plt.semilogy(P-equilibrium_potential, f1(P-equilibrium_potential,popt[0],popt[1]), marker = '', linestyle = '-')
+
+
+    # plt.semilogx(I,P-equilibrium_potential)
+    # plt.semilogx(I, f(I,popt[0],popt[1]), marker = '', linestyle = '-')
+    plt.ylabel('$\log(i)$')
+    plt.xlabel('$\eta$')
+    k_0 = popt[0]/(n*con.faraday_constant *A*conc)
+    alpha = popt[1] * con.ideal_gas_constant * con.T_room/con.faraday_constant
+    textstr = '\n'.join((
+        r'$i_0=%e$ A' % (popt[0]),
+        r'$k_0=%e$ $\frac{1}{\rm{m}\rm{s}}$' % (k_0, ),
+        r'$\alpha=%.2f$' % (alpha, )))
+    props = dict(facecolor='white',edgecolor = 'white', alpha=0.5)
+    ax.text(0.05, 0.95, textstr, transform=ax.transAxes, fontsize=8,color= 'grey',
+            verticalalignment='top', bbox=props)
+    print('i0:', popt[0], ' A')
+    print('k_0: ', k_0 ,' $\\frac{1}{\\text{m}^2\\text{s}}')
+    fig.savefig(directory + fname + '_tafel.png', dpi = 600, format = 'png')
+
+
+
+
+
 
 
 def plot_area_under_peak(directory,fname,x_axis = '', savename='_area_under_peak_',cutoff = [0,0.5]):
@@ -256,38 +298,68 @@ def analize_plating(directory,fname, cutoff = 0, x_axis = ''):
 
 if __name__ == '__main__':
 
+
     from auxilliaries.plotting_library import standard_figure_settings
 
-    # standard_figure_settings()
+    standard_figure_settings()
     # 'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB005 (Carbon electrode)\Strip 14\\',
     # 'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB005 (Carbon electrode)\Strip 15\\',
-    directory = ['Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB009 (dose response at high Au concentration)\Strip 6\\',
-                 'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB001 (Establish procedure for assay with LFA)\Strip 8\\'
-                 ]
-    #
-    #
-    # # 'dissolution_5mM_10s_m01plating',
-    # # 'dissolution_5mM_10s_m01plating',
-    #
-    fname = ['05x(3)',
-             '1_wettedFirstTimeWith5mMKItest(3)',
+    directory = ['Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB026 (Tafel anlysis ITO)\Electrode 30\\',
+                 'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB026 (Tafel anlysis ITO)\Electrode 30\\',
+                 'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB026 (Tafel anlysis ITO)\Electrode 30\\',
+                 'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB026 (Tafel anlysis ITO)\Electrode 30\\',
+                 'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB026 (Tafel anlysis ITO)\Electrode 30\\']
+                 # 'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB026 (Tafel anlysis ITO)\Electrode 7\\']
+                 # 'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB026 (Tafel anlysis ITO)\Electrode 3\\',
+                 # 'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB026 (Tafel anlysis ITO)\Electrode 3\\']
+    fname = ['CV_1_100mM_0.5Vs(1)',
+             'CV_2_100mM_0.5Vs(1)',
+             'CV_3_100mM_0.5Vs(1)',
+             'CV_4_100mM_0.5Vs(1)',
+             'CV_5_100mM_0.5Vs(1)'
+             # 'CV_6_20mM_0.5Vs(1)'
+             # 'CV_7_20mM_0.5Vs(1)',
+             # 'CV_8_20mM_0.5Vs(1)',
              ]
-
+    # #
+    # #
+    plot_multiple_curves(directory, fname, label=['1','2','3','4','5']) #,'7','8'])
+    # #
+    #
+    #
+    # #
+    #              ]
+    # #
+    directory = 'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB026 (Tafel anlysis ITO)\Electrode 30\\'
+    # # 'dissolution_5mM_10s_m01plating',
+    # # 'dissolution_5mM_10s_m01plating',
+    #
+    # fname = ['CV_20mM_0.5Vs(1)',
+    #          'CV_2_20mM_0.5Vs(1)',
+    #          'CV_3_20mM_0.5Vs(1)',
+    #          'last points'
+    #          ]
+    fname = 'CV_5_100mM_0.5Vs(1)'
     marker = ['o','x']
     #
     #
-    plot_multiple_curves(directory, fname, label=['With gold particles','No gold particles'])
-
-
+    # plot_multiple_curves(directory, fname, label=['1','2','3','4'])
+    n=2
+    A =0.015e-6
+    concentration = 100e-3 * 10**3 #mol/m^3
+    equilibrium_potential=0.535
+    min = 0.8
+    max = 1
+    tafel_analysis(directory,fname, equilibrium_potential, min, max,n, A,concentration)
     # plot_plating(directory, fname)
 
 
-    # fname = np.array(['100x_dilution_20mMKi',
-    #                   '10x_dilution_20mMKi',
-    #                   '5x_dilution_20mMKi',
-    #                   '2x_dilution_20mMKi',
-    #                   '1x_dilution_20mMKi'])
-    #
+    fname = np.array(['100x_dilution_20mMKi',
+                      '10x_dilution_20mMKi',
+                      '5x_dilution_20mMKi',
+                      '2x_dilution_20mMKi',
+                      '1x_dilution_20mMKi'])
+
     #
     # directory = np.array(['Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB003\Strip 1\\',
     #                       'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB003\Strip 2\\',
@@ -304,104 +376,104 @@ if __name__ == '__main__':
     #
 
 #################
-    directory = ['Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB009 (dose response at high Au concentration)\Strip 1\\',
-             'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB009 (dose response at high Au concentration)\Strip 2\\',
-            'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB009 (dose response at high Au concentration)\Strip 3\\',
-             'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB009 (dose response at high Au concentration)\Strip 5\\',
-            'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB009 (dose response at high Au concentration)\Strip 6\\',
-            'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB009 (dose response at high Au concentration)\Strip 8\\',
-            'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB009 (dose response at high Au concentration)\Strip 10\\',
-            'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB009 (dose response at high Au concentration)\Strip 11\\',
-            'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB009 (dose response at high Au concentration)\Strip 12\\',
-            'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB009 (dose response at high Au concentration)\Strip 13\\',
-            'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB009 (dose response at high Au concentration)\Strip 15\\',
-            'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB002 (Reliably dissolve the gold)\Strip 20\\',
-            'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB001 (Establish procedure for assay with LFA)\Strip 8\\'
-            ]
-
-    fname = ['1x(3)',
-             '1x(3)',
-             '1x(3)',
-             '2x(3)',
-             '05x(3)',
-             '05x(3)',
-             '2x(3)',
-             '05x(3)',
-             '2x(3)',
-             '2x(3)',
-             '1x(3)',
-             'dissolution_10mM_1to18Vno gold(3)',
-             '1_wettedFirstTimeWith5mMKItest(3)'
-             ]
-
-    label = ['1x',
-             '1x',
-             '1x'
-             '2x',
-            '05x',
-             '05x',
-            '2x',
-             '05x',
-             '2x',
-             '2x',
-             '1x',
-             '0x',
-             '0x',
-
-             ]
-
-    # plot_multiple_curves(directory, fname, label)
-
-    x_axis = np.array([1,1,1,0.5,2,2,0.5,2,0.5,0.5,1,0,0])
-    gold = 1/ 50 * 5e-3 * 3.58e12
-
-    peak_curve = plot_peak_height(directory,fname,x_axis=x_axis)
-    peak_curve = peak_curve * 10**6
-
-    d1x = peak_curve[np.array([0,1,2,10])]
-    d2x = peak_curve[np.array([3,6,8,9])]
-    d05x = peak_curve[np.array([4,5,7])]
-    d0 = peak_curve[np.array([11,12])]
-
-    average = [np.mean(d0),
-               np.mean(d2x),
-                np.mean(d1x),
-               np.mean(d05x)]
-
-    error =   [np.mean(d0),
-               np.std(d2x),
-                np.std(d1x),
-               np.std(d05x)]
-    print(np.mean(d0))
-    print(np.mean(d05x))
-    lin = lambda x,a,b: a*x + b
-
-
-    fig = plt.figure()
-    x_axis = np.array([0,0.25,0.5,1])
-
-    popt, cov = curve_fit(lin,x_axis,average)
-
-    plt.errorbar(x_axis, average, yerr = error)
-    plt.xlabel('Concentration of AuNp [a.u.]')
-    plt.ylabel('Signal [$\\rm{\mu}$A]')
-    plt.xticks([0,0.25,0.5,1])
-    plt.yticks([0,30,60])
-    plt.savefig(directory[0] + 'comparison_errorbars_black' + '.png', dpi = 600, format = 'png')
-
-    fig = plt.figure()
-    x_fit = np.linspace(0,1,100)
-    x_axis = np.array([0, 0.25, 0.5, 1])
-
-    plt.plot(x_axis, average, color = 'k',linestyle = '', marker = 'o', mfc='none', markersize = 5)
-    plt.plot(x_fit, lin(x_fit, popt[0],popt[1]), linestyle = '-', marker = '', color= 'k')
-    plt.xlabel('Concentration of AuNp [a.u.]')
-    plt.ylabel('Signal [$\\rm{\mu}$A]')
-    plt.xticks([0,0.25,0.5,1])
-    plt.yticks([0,30,60])
-
-    plt.savefig(directory[0] + 'comparison_black' + '.png', dpi = 600, format = 'png')
-
+    # directory = ['Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB009 (dose response at high Au concentration)\Strip 1\\',
+    #          'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB009 (dose response at high Au concentration)\Strip 2\\',
+    #         'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB009 (dose response at high Au concentration)\Strip 3\\',
+    #          'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB009 (dose response at high Au concentration)\Strip 5\\',
+    #         'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB009 (dose response at high Au concentration)\Strip 6\\',
+    #         'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB009 (dose response at high Au concentration)\Strip 8\\',
+    #         'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB009 (dose response at high Au concentration)\Strip 10\\',
+    #         'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB009 (dose response at high Au concentration)\Strip 11\\',
+    #         'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB009 (dose response at high Au concentration)\Strip 12\\',
+    #         'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB009 (dose response at high Au concentration)\Strip 13\\',
+    #         'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB009 (dose response at high Au concentration)\Strip 15\\',
+    #         'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB002 (Reliably dissolve the gold)\Strip 20\\',
+    #         'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB001 (Establish procedure for assay with LFA)\Strip 8\\'
+    #         ]
+    #
+    # fname = ['1x(3)',
+    #          '1x(3)',
+    #          '1x(3)',
+    #          '2x(3)',
+    #          '05x(3)',
+    #          '05x(3)',
+    #          '2x(3)',
+    #          '05x(3)',
+    #          '2x(3)',
+    #          '2x(3)',
+    #          '1x(3)',
+    #          'dissolution_10mM_1to18Vno gold(3)',
+    #          '1_wettedFirstTimeWith5mMKItest(3)'
+    #          ]
+    #
+    # label = ['1x',
+    #          '1x',
+    #          '1x'
+    #          '2x',
+    #         '05x',
+    #          '05x',
+    #         '2x',
+    #          '05x',
+    #          '2x',
+    #          '2x',
+    #          '1x',
+    #          '0x',
+    #          '0x',
+    #
+    #          ]
+    #
+    # # plot_multiple_curves(directory, fname, label)
+    #
+    # x_axis = np.array([1,1,1,0.5,2,2,0.5,2,0.5,0.5,1,0,0])
+    # gold = 1/ 50 * 5e-3 * 3.58e12
+    #
+    # peak_curve = plot_peak_height(directory,fname,x_axis=x_axis)
+    # peak_curve = peak_curve * 10**6
+    #
+    # d1x = peak_curve[np.array([0,1,2,10])]
+    # d2x = peak_curve[np.array([3,6,8,9])]
+    # d05x = peak_curve[np.array([4,5,7])]
+    # d0 = peak_curve[np.array([11,12])]
+    #
+    # average = [np.mean(d0),
+    #            np.mean(d2x),
+    #             np.mean(d1x),
+    #            np.mean(d05x)]
+    #
+    # error =   [np.mean(d0),
+    #            np.std(d2x),
+    #             np.std(d1x),
+    #            np.std(d05x)]
+    # print(np.mean(d0))
+    # print(np.mean(d05x))
+    # lin = lambda x,a,b: a*x + b
+    #
+    #
+    # fig = plt.figure()
+    # x_axis = np.array([0,0.25,0.5,1])
+    #
+    # popt, cov = curve_fit(lin,x_axis,average)
+    #
+    # plt.errorbar(x_axis, average, yerr = error)
+    # plt.xlabel('Concentration of AuNp [a.u.]')
+    # plt.ylabel('Signal [$\\rm{\mu}$A]')
+    # plt.xticks([0,0.25,0.5,1])
+    # plt.yticks([0,30,60])
+    # plt.savefig(directory[0] + 'comparison_errorbars_black' + '.png', dpi = 600, format = 'png')
+    #
+    # fig = plt.figure()
+    # x_fit = np.linspace(0,1,100)
+    # x_axis = np.array([0, 0.25, 0.5, 1])
+    #
+    # plt.plot(x_axis, average, color = 'k',linestyle = '', marker = 'o', mfc='none', markersize = 5)
+    # plt.plot(x_fit, lin(x_fit, popt[0],popt[1]), linestyle = '-', marker = '', color= 'k')
+    # plt.xlabel('Concentration of AuNp [a.u.]')
+    # plt.ylabel('Signal [$\\rm{\mu}$A]')
+    # plt.xticks([0,0.25,0.5,1])
+    # plt.yticks([0,30,60])
+    #
+    # plt.savefig(directory[0] + 'comparison_black' + '.png', dpi = 600, format = 'png')
+    #
 
 #######################################
     # for i in range(len(directory)):
