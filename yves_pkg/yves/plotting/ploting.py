@@ -2,7 +2,7 @@ from data_analysis.bipotentiostat import Bipot_Measurement
 from auxilliaries.plotting_library import standard_figure_settings
 import matplotlib.pylab as plt
 
-directory = 'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB036\\'
+directory = 'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB040\\'
 names = ['1','2','3']
 # directory = 'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB037\\'
 # # names = ['3','4','5','6','7']
