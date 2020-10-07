@@ -114,8 +114,9 @@ def plot_multiple_curves(directory,fname,label):
 
         cv = np.loadtxt(directory[i] + fname[i] + '.txt', skiprows=1)
         # plt.plot(cv[0:800:10,2],cv[0:800:10,1]*10**6, label = label[i], markersize = 3,mfc='none',linestyle = '')
-        plt.plot(cv[:,2],cv[:,1]*10**6, label = label[i], markersize = 1,linestyle = '')
-
+        # plt.plot(cv[:,2],cv[:,1]*10**6, label = label[i], markersize = 1,linestyle = '')
+        plt.plot(cv[:,1],cv[:,2]*10**6, label = label[i], markersize = 1,linestyle = '')
+        # plt.show()
         # plt.xlim([0,1])
         # plt.ylim([0,7e-6])
         # plt.xticks([-0.5,0,0.5,1])
