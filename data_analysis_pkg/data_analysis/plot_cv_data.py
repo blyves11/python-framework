@@ -57,6 +57,14 @@ def plot_all_curves_pulse(directory, fname):
 
 
 def plot_curve(directory, fname, pot_region=''):
+    """
+
+    :param directroy: directory of the file to be ploted
+    :param fname: filename of the file to be ploted
+    :param pot_region: list with 2 entries representing x min and x max of the potential (default = '')
+
+    """
+
     data = np.loadtxt(directory + fname,skiprows = 1)
 
     order = np.loadtxt(directory + fname, dtype = str, delimiter = '\t')[0,:]
