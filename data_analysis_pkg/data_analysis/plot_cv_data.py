@@ -56,6 +56,72 @@ def plot_all_curves_pulse(directory, fname):
     fig4.savefig(directory + fname + '_cv'+'.png', dpi = 600, format = 'png')
 
 
+def plot_curve(directory, fname, pot_region=''):
+    """
+
+    :param directroy: directory of the file to be ploted
+    :param fname: filename of the file to be ploted
+    :param pot_region: list with 2 entries representing x min and x max of the potential (default = '')
+
+    """
+
+    data = np.loadtxt(directory + fname,skiprows = 1)
+
+    order = np.loadtxt(directory + fname, dtype = str, delimiter = '\t')[0,:]
+    pot = int(np.argwhere(order =='WE(1).Potential (V)'))
+    cur = int(np.argwhere(order =='WE(1).Current (A)'))
+    # time = np.argwhere(order =='Corrected time (s)')
+    # print(order)
+    # if len(time) == 0:
+    #
+    #     time = np.argwhere(order == 'Time (s)')
+    # print(time)
+    # time = int(time)
+
+
+    if pot_region != '':
+        curve = data[:][data[:,pot]>pot_region[0]]
+        curve = curve[:][curve[:,pot]<pot_region[1]]
+    else:
+        curve = data[:,:]
+
+    fig1 = plt.figure()
+    fig1 = plt.figure()
+    plt.plot(curve[:, pot], curve[:, cur])
+    plt.xlabel('potential [V]')
+    plt.ylabel('current [A]')
+    fig1.savefig(directory + fname + 'curve' + '.png', dpi=600, format='png')
+    plt.close()
+
+
+def plot_multiple_curves_region(directory,fname,label, pot_region = ''):
+    fig = plt.figure()
+
+    for i in range(len(directory)):
+
+        data = np.loadtxt(directory[i] + fname[i],skiprows = 1)
+
+        order = np.loadtxt(directory[i] + fname[i], dtype = str, delimiter = '\t')[0,:]
+        pot = int(np.argwhere(order =='WE(1).Potential (V)'))
+        cur = int(np.argwhere(order =='WE(1).Current (A)'))
+
+
+        if pot_region != '':
+            curve = data[:][data[:,pot]>pot_region[0]]
+            curve = curve[:][curve[:,pot]<pot_region[1]]
+        else:
+            curve = data[:,:]
+
+
+        plt.plot(curve[:, pot], curve[:, cur],label = label[i])
+
+    plt.xlabel('potential [V]')
+    plt.ylabel('current [A]')
+    plt.legend()
+
+    fig.savefig(directory[0] + fname[0] + '_' + str(len(directory)) + '_comparison_all.png', dpi = 600, format = 'png')
+
+
 
 def plot_all_curves_cycle(directory, fname):
     """plots all curves of a cycling dissolution process"""
@@ -64,9 +130,9 @@ def plot_all_curves_cycle(directory, fname):
 
     ocp = np.loadtxt(directory + fname + '.txt', skiprows=1)
     dissolving = np.loadtxt(directory + fname + '(1).txt', skiprows=1)
-    dissolving2 = np.loadtxt(directory + fname + '(2).txt', skiprows=1)
-    plating = np.loadtxt(directory + fname + '(3).txt', skiprows=1)
-    cv = np.loadtxt(directory + fname + '(4).txt', skiprows=1)
+    # dissolving2 = np.loadtxt(directory + fname + '(2).txt', skiprows=1)
+    plating = np.loadtxt(directory + fname + '(2).txt', skiprows=1)
+    cv = np.loadtxt(directory + fname + '(3).txt', skiprows=1)
 
     # with open(directory + fname + '_pulse.txt') as f:
     #     it = (line for line in f if line[0] != 'T' )
@@ -74,26 +140,26 @@ def plot_all_curves_cycle(directory, fname):
     #     dissolving = np.genfromtxt(it)
 
     fig1 = plt.figure()
-    plt.plot(ocp[:, 2], ocp[:, 1])
+    plt.plot(ocp[:, 1], ocp[:, 2])
     plt.xlabel('potential [V]')
     plt.ylabel('current [A]')
     fig1.savefig(directory + fname + '_ocp' + '.png', dpi=600, format='png')
+    plt.close()
 
     fig2 = plt.figure()
-    plt.plot(dissolving[:, 0]-dissolving[0,0], dissolving[:, 1])
-    plt.xlabel('time [s]')
+    plt.plot(dissolving[:, 2], dissolving[:, 1])
+    plt.xlabel('potential [V]')
     plt.ylabel('current [A]')
     fig2.savefig(directory + fname + '_dissolving' + '.png', dpi=600, format='png')
-
+    plt.close()
 
 
     fig3 = plt.figure()
-    plt.plot(plating[:, 0]-plating[0,0], plating[:, 1])
+    plt.plot(plating[:, 0]-plating[0,0], plating[:, 2])
     plt.xlabel('time [s]')
     plt.ylabel('current [A]')
     fig3.savefig(directory + fname + '_plating' + '.png', dpi=600, format='png')
-
-
+    plt.close()
 
 
     fig4 = plt.figure()
@@ -101,7 +167,7 @@ def plot_all_curves_cycle(directory, fname):
     plt.xlabel('potential [V]')
     plt.ylabel('current [A]')
     fig4.savefig(directory + fname + '_cv' + '.png', dpi=600, format='png')
-
+    plt.close()
 
 
 
@@ -114,8 +180,10 @@ def plot_multiple_curves(directory,fname,label):
 
         cv = np.loadtxt(directory[i] + fname[i] + '.txt', skiprows=1)
         # plt.plot(cv[0:800:10,2],cv[0:800:10,1]*10**6, label = label[i], markersize = 3,mfc='none',linestyle = '')
-        plt.plot(cv[:,2],cv[:,1]*10**6, label = label[i], markersize = 1,linestyle = '')
-
+        # plt.plot(cv[:,2],cv[:,1]*10**6, label = label[i], markersize = 1,linestyle = '')
+        plt.plot(cv[:,1],cv[:,2]*10**6, label = label[i], markersize = 1,linestyle = '')
+        print(label[i])
+        # plt.show()
         # plt.xlim([0,1])
         # plt.ylim([0,7e-6])
         # plt.xticks([-0.5,0,0.5,1])
