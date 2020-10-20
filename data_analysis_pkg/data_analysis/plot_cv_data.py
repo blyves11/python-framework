@@ -59,13 +59,13 @@ def plot_all_curves_pulse(directory, fname):
 def plot_curve(directory, fname, pot_region=''):
     """
 
-    :param directroy: directory of the file to be ploted
-    :param fname: filename of the file to be ploted
+    :param directory: directory of the file to be plotted (data type: string)
+    :param fname: filename of the file to be plotted (data type: string, with ending .txt)
     :param pot_region: list with 2 entries representing x min and x max of the potential (default = '')
 
     """
 
-    data = np.loadtxt(directory + fname,skiprows = 1)
+    data = np.loadtxt(directory + fname, skiprows = 1)
 
     order = np.loadtxt(directory + fname, dtype = str, delimiter = '\t')[0,:]
     pot = int(np.argwhere(order =='WE(1).Potential (V)'))
@@ -86,7 +86,6 @@ def plot_curve(directory, fname, pot_region=''):
         curve = data[:,:]
 
     fig1 = plt.figure()
-    fig1 = plt.figure()
     plt.plot(curve[:, pot], curve[:, cur])
     plt.xlabel('potential [V]')
     plt.ylabel('current [A]')
@@ -94,14 +93,23 @@ def plot_curve(directory, fname, pot_region=''):
     plt.close()
 
 
-def plot_multiple_curves_region(directory,fname,label, pot_region = ''):
+def plot_multiple_curves_region(directory, fname, label, pot_region=''):
+    """
+
+        :param directory: directory of the file to be plotted (data type: list of strings, same length as list fname)
+        :param fname: filename of the file to be plotted (data type: list of strings, same length as list directory)
+        :param label: the labels for the curve (data type: list of strings, same length as lists directory/fname)
+        :param pot_region: list with 2 entries representing x min and x max of the potential (default = '')
+
+    """
+
     fig = plt.figure()
 
     for i in range(len(directory)):
 
-        data = np.loadtxt(directory[i] + fname[i],skiprows = 1)
+        data = np.loadtxt(directory[i] + fname[i] + '.txt', skiprows = 1)
 
-        order = np.loadtxt(directory[i] + fname[i], dtype = str, delimiter = '\t')[0,:]
+        order = np.loadtxt(directory[i] + fname[i] + '.txt', dtype = str, delimiter = '\t')[0,:]
         pot = int(np.argwhere(order =='WE(1).Potential (V)'))
         cur = int(np.argwhere(order =='WE(1).Current (A)'))
 
@@ -120,7 +128,7 @@ def plot_multiple_curves_region(directory,fname,label, pot_region = ''):
     plt.legend()
 
     fig.savefig(directory[0] + fname[0] + '_' + str(len(directory)) + '_comparison_all.png', dpi = 600, format = 'png')
-
+    print('finished')
 
 
 def plot_all_curves_cycle(directory, fname):

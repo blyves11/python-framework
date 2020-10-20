@@ -2,12 +2,10 @@ import matplotlib as mpl
 import matplotlib.pylab as plt
 
 
-def standard_figure_settings(figsize_x = 8.5, figsize_y= 8.5):
+def standard_figure_settings(figsize_x = 8.5, figsize_y = 8.5):
     """
-
-    :param number_of_figs_x: size of the figure in cm (default 8.5 cm)
-    :param number_of_figs_y: size of the figure in cm (default 8.5 cm)
-    :return:
+    :param figsize_x: size of the figure in cm (default 8.5 cm)
+    :param figsize_y: size of the figure in cm (default 8.5 cm)
     """
 
     figsize_x_inch = figsize_x /2.54
