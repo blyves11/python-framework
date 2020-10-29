@@ -4,7 +4,7 @@ from data_analysis.plot_cv_data import plot_curve
 from plotting_library_carina import standard_figure_settings_carina
 
 standard_figure_settings_carina(8.5, 5.5)
-directory = 'W:\\alex_yves\Experiments\Carina Fuss\CF002\Autolab data\Strip4\\'
+directory = 'W:\\alex_yves\Experiments\Carina Fuss\CF004\Autolab data\Strip4\\'
 
 # plot prescan
 # fname = 'measurement(1).txt'
