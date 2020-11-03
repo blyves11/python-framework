@@ -107,9 +107,9 @@ def plot_multiple_curves_region(directory, fname, label, pot_region=''):
 
     for i in range(len(directory)):
 
-        data = np.loadtxt(directory[i] + fname[i] + '.txt', skiprows = 1)
+        data = np.loadtxt(directory[i] + fname[i], skiprows = 1)
 
-        order = np.loadtxt(directory[i] + fname[i] + '.txt', dtype = str, delimiter = '\t')[0,:]
+        order = np.loadtxt(directory[i] + fname[i] , dtype = str, delimiter = '\t')[0,:]
         pot = int(np.argwhere(order =='WE(1).Potential (V)'))
         cur = int(np.argwhere(order =='WE(1).Current (A)'))
 
