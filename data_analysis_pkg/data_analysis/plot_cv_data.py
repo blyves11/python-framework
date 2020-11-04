@@ -56,7 +56,7 @@ def plot_all_curves_pulse(directory, fname):
     fig4.savefig(directory + fname + '_cv'+'.png', dpi = 600, format = 'png')
 
 
-def plot_curve(directory, fname, pot_region=''):
+def plot_curve(directory, fname, pot_region='',savename = ''):
     """
 
     :param directory: directory of the file to be plotted (data type: string)
@@ -64,6 +64,10 @@ def plot_curve(directory, fname, pot_region=''):
     :param pot_region: list with 2 entries representing x min and x max of the potential (default = '')
 
     """
+    if savename == '':
+        savename = fname
+
+
 
     data = np.loadtxt(directory + fname, skiprows = 1)
 
@@ -89,7 +93,7 @@ def plot_curve(directory, fname, pot_region=''):
     plt.plot(curve[:, pot], curve[:, cur])
     plt.xlabel('potential [V]')
     plt.ylabel('current [A]')
-    fig1.savefig(directory + fname + 'curve' + '.png', dpi=600, format='png')
+    fig1.savefig(directory + savename + 'curve' + '.png', dpi=600, format='png')
     plt.close()
 
 
