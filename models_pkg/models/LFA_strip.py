@@ -171,3 +171,5 @@ if __name__ == '__main__':
     # plt.legend()
     figure.savefig('Z:\\alex_yves\Analytical Derivations and simulations\Yves Blickenstorfer\YB005 (Diffusion limitations Peclet)\\lfa_vs_immuprobe.png', format = 'png', dpi = 300)
     plt.show()
+
+
