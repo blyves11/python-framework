@@ -2,9 +2,9 @@ setup.py
 models/LFA_strip.py
 models/__init__.py
 models/chemicals.py
-models/constants.py
-models/gold_nanoparticles.py
 models/membrane.py
+models/nanoparticles.py
+models/nerst_equation.py
 models.egg-info/PKG-INFO
 models.egg-info/SOURCES.txt
 models.egg-info/dependency_links.txt
