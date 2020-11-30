@@ -1,0 +1,9 @@
+import serial
+
+ser = serial.Serial()
+ser.baudrate = 115200
+ser.port = 'COM13'
+ser.open()
+ser.write(10)
+
+ser.close()
