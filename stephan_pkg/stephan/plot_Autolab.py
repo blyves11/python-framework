@@ -7,11 +7,11 @@ from data_analysis.plot_cv_data import plot_curve
 standard_figure_settings()
 
 directory = 'Z:/Experiments/Stephan_Leuch/SL_14_linearityOfConcentration/'
-names = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10',
+names = ['02', '03', '04', '05', '06', '07', '08', '09', '10',
          '11', '12', '13', '14', '15', '16', '17', '18', '19', '20',
          '21', '22', '23', '24', '25', '26', '27', '28', '29', '30',
          '31', '33', '34', '35', '36']
-# names = ['13', '14']
+# names = ['05']
 # names = map(str,list)
 
 dir_list = []
@@ -40,7 +40,7 @@ def objective(x, a, b, c, d):
     return (a * np.exp(b * x)) + c*x +d
 
 
-def plot_fit_curve(directory, fname, pot_region='', savename=''):
+def plot_fit_curve(directory, fname, savename=''):
     """
 
     :param directory: directory of the file to be plotted (data type: string)
@@ -110,13 +110,10 @@ def plot_fit_curve(directory, fname, pot_region='', savename=''):
     peak_duration = (end_of_peak+50) * 0.01 # 100 Hz measurement -> 0.01sec per value
     tot_charge = peak_duration * sum(frst_sweep[start_frst_sweep:start_frst_sweep+end_of_peak+50, cur] - y_line[start_frst_sweep:start_frst_sweep+end_of_peak+50])
 
-    if pot_region != '':
-        curve = data[:][data[:, pot] > pot_region[0]]
-        curve = curve[:][curve[:, pot] < pot_region[1]]
-    else:
-        curve = data[:, :]
-
     fig1 = plt.figure()
+    plt.grid(color='grey', linestyle=(0, (10, 20)), linewidth=0.2)
+    plt.xlim(-0.2,0.6)
+
     plt.plot(frst_sweep[:, pot], frst_sweep[:, cur] ,'-')
     plt.fill_between(frst_sweep[start_frst_sweep:start_frst_sweep+end_of_peak+50, pot], frst_sweep[start_frst_sweep:start_frst_sweep+end_of_peak+50, cur], y_line[start_frst_sweep:start_frst_sweep+end_of_peak+50], color='blue', alpha=0.4, edgecolor='none')
     plt.xlabel('potential [V]')
@@ -140,7 +137,7 @@ for name in names:
     directory_exact = directory + 'SL14_Test_' + name + '\\'
     fname_scan = 'SL14_Test_' + name + '(3).txt'
     fname_prescan = 'SL14_Test_' + name + '(1).txt'
-    plot_fit_curve(directory_exact, fname_scan, pot_region=[-1, 1.2])
+    plot_fit_curve(directory_exact, fname_scan)
     plot_curve(directory_exact, fname_prescan, pot_region=[-1, 1.2])
 
 #
