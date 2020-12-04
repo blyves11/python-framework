@@ -56,6 +56,8 @@ def plot_all_curves_pulse(directory, fname):
     fig4.savefig(directory + fname + '_cv'+'.png', dpi = 600, format = 'png')
 
 
+
+
 def plot_curve(directory, fname, pot_region='',savename = ''):
     """
 
