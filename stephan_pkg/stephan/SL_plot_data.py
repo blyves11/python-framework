@@ -1,3 +1,11 @@
+import numpy as np
+import matplotlib.pyplot as plt
+import csv
+from scipy.optimize import curve_fit
+import auxilliaries.constants as con
+
+
+
 def plot_curve(directory, fname, pot_region='',savename = ''):
     """
 
