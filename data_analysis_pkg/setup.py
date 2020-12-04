@@ -20,7 +20,7 @@ PKGNAME_QUALIFIED = PKGNAME
 MIN_PYTHON_VERSION = (3, )
 
 # what is needed for a user:  pip install -e .
-install_require = ['numpy','matplotlib','scipy']
+install_require = ['numpy','matplotlib','scipy','serial']
 # what is needed for a tester:  pip install -e .[test]
 test_require = ['pytest', 'dill', 'tox']
 # what is needed for a developer: pip install -e .[dev]
