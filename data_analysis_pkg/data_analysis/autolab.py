@@ -51,7 +51,7 @@ class Autolab_Measurement():
 
 
     def plot_all(self, pot_region = ''):
-        """ plots all the cv curves"""
+        """ plots all the cv curves adn saves in the respective directory"""
 
 
         for i in range(self.dataFrame.shape[0]):
@@ -79,7 +79,7 @@ class Autolab_Measurement():
 
 
     def plot_multiple_curves(self, pot_region = '', save_name = ''):
-        """plots multiple curves into one plot"""
+        """plots multiple curves into one plot in the first directory"""
 
         fig = plt.figure()
         for i in range(self.dataFrame.shape[0]):
@@ -107,6 +107,7 @@ class Autolab_Measurement():
         fig.savefig(self.dataFrame['directory'].values[0] + '_' + save_name + '.png', format = 'png', dpi = 300)
 
     def find_max(self, cutoff = 0.4):
+        """find the maximum current ant the peak potential below a potential cutoff and addds it to the dataframe"""
 
         max_current = []
         peak_potential = []
