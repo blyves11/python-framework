@@ -47,7 +47,7 @@ class LFA_strip():
 
         return self.Pe
 
-    def calc_flow_rate(self, volume=90,width=5,thickness=0.12, time=10*60):
+    def calc_flow_rate(self, volume=90,width=5,thickness=0.12, time=7*60):
 
         self.flowrate = volume/(width*thickness*time)
 
@@ -55,9 +55,9 @@ class LFA_strip():
 
 if __name__ == '__main__':
 
-    m = Membrane(8e-6, 0.3e-3, flow_rate=0.3e-3)
+    m = Membrane(12e-6, 0.4e-3, flow_rate=0.3)
     AuNp = GoldNanoparticles(100e-9)
-    line = Line(10e-3)
+    line = Line(0.4e-3)
 
     LFA = LFA_strip(m, AuNp, line)
     print("Peclet No.=",LFA.Pe)
