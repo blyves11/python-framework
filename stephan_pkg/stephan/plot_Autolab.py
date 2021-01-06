@@ -7,17 +7,17 @@ import string
 
 standard_figure_settings()
 
-# directory = 'Z:/Experiments/Stephan_Leuch/SL_14_linearityOfConcentration/'
+directory = 'Z:/Experiments/Stephan_Leuch/SL_14_linearityOfConcentration/'
 # names = ['02', '03', '04', '05', '06', '07', '08', '09', '10',
 #          '11', '12', '13', '14', '15', '16', '17', '18', '19', '20',
 #          '21', '22', '23', '24', '25', '26', '27', '28', '29', '30',
 #          '31', '33', '34', '35', '36']
-# names = ['31']
+names = ['08']
 # names = map(str,list)
 
-directory = 'Z:/Experiments/Stephan_Leuch/SL_16_sqareWave_onAutolab_inSolution/'
-names = ['01', '02', '03', '04', '05', '08', '09', '10',
-         '11', '12', '13', '14', '15']
+# directory = 'Z:/Experiments/Stephan_Leuch/SL_16_sqareWave_onAutolab_inSolution/'
+# names = ['01', '02', '03', '04', '05', '08', '09', '10',
+#          '11', '12', '13', '14', '15']
 
 dir_list = []
 fname_list = []
@@ -108,8 +108,8 @@ def compute_peak_area_fit(directory, fname):
     # calculate the output for the range
     y_line = objective(x_line, a, b, c, d)
 
-    peak_duration = (end_of_peak + 50) * 0.01  # 100 Hz measurement -> 0.01sec per value
-    tot_charge = peak_duration * sum(frst_sweep[start_frst_sweep:start_frst_sweep + end_of_peak + 50, cur] - y_line[
+    interval_duration = 0.01  # 100 Hz measurement -> 0.01sec per value
+    tot_charge = interval_duration * sum(frst_sweep[start_frst_sweep:start_frst_sweep + end_of_peak + 50, cur] - y_line[
                                                                                                              start_frst_sweep:start_frst_sweep + end_of_peak + 50])
     return tot_charge
 
@@ -182,8 +182,8 @@ def plot_fit_curve(directory, fname, savename=''):
     # calculate the output for the range
     y_line = objective(x_line, a, b, c, d)
 
-    peak_duration = (end_of_peak + 50) * 0.01  # 100 Hz measurement -> 0.01sec per value
-    tot_charge = peak_duration * sum(frst_sweep[start_frst_sweep:start_frst_sweep + end_of_peak + 50, cur] - y_line[
+    interval_duration = 0.01  # 100 Hz measurement -> 0.01sec per value
+    tot_charge = interval_duration * sum(frst_sweep[start_frst_sweep:start_frst_sweep + end_of_peak + 50, cur] - y_line[
                                                                                                              start_frst_sweep:start_frst_sweep + end_of_peak + 50])
 
     fig1 = plt.figure()
@@ -197,7 +197,7 @@ def plot_fit_curve(directory, fname, savename=''):
                      edgecolor='none')
     plt.xlabel('potential [V]')
     plt.ylabel('current [A]')
-    plt.text(0, 2 * np.max(frst_sweep[:, cur]) / 3, "charge [mC]: {:.3f}".format(1000 * tot_charge), fontsize=8)
+    plt.text(0, 2 * np.max(frst_sweep[:, cur]) / 3, "charge [uC]: {:.3f}".format(1000000 * tot_charge), fontsize=8)
     plt.plot(x_line[y_line < np.max(frst_sweep[:, cur])], y_line[y_line < np.max(frst_sweep[:, cur])], '--',
              color='red')
     plt.fill_between(x_line[fit_values], np.max(frst_sweep[:, cur]), color='green', alpha=0.3, edgecolor='none')
@@ -216,7 +216,7 @@ def plot_fit_curve_square(directory, fname, savename=''):
 
     :param directory: directory of the file to be plotted (data type: string)
     :param fname: filename of the file to be plotted (data type: string, with ending .txt)
-    :param pot_region: list with 2 entries representing x min and x max of the potential (default = '')
+    :param pot_region: lis  t with 2 entries representing x min and x max of the potential (default = '')
 
     """
     if savename == '':
@@ -280,11 +280,11 @@ def plot_fit_curve_square(directory, fname, savename=''):
 i = 0
 peaks = np.zeros((len(names),2))
 for name in names:
-    directory_exact = directory + 'SL16_Test_' + name + '\\'
-    fname_scan = 'SL16_Test_' + name + '(3).txt'
-    fname_prescan = 'SL16_Test_' + name + '(1).txt'
-    fname_conc = 'SL16_Test_' + name + '(5).txt'
-    plot_fit_curve_square(directory_exact, fname_scan)
+    directory_exact = directory + 'SL14_Test_' + name + '\\'
+    fname_scan = 'SL14_Test_' + name + '(3).txt'
+    fname_prescan = 'SL14_Test_' + name + '(1).txt'
+    fname_conc = 'SL14_Test_' + name + '(4).txt'
+    plot_fit_curve(directory_exact, fname_scan)
     plot_curve(directory_exact, fname_prescan, pot_region=[-1, 1.2])
     # peaks[i,0] = compute_peak_area_fit(directory_exact, fname_scan)
     # peaks[i,1] = get_conc(directory_exact, fname_conc)
