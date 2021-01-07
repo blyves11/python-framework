@@ -172,10 +172,10 @@ def plot_comparison_difference(directory,fname_scan,fname_prescan, label):
 #     # i += 1
 
 
-exp = 'SL45'
+exp = 'SL46'
 directory = 'Z:/Experiments/Stephan_Leuch/' + exp + '/'
 # names = ['5501', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11']
-names = range(1, 10)
+names = range(1,7)
 dir_list = []
 fname_list = []
 label = names

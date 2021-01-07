@@ -2,7 +2,7 @@ import matplotlib as mpl
 import matplotlib.pylab as plt
 
 
-def standard_figure_settings(figsize_x = 8.5, figsize_y = 8.5):
+def standard_figure_settings(figsize_x = 8.5, figsize_y = 8.5, markersize = 1):
     """
     :param figsize_x: size of the figure in cm (default 8.5 cm)
     :param figsize_y: size of the figure in cm (default 8.5 cm)
@@ -15,7 +15,8 @@ def standard_figure_settings(figsize_x = 8.5, figsize_y = 8.5):
 
     mpl.rcParams['legend.frameon'] = False
     mpl.rcParams['lines.linewidth'] = 1
-    mpl.rcParams['lines.markersize'] = 1
+    mpl.rcParams['lines.marker'] = '.'
+    mpl.rcParams['lines.markersize'] = markersize
     mpl.rcParams['font.sans-serif'] = 'Arial'
     mpl.rcParams['font.size'] = 8
     mpl.rcParams['figure.figsize'] = figsize_x_inch, figsize_y_inch
@@ -33,9 +34,8 @@ def standard_figure_settings(figsize_x = 8.5, figsize_y = 8.5):
     mpl.rcParams['axes.edgecolor'] = 'grey'
     mpl.rcParams['axes.labelcolor'] = 'grey'
 
-    mpl.rcParams['lines.linestyle'] = ''
-    mpl.rcParams['lines.marker'] = 'o'
-    mpl.rcParams['lines.markersize'] ='3'
+    # mpl.rcParams['lines.linestyle'] = ''
+    # mpl.rcParams['lines.markersize'] ='15'
 
 if __name__ == '__main__':
 
