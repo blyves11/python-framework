@@ -20,25 +20,23 @@ sven_figure_settings()
 
 
 """comparison"""
-directory = 'Z:\\alex_yves\Experiments\Sven Thumann\ST006\\'
-names = ['6','7', '8']
-subnames = ['1', '2', '3']
-label = ['6.1','6.2', '6.3', '7.1', '7.2', '7.3', '8.1', '8.2', '9.1']
+directory = 'X:\\alex_yves\Experiments\Sven Thumann\ST009'
+names = ['16','17','18']
+#subnames = ['1', '2', '3']
+label = ['4','5','6']
 # names = map(str,list)
 
 dir_list = []
 fname_list = []
 for name in names:
-    for subname in subnames:
+    #for subname in subnames:
 
-        dir = directory + 'Run ' + name +'\\'
+        dir = directory +'\\'
 
         dir_list.append(dir)
-        fname_list.append('Run ' + str(name) + '.' + str(subname) + '(3).txt')
+        fname_list.append(str(name) + '(1).txt')
 
-
-
-plot_multiple_curves_region(dir_list, fname_list,label = label, pot_region=[0,0.6]) #,'7','8'])
+plot_multiple_curves_region(dir_list, fname_list, label = label, pot_region=[0,1]) #,'7','8'])
 
 
 # directory = 'Z:\\alex_yves\Experiments\Sven Thumann\ST005\\'
