@@ -2,8 +2,10 @@ from auxilliaries.plotting_library import standard_figure_settings
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.optimize import curve_fit
-from data_analysis.plot_cv_data import plot_curve
+from data_analysis.plot_cv_data import plot_multiple_curves_region
+from stephan_pkg.stephan.comparison_plots import plot_comparison_impedance
 import string
+import os
 
 standard_figure_settings()
 
@@ -15,7 +17,7 @@ standard_figure_settings()
 # names = ['31']
 # names = map(str,list)
 
-directory = 'X:/alex_yves/Experiments/Sven Thumann/ST007 Influence of Etching/'
+directory = r'X:\alex_yves\Experiments\Sven Thumann\test\ST010\ST010/'
 #solutions = ['1', '2', '3']
 #filenames = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
 #subnames = ['4', '5', '6' ]
@@ -282,17 +284,18 @@ def plot_fit_curve_square(directory, fname, savename=''):
     plt.close()
 
 i = 0
+
 #peaks = np.zeros((len(solutions),2))
 
 #for name in filenames:
     #for solution in solutions:
         #for subname in subnames:
 
-directory_exact = directory
-fname_scan = 'Run2.5(3).txt'
+#directory_exact =
+#fname_scan =
             #fname_prescan = 'SL16_Test_' + name + '(1).txt'
             #fname_conc = 'SL16_Test_' + name + '(5).txt'
-plot_fit_curve(directory_exact, fname_scan)
+#plot_fit_curve(directory_exact, fname_scan)
 
             #plot_curve(directory_exact, fname_prescan, pot_region=[-1, 1.2])
             #peaks[i,0] = compute_peak_area_fit(directory_exact, fname_scan)
@@ -307,18 +310,20 @@ plot_fit_curve(directory_exact, fname_scan)
 
 """comparison"""
 
-# directory = 'Z:/Experiments/Stephan_Leuch/SL14_linearityOfConcentration/'
-# names = np.arange(6, 8)
-# label = names.astype(str)
-#
-# dir_list = []
-# fname_list = []
-# for name in names:
-#     dir = directory + 'SL14_Test_' + str(name) + '\\'
-#     dir_list.append(dir)
-#     fname_list.append('SL14_Test_' + str(name) + '(3).txt')
-#
-# # # #
-# #
-# print(len(dir_list))
-# plot_multiple_curves_region(dir_list, fname_list, label=label, pot_region=[0, 1.2])  # ,'7','8'])
+
+for j in range(1, 4):
+
+    for f in os.listdir(directory + 'Run_{}'.format(j)):
+        names = np.arange(1, 13)
+        label = names.astype(str)
+    dir_list = []
+    fname_list = []
+    fname_list1 = []
+    for name in names:
+        dir = directory + "Run_{}".format(j) + '\\'
+        dir_list.append(dir)
+        fname_list.append('cell' + str(name) + '(3).txt')
+        fname_list1.append('cell' + str(name) + '(4).txt')
+        print(len(dir_list))
+    plot_multiple_curves_region(dir_list, fname_list, label=label, pot_region=[0, 1.2])  # ,'7','8'])
+    plot_comparison_impedance(dir_list, fname_list1, label=label)

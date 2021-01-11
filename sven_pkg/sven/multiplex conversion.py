@@ -1,7 +1,7 @@
 import os
 import shutil
 
-directory = r'X:\alex_yves\Experiments\Sven Thumann\test\ST010\\'
+directory = r'X:\alex_yves\Experiments\Sven Thumann\test\Run 2\\'
 
 nr_cells = 4
 start_nr = 3
@@ -16,6 +16,7 @@ current_nr = start_nr
 cell_counter = 1
 
 for f in os.listdir(directory):
+    print(f)
     if "remains" in f or "cell" in f:
         continue
     if "({})".format(current_nr) in f:
