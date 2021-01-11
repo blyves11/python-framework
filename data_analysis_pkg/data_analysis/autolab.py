@@ -133,10 +133,91 @@ class Autolab_Measurement():
         return np.asarray(max_current)
 
 
+    def ffth_ord_poly(x, a, b, c, d, e, f):
+        """helper function for the function find charge"""
+        return (a * x) + (b * x ** 2) + (c * x ** 3) + (d * x ** 4) + (e * x ** 5) + f
 
 
-    def find_tot_max(self):
-        """find the maximum current ant the peak potential below a potential cutoff and addds it to the dataframe"""
+    def objective(x, a, b, c, d):
+        """helper function for the function find charge"""
+        return (a * np.exp(b * x)) + c * x + d
+
+
+    def find_charge(self):
+
+        charge = []
+        pot = 0
+        cur = 1
+        
+
+        for i in range(self.dataFrame.shape[0]):
+            current = self.dataFrame['current'].values[i]
+            potential = self.dataFrame['potential'].values[i]
+
+            data = np.empty((len(potential),2))
+            data[:,pot] = potential
+            data[:,cur] = current
+
+            data_length = len(data[:, pot])
+            start_frst_sweep = np.argmin(abs(data[:int(data_length / 2), pot] + 0.1))
+            start_scnd_sweep = int(data_length / 2) + np.argmin(data[int(data_length / 2):(data_length - 100), pot])
+            end_scnd_sweep = start_scnd_sweep + np.argmax(data[start_scnd_sweep:, pot])
+
+            scnd_sweep = data[start_scnd_sweep:end_scnd_sweep, :]
+            scnd_sweep_length = len(scnd_sweep[:, pot])
+
+            frst_sweep_end = np.argmax(data[:start_scnd_sweep, pot])
+            frst_sweep = data[:frst_sweep_end, :]
+            frst_sweep_length = len(frst_sweep[:, pot])
+
+            fit_values = np.where((frst_sweep[:, pot] >= 0) & (frst_sweep[:, pot] <= 0.8))
+
+            x = frst_sweep[fit_values, pot][0, :]
+            y = frst_sweep[fit_values, cur][0, :]
+
+            popt, _ = curve_fit(self.ffth_ord_poly, x, y)
+            a, b, c, d, e, f = popt  # define a sequence of inputs between the smallest and largest known inputs
+            x_peak = frst_sweep[start_frst_sweep:, pot]
+            # calculate the output for the range
+            y_peak = self.ffth_ord_poly(x_peak, a, b, c, d, e, f)
+
+            end_of_peak = 0
+            i = 100
+            while i < len(y_peak) - 2:
+                if (y_peak[i] < y_peak[i + 1]) & (y_peak[i] < y_peak[i - 1]):
+                    end_of_peak = i
+                    break
+                i += 1
+
+            fit_values_one = np.where((frst_sweep[:, pot] >= -0.4) & (frst_sweep[:, pot] <= -0.1))
+            fit_values_two = np.where(
+                (frst_sweep[:, pot] >= x_peak[end_of_peak] + 0.03) & (frst_sweep[:, pot] <= x_peak[end_of_peak] + 0.13))
+
+            x = np.concatenate((frst_sweep[fit_values_one, pot][0, :], frst_sweep[fit_values_two, pot][0, :]))
+            y = np.concatenate((frst_sweep[fit_values_one, cur][0, :], frst_sweep[fit_values_two, cur][0, :]))
+
+            popt, _ = curve_fit(self.objective, x, y, maxfev=50000)
+            a, b, c, d = popt  # define a sequence of inputs between the smallest and largest known inputs
+            x_line = frst_sweep[:, pot]
+            # calculate the output for the range
+            y_line = self.objective(x_line, a, b, c, d)
+
+            interval_duration = 0.01  # 100 Hz measurement -> 0.01sec per value
+            tot_charge = interval_duration * sum(frst_sweep[start_frst_sweep:start_frst_sweep + end_of_peak + 50, cur] - y_line[
+                                                                                                                          start_frst_sweep:start_frst_sweep + end_of_peak + 50])
+            charge.append(tot_charge)
+
+
+        data_charge = pd.DataFrame({'charge': charge})
+        self.dataFrame = self.dataFrame.join(data_charge)
+
+
+        return np.asarray(data_charge)
+
+
+
+def find_tot_max(self):
+        """find the maximum current ant the peak potential and addds it to the dataframe"""
 
         max_current = []
         peak_potential = []
@@ -166,8 +247,8 @@ if __name__ == '__main__':
     for i in range(len(directory)):
         am.add_data(directory[i], fname[i])
 
-    am.plot_all(pot_region=[0,0.5])
-    am.plot_multiple_curves(pot_region=[0,0.5], save_name = 'test')
-    am.find_max()
+#    am.plot_all(pot_region=[0,0.5])
+#    am.plot_multiple_curves(pot_region=[0,0.5], save_name = 'test')
+    am.find_charge()
 
     print(am.dataFrame)
