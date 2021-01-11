@@ -50,7 +50,7 @@ class Autolab_Measurement():
 
 
 
-    def plot_all(self, pot_region = ''):
+    def plot_all(self, pot_region = '', save_name = ''):
         """ plots all the cv curves adn saves in the respective directory"""
 
 
@@ -61,44 +61,48 @@ class Autolab_Measurement():
             potential = self.dataFrame['potential'].values[i]
             print(current)
 
-        if pot_region != '':
-            curve_points1 = potential>pot_region[0]
-            curve_points2 = potential<pot_region[1]
-            curve_points = np.all([curve_points1, curve_points2], axis = 0)
+            if pot_region != '':
+                curve_points1 = potential>pot_region[0]
+                curve_points2 = potential<pot_region[1]
+                curve_points = np.all([curve_points1, curve_points2], axis = 0)
 
-        else:
-            curve_points = potential==potential
-
-
-        plt.plot(potential[curve_points], current[curve_points])
-        plt.xlabel('potential [V]')
-        plt.ylabel('current [A]')
-
-        fig.savefig(self.dataFrame['directory'].values[i] + '_' + self.dataFrame['label'].values[i] + '.png', format = 'png', dpi = 300)
+            else:
+                curve_points = potential==potential
 
 
+            plt.plot(potential[curve_points], current[curve_points])
+            plt.xlabel('potential [V]')
+            plt.ylabel('current [A]')
+            print(self.dataFrame['directory'].values[i] + '_' + self.dataFrame['label'].values[i] + '.png')
+            fig.savefig(self.dataFrame['directory'].values[i] + save_name + '_' + self.dataFrame['label'].values[i] + '.png', format = 'png', dpi = 300)
 
-    def plot_multiple_curves(self, pot_region = '', save_name = ''):
+
+
+    def plot_multiple_curves(self, pot_region = '', save_name = '', index_list = ''):
         """plots multiple curves into one plot in the first directory"""
 
         fig = plt.figure()
-        for i in range(self.dataFrame.shape[0]):
+
+        if index_list == '':
+            index_list = range(self.dataFrame.shape[0])
+
+        for i in index_list:
 
 
             current = self.dataFrame['current'].values[i]
             potential = self.dataFrame['potential'].values[i]
             print(current)
 
-        if pot_region != '':
-            curve_points1 = potential>pot_region[0]
-            curve_points2 = potential<pot_region[1]
-            curve_points = np.all([curve_points1, curve_points2], axis = 0)
+            if pot_region != '':
+                curve_points1 = potential>pot_region[0]
+                curve_points2 = potential<pot_region[1]
+                curve_points = np.all([curve_points1, curve_points2], axis = 0)
 
-        else:
-            curve_points = potential==potential
+            else:
+                curve_points = potential==potential
 
 
-        plt.plot(potential[curve_points], current[curve_points])
+            plt.plot(potential[curve_points], current[curve_points], label = self.dataFrame['label'].values[i])
 
         plt.xlabel('potential [V]')
         plt.ylabel('current [A]')
@@ -125,6 +129,28 @@ class Autolab_Measurement():
 
         self.dataFrame = self.dataFrame.join(data_max_current)
         self.dataFrame = self.dataFrame.join(data_peak_potential)
+
+        return np.asarray(max_current)
+
+
+
+
+    def find_tot_max(self):
+        """find the maximum current ant the peak potential below a potential cutoff and addds it to the dataframe"""
+
+        max_current = []
+        peak_potential = []
+
+        for i in range(self.dataFrame.shape[0]):
+            current = self.dataFrame['current'].values[i]
+
+            max_current.append(np.max(current))
+
+
+        data_max_current = pd.DataFrame({'tot max current': max_current})
+
+        self.dataFrame = self.dataFrame.join(data_max_current)
+        return np.asarray(max_current)
 
 
 
