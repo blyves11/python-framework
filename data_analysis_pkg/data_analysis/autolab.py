@@ -1,11 +1,18 @@
 import numpy as np
 import matplotlib.pyplot as plt
-import csv
 from scipy.optimize import curve_fit
-import auxilliaries.constants as con
 from auxilliaries.plotting_library import standard_figure_settings
 import pandas as pd
 
+
+def ffth_ord_poly(x, a, b, c, d, e, f):
+    """helper function for the function find charge"""
+    return (a * x) + (b * x ** 2) + (c * x ** 3) + (d * x ** 4) + (e * x ** 5) + f
+
+
+def objective(x, a, b, c, d):
+    """helper function for the function find charge"""
+    return (a * np.exp(b * x)) + c * x + d
 
 
 class Autolab_Measurement():
@@ -134,16 +141,6 @@ class Autolab_Measurement():
         return np.asarray(max_current)
 
 
-    def ffth_ord_poly(x, a, b, c, d, e, f):
-        """helper function for the function find charge"""
-        return (a * x) + (b * x ** 2) + (c * x ** 3) + (d * x ** 4) + (e * x ** 5) + f
-
-
-    def objective(x, a, b, c, d):
-        """helper function for the function find charge"""
-        return (a * np.exp(b * x)) + c * x + d
-
-
     def find_charge(self):
 
         charge = []
@@ -176,11 +173,11 @@ class Autolab_Measurement():
             x = frst_sweep[fit_values, pot][0, :]
             y = frst_sweep[fit_values, cur][0, :]
 
-            popt, _ = curve_fit(self.ffth_ord_poly, x, y)
+            popt, _ = curve_fit(ffth_ord_poly, x, y)
             a, b, c, d, e, f = popt  # define a sequence of inputs between the smallest and largest known inputs
             x_peak = frst_sweep[start_frst_sweep:, pot]
             # calculate the output for the range
-            y_peak = self.ffth_ord_poly(x_peak, a, b, c, d, e, f)
+            y_peak = ffth_ord_poly(x_peak, a, b, c, d, e, f)
 
             end_of_peak = 0
             i = 100
@@ -197,15 +194,18 @@ class Autolab_Measurement():
             x = np.concatenate((frst_sweep[fit_values_one, pot][0, :], frst_sweep[fit_values_two, pot][0, :]))
             y = np.concatenate((frst_sweep[fit_values_one, cur][0, :], frst_sweep[fit_values_two, cur][0, :]))
 
-            popt, _ = curve_fit(self.objective, x, y, maxfev=50000)
+            popt, _ = curve_fit(objective, x, y, maxfev=50000)
             a, b, c, d = popt  # define a sequence of inputs between the smallest and largest known inputs
             x_line = frst_sweep[:, pot]
             # calculate the output for the range
-            y_line = self.objective(x_line, a, b, c, d)
+            y_line = objective(x_line, a, b, c, d)
 
             interval_duration = 0.01  # 100 Hz measurement -> 0.01sec per value
             tot_charge = interval_duration * sum(frst_sweep[start_frst_sweep:start_frst_sweep + end_of_peak + 50, cur] - y_line[
                                                                                                                           start_frst_sweep:start_frst_sweep + end_of_peak + 50])
+
+            print(tot_charge)
+
             charge.append(tot_charge)
 
 
@@ -238,11 +238,17 @@ def find_tot_max(self):
 
 if __name__ == '__main__':
     am = Autolab_Measurement()
-    directory = ['Z:\\alex_yves\Experiments\Stephan_Leuch\SL_14_linearityOfConcentration\SL14_Test_01\\',
-                 'Z:\\alex_yves\Experiments\Stephan_Leuch\SL_14_linearityOfConcentration\SL14_Test_02\\']
+    directory = ['Z:\Experiments\Stephan_Leuch\SL14_linearityOfConcentration\SL14_Test_13\\',
+                 'Z:\Experiments\Stephan_Leuch\SL14_linearityOfConcentration\SL14_Test_14\\',
+                 'Z:\Experiments\Stephan_Leuch\SL14_linearityOfConcentration\SL14_Test_15\\',
+                 'Z:\Experiments\Stephan_Leuch\SL14_linearityOfConcentration\SL14_Test_16\\',
+                 'Z:\Experiments\Stephan_Leuch\SL14_linearityOfConcentration\SL14_Test_17\\']
 
-    fname = ['SL14_Test_01(3).txt',
-            'SL14_Test_02(3).txt']
+    fname = ['SL14_Test_13(3).txt',
+            'SL14_Test_14(3).txt',
+            'SL14_Test_15(3).txt',
+            'SL14_Test_16(3).txt',
+            'SL14_Test_17(3).txt']
     standard_figure_settings()
 
     for i in range(len(directory)):

@@ -7,12 +7,12 @@ import string
 
 standard_figure_settings()
 
-directory = 'Z:/Experiments/Stephan_Leuch/SL_14_linearityOfConcentration/'
+directory = 'Z:/Experiments/Stephan_Leuch/SL14_linearityOfConcentration/'
 # names = ['02', '03', '04', '05', '06', '07', '08', '09', '10',
 #          '11', '12', '13', '14', '15', '16', '17', '18', '19', '20',
 #          '21', '22', '23', '24', '25', '26', '27', '28', '29', '30',
 #          '31', '33', '34', '35', '36']
-names = ['08']
+names = ['17']
 # names = map(str,list)
 
 # directory = 'Z:/Experiments/Stephan_Leuch/SL_16_sqareWave_onAutolab_inSolution/'
@@ -200,11 +200,11 @@ def plot_fit_curve(directory, fname, savename=''):
     plt.text(0, 2 * np.max(frst_sweep[:, cur]) / 3, "charge [uC]: {:.3f}".format(1000000 * tot_charge), fontsize=8)
     plt.plot(x_line[y_line < np.max(frst_sweep[:, cur])], y_line[y_line < np.max(frst_sweep[:, cur])], '--',
              color='red')
-    plt.fill_between(x_line[fit_values], np.max(frst_sweep[:, cur]), color='green', alpha=0.3, edgecolor='none')
-    plt.fill_between(x_line[fit_values_one], np.max(frst_sweep[:, cur]), color='red', alpha=0.3, edgecolor='none')
-    plt.fill_between(x_line[fit_values_two], np.max(frst_sweep[:, cur]), color='red', alpha=0.3, edgecolor='none')
-    plt.plot(x_peak[(y_peak < np.max(frst_sweep[:, cur])) & (y_peak > np.min(frst_sweep[:, cur]))], y_peak[(y_peak < np.max(frst_sweep[:, cur])) & (y_peak > np.min(frst_sweep[:, cur]))], '--',
-             color='green')
+    # plt.fill_between(x_line[fit_values], np.max(frst_sweep[:, cur]), color='green', alpha=0.3, edgecolor='none')
+    # plt.fill_between(x_line[fit_values_one], np.max(frst_sweep[:, cur]), color='red', alpha=0.3, edgecolor='none')
+    # plt.fill_between(x_line[fit_values_two], np.max(frst_sweep[:, cur]), color='red', alpha=0.3, edgecolor='none')
+    # plt.plot(x_peak[(y_peak < np.max(frst_sweep[:, cur])) & (y_peak > np.min(frst_sweep[:, cur]))], y_peak[(y_peak < np.max(frst_sweep[:, cur])) & (y_peak > np.min(frst_sweep[:, cur]))], '--',
+    #          color='green')
     plt.plot([x_peak[end_of_peak], x_peak[end_of_peak]], [0, np.max(frst_sweep[:, cur])/4], '-',
              color='black')
     fig1.savefig(directory + savename + 'curve' + '.png', dpi=600, format='png')
