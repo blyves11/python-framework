@@ -1,6 +1,7 @@
 from auxilliaries.plotting_library import standard_figure_settings
 import numpy as np
 import matplotlib.pyplot as plt
+import os
 from scipy.optimize import curve_fit
 from data_analysis.plot_cv_data import plot_curve
 import string
@@ -99,7 +100,7 @@ def plot_comparison_impedance(directory, fname, label):
         # plt.yticks([0,30,60])
     plt.xlabel('freq [Hz]')
     plt.ylabel('Z [Ohm]')
-    # plt.legend()
+    plt.legend()
 
     fig1.savefig(directory[0] + 'impedance_comparison_all.png', dpi=600, format='png')
 
@@ -126,7 +127,7 @@ def plot_comparison_impedance(directory, fname, label):
         # plt.yticks([0,30,60])
     plt.xlabel('freq [Hz]')
     plt.ylabel('-Phase [deg]')
-    # plt.legend()
+    plt.legend()
 
     fig2.savefig(directory[0] + 'phase_comparison_all.png', dpi=600, format='png')
 
@@ -172,37 +173,56 @@ def plot_comparison_difference(directory,fname_scan,fname_prescan, label):
 #     # i += 1
 
 
-exp = 'SL46'
-directory = 'Z:/Experiments/Stephan_Leuch/' + exp + '/'
+#exp = 'SL46'
+directory = r'X:\alex_yves\Experiments\Sven Thumann\test\ST010\ST010/'
 # names = ['5501', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11']
-names = range(1,7)
-dir_list = []
-fname_list = []
-label = names
+for j in range(1, 4):
+    for f in os.listdir(directory + 'Run_{}'.format(j)):
+        names = np.arange(1, 13)
+        label = names.astype(str)
 
-dir_list = []
-fname_list_prescan = []
-fname_list_scan = []
-fname_list_imp = []
+    dir_list = []
+    fname_list_prescan = []
+    fname_list_scan = []
+    fname_list_imp = []
+    fname_list = []
 
-for name in names:
-    if name == 5:
-        continue
+    for name in names:
+        dir = directory + "Run_{}".format(j) + '\\'
+        dir_list.append(dir)
+        fname_list.append('cell' + str(name) + '(4).txt')
+        print(len(dir_list))
+        # plot_multiple_curves_region(dir_list, fname_list, label=label, pot_region=[0, 1.2])  # ,'7','8'])
+        fname_list_imp.append('cell' + str(name) + '(4).txt')
+        plot_comparison_impedance(dir_list, fname_list, label=label)
+# names = range(1,7)
+# dir_list = []
+# fname_list = []
+# label = names
 
-    if name < 10:
-        name = '0' + str(name)
-
-    dir = directory + exp + '_Test_' + str(name) + '/'
-    dir_list.append(dir)
-    fname_list_prescan.append(exp + '_Test_' + str(name) + '(1).txt')
-    fname_list_scan.append(exp + '_Test_' + str(name) + '(3).txt')
-    # fname_list_imp.append(exp + '_Test_' + str(name) + '(1).txt')
-    # fname_list_imp.append(exp + '_Test_' + str(name) + '(2).txt')
-    fname_list_imp.append(exp + '_Test_' + str(name) + '(4).txt')
-    # fname_list_imp.append(exp + '_Test_' + str(name) + '(4).txt')
-
-print(len(dir_list))
-plot_comparison_prescan(dir_list, fname_list_prescan, label=label)
-plot_comparison_curve(dir_list, fname_list_scan, label=label)
-plot_comparison_impedance(dir_list, fname_list_imp, label=label)
-plot_comparison_difference(dir_list, fname_list_scan, fname_list_prescan, label=label)
+# dir_list = []
+# fname_list_prescan = []
+# fname_list_scan = []
+# fname_list_imp = []
+#
+# for name in names:
+#     if name == 5:
+#         continue
+#
+#     if name < 10:
+#         name = '0' + str(name)
+#
+#     dir = directory + exp + '_Test_' + str(name) + '/'
+#     dir_list.append(dir)
+#     fname_list_prescan.append(exp + '_Test_' + str(name) + '(1).txt')
+#     fname_list_scan.append(exp + '_Test_' + str(name) + '(3).txt')
+#     # fname_list_imp.append(exp + '_Test_' + str(name) + '(1).txt')
+#     # fname_list_imp.append(exp + '_Test_' + str(name) + '(2).txt')
+#     fname_list_imp.append(exp + '_Test_' + str(name) + '(4).txt')
+#     # fname_list_imp.append(exp + '_Test_' + str(name) + '(4).txt')
+#
+# print(len(dir_list))
+# plot_comparison_prescan(dir_list, fname_list_prescan, label=label)
+# plot_comparison_curve(dir_list, fname_list_scan, label=label)
+# plot_comparison_impedance(dir_list, fname_list_imp, label=label)
+# plot_comparison_difference(dir_list, fname_list_scan, fname_list_prescan, label=label)

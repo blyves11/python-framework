@@ -2,7 +2,7 @@ import matplotlib as mpl
 import matplotlib.pylab as plt
 
 
-def standard_figure_settings(figsize_x = 8.5, figsize_y = 8.5, markersize = 1):
+def standard_figure_settings(figsize_x = 8.5, figsize_y = 8.5, markersize = 0.5):
     """
     :param figsize_x: size of the figure in cm (default 8.5 cm)
     :param figsize_y: size of the figure in cm (default 8.5 cm)
@@ -27,7 +27,7 @@ def standard_figure_settings(figsize_x = 8.5, figsize_y = 8.5, markersize = 1):
     mpl.rcParams['figure.autolayout'] = True
     mpl.rcParams['legend.fontsize'] = 8
     mpl.rcParams['axes.prop_cycle'] = mpl.cycler('color', ['#0066cc', '#009999', '#9999ff', '#CC6677',  '#DDCC77',
-                                        '#882255', '#AA4499'])
+                                        '#882255', '#AA4499', '#A9FF33', '#FF33FB', '#FF9C33', '#33F4FF', '#0A0A0A'])
     mpl.rcParams['xtick.color'] = 'grey'
     mpl.rcParams['ytick.color'] = 'grey'
     mpl.rcParams['xtick.color'] = 'grey'

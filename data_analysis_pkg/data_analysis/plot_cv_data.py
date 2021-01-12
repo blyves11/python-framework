@@ -206,7 +206,7 @@ def plot_multiple_curves(directory,fname,label):
     plt.ylabel('Current [$\\rm{\mu}$A]')
     plt.legend()
 
-    fig.savefig(directory[0] + fname[0] + '_' + str(len(directory)) + '_comparison_all.png', dpi = 600, format = 'png')
+    fig.savefig(directory[0] + fname[0] + '_' + str(len(directory)) + 'run1_comparison_all.png', dpi = 600, format = 'png')
 
 
 def tafel_analysis(directory,fname, equilibrium_potential,min, max,n,A,conc):
