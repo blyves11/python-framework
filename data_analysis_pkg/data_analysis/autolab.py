@@ -75,7 +75,7 @@ class Autolab_Measurement():
             plt.ylabel('current [A]')
             print(self.dataFrame['directory'].values[i] + '_' + self.dataFrame['label'].values[i] + '.png')
             fig.savefig(self.dataFrame['directory'].values[i] + save_name + '_' + self.dataFrame['label'].values[i] + '.png', format = 'png', dpi = 300)
-
+            plt.close()
 
 
     def plot_multiple_curves(self, pot_region = '', save_name = '', index_list = ''):
@@ -109,6 +109,7 @@ class Autolab_Measurement():
         plt.legend()
 
         fig.savefig(self.dataFrame['directory'].values[0] + '_' + save_name + '.png', format = 'png', dpi = 300)
+        plt.close()
 
     def find_max(self, cutoff = 0.4):
         """find the maximum current ant the peak potential below a potential cutoff and addds it to the dataframe"""

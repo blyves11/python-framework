@@ -27,7 +27,7 @@ def standard_figure_settings(figsize_x = 8.5, figsize_y = 8.5, markersize = 0.5)
     mpl.rcParams['figure.autolayout'] = True
     mpl.rcParams['legend.fontsize'] = 8
     mpl.rcParams['axes.prop_cycle'] = mpl.cycler('color', ['#0066cc', '#009999', '#9999ff', '#CC6677',  '#DDCC77',
-                                        '#882255', '#AA4499', '#A9FF33', '#FF33FB', '#FF9C33', '#33F4FF', '#0A0A0A'])
+                                        '#882255', '#FF967F', '#DAF7A6', '#FF33FB', '#969696', '#33F4FF', '#0A0A0A'])
     mpl.rcParams['xtick.color'] = 'grey'
     mpl.rcParams['ytick.color'] = 'grey'
     mpl.rcParams['xtick.color'] = 'grey'

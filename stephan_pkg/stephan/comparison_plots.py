@@ -174,19 +174,20 @@ def plot_comparison_difference(directory,fname_scan,fname_prescan, label):
 
 
 #exp = 'SL46'
-directory = r'X:\alex_yves\Experiments\Sven Thumann\test\ST010\ST010/'
+directory = r'Z:\alex_yves\Experiments\Sven Thumann\test\ST010\ST010/'
 # names = ['5501', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11']
 for j in range(1, 4):
-    for f in os.listdir(directory + 'Run_{}'.format(j)):
-        names = np.arange(1, 13)
-        label = names.astype(str)
+    # for f in os.listdir(directory + 'Run_{}'.format(j)):
+    #     names = np.arange(1, 13)
+    #     label = names.astype(str)
 
     dir_list = []
     fname_list_prescan = []
     fname_list_scan = []
     fname_list_imp = []
     fname_list = []
-
+    names = np.arange(1, 13)
+    label = names.astype(str)
     for name in names:
         dir = directory + "Run_{}".format(j) + '\\'
         dir_list.append(dir)
@@ -194,7 +195,7 @@ for j in range(1, 4):
         print(len(dir_list))
         # plot_multiple_curves_region(dir_list, fname_list, label=label, pot_region=[0, 1.2])  # ,'7','8'])
         fname_list_imp.append('cell' + str(name) + '(4).txt')
-        plot_comparison_impedance(dir_list, fname_list, label=label)
+    plot_comparison_impedance(dir_list, fname_list, label=label)
 # names = range(1,7)
 # dir_list = []
 # fname_list = []

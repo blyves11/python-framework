@@ -17,7 +17,8 @@ standard_figure_settings()
 # names = ['31']
 # names = map(str,list)
 
-directory = r'X:\alex_yves\Experiments\Sven Thumann\test\ST010\ST010/'
+directory = r'Z:\alex_yves\Experiments\Sven Thumann\test\ST010\ST010/'
+
 #solutions = ['1', '2', '3']
 #filenames = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
 #subnames = ['4', '5', '6' ]
@@ -313,9 +314,9 @@ i = 0
 
 for j in range(1, 4):
 
-    for f in os.listdir(directory + 'Run_{}'.format(j)):
-        names = np.arange(1, 13)
-        label = names.astype(str)
+
+    names = np.array([1,4,6,7,8,9,11,12])
+    label = names.astype(str)
     dir_list = []
     fname_list = []
     fname_list1 = []
