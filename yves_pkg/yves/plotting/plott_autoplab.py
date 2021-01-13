@@ -16,7 +16,7 @@ for name in names:
     directory = baseDir + 'Electrode' + str(name)+ '\\'
     fname = 'run3' + '(3).txt'
 
-    am.add_data(directory, fname, label=str(name))
+    am.add_data_measurement(directory, fname, label=str(name))
 
 
 

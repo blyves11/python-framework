@@ -40,7 +40,7 @@ for i in range(1,37):
 standard_figure_settings()
 
 for i in range(len(directory)):
-    am.add_data(directory[i], fname[i])
+    am.add_data_measurement(directory[i], fname[i])
 
 am.find_max(cutoff=1.2)
 am.plot_all()
