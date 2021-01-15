@@ -252,7 +252,7 @@ if __name__ == '__main__':
     standard_figure_settings()
 
     for i in range(len(directory)):
-        am.add_data(directory[i], fname[i])
+        am.add_data(directory[i], fname[i], label = str(i))
 
 #    am.plot_all(pot_region=[0,0.5])
 #    am.plot_multiple_curves(pot_region=[0,0.5], save_name = 'test')
