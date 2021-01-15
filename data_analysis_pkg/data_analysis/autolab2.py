@@ -5,6 +5,7 @@ from scipy.optimize import curve_fit
 import auxilliaries.constants as con
 from auxilliaries.plotting_library import standard_figure_settings
 import pandas as pd
+from sven_pkg.sven import sven_figure_settings
 
 """
 To Do:
@@ -25,13 +26,13 @@ def objective(x, a, b, c, d):
     """helper function for the function find charge"""
     return (a * np.exp(b * x)) + c * x + d
 
-
 class Autolab_Measurement():
     """This class contains one or multiple autolab experiments
     It can be used to extract the data form the txt files
     Plot the data
     and analize the data
     """
+
 
     def __init__(self):
         "sets up and empty pandas dataframe where the data can be loaded"
@@ -364,6 +365,41 @@ class Autolab_Measurement():
         fig.savefig(self.dataFrame['directory'].values[0] + '_' + save_name + '.png', format = 'png', dpi = 300)
         plt.close()
 
+    def plot_multiple_measurements_impedance(self, x ='impdance_frequency', y='impedance_magnitude',
+                                   x_axis_label = 'frequency [Hz]', y_axis_label = 'impedance [$\Omega$]',
+                                   pot_region = '', save_name = '', index_list = ''):
+        """plots multiple curves into one plot in the first directory"""
+
+        fig = plt.figure()
+
+        if index_list == '':
+            index_list = range(self.dataFrame.shape[0])
+
+        for i in index_list:
+
+
+            current = self.dataFrame[y].values[i]
+            potential = self.dataFrame[x].values[i]
+            print(current)
+
+            if pot_region != '':
+                curve_points1 = potential>pot_region[0]
+                curve_points2 = potential<pot_region[1]
+                curve_points = np.all([curve_points1, curve_points2], axis = 0)
+
+            else:
+                curve_points = potential==potential
+
+
+            plt.loglog(potential[curve_points], current[curve_points], label = self.dataFrame['label'].values[i])
+
+        plt.xlabel(x_axis_label)
+        plt.ylabel(y_axis_label)
+        plt.legend()
+
+        fig.savefig(self.dataFrame['directory'].values[0] + '_' + save_name + '.png', format = 'png', dpi = 300)
+        plt.close()
+
     def substract_prescans(self, start_prescan = 0):
         """substracts the prescan from the measuremnent and adds it to the dataframe. Its not the cleanest code
         so it can fail under certain conditions
@@ -481,11 +517,11 @@ class Autolab_Measurement():
             x = frst_sweep[fit_values, pot][0, :]
             y = frst_sweep[fit_values, cur][0, :]
 
-            popt, _ = curve_fit(self.ffth_ord_poly, x, y)
+            popt, _ = curve_fit(ffth_ord_poly, x, y)
             a, b, c, d, e, f = popt  # define a sequence of inputs between the smallest and largest known inputs
             x_peak = frst_sweep[start_frst_sweep:, pot]
             # calculate the output for the range
-            y_peak = self.ffth_ord_poly(x_peak, a, b, c, d, e, f)
+            y_peak = ffth_ord_poly(x_peak, a, b, c, d, e, f)
 
             end_of_peak = 0
             i = 100
@@ -502,11 +538,11 @@ class Autolab_Measurement():
             x = np.concatenate((frst_sweep[fit_values_one, pot][0, :], frst_sweep[fit_values_two, pot][0, :]))
             y = np.concatenate((frst_sweep[fit_values_one, cur][0, :], frst_sweep[fit_values_two, cur][0, :]))
 
-            popt, _ = curve_fit(self.objective, x, y, maxfev=50000)
+            popt, _ = curve_fit(objective, x, y, maxfev=50000)
             a, b, c, d = popt  # define a sequence of inputs between the smallest and largest known inputs
             x_line = frst_sweep[:, pot]
             # calculate the output for the range
-            y_line = self.objective(x_line, a, b, c, d)
+            y_line = objective(x_line, a, b, c, d)
 
             interval_duration = 0.01  # 100 Hz measurement -> 0.01sec per value
             tot_charge = interval_duration * sum(frst_sweep[start_frst_sweep:start_frst_sweep + end_of_peak + 50, cur] - y_line[
@@ -543,24 +579,28 @@ class Autolab_Measurement():
 
 if __name__ == '__main__':
     am = Autolab_Measurement()
-    directory = ['Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB064\Cell_1\\',
-                 'Z:\\alex_yves\Experiments\Yves Blickenstorfer\YB064\Cell_1\\']
+    directory = r'X:\alex_yves\Experiments\Sven Thumann\ST010\Run 8\Run_1\\'
 
-    fname = ['run1',
-            'run2']
+
+    fname = 'cell'
     standard_figure_settings()
 
-    for i in range(len(directory)):
-        am.add_data_measurement(directory[i], fname[i]+'(3).txt', str(i))
-        am.add_data_prescan(directory[i], fname[i]+'(1).txt', str(i))
-        am.add_data_impedance(directory[i], fname[i]+'(4).txt', str(i))
+    for i in range (1,12):
+        am.add_data_measurement(directory, fname + str(i) + '(3).txt', str(i))
+        am.add_data_prescan(directory, fname + str(i) + '(1).txt', str(i))
+        am.add_data_impedance(directory, fname + str(i) +'(4).txt', str(i))
 
-    am.plot_all_measurements(save_name= 'test0', x = 'prescan_up_potential', y='prescan_up_current')
+    #am.plot_all_measurements(save_name= 'test0', x = 'prescan_up_potential', y='prescan_up_current')
     am.substract_prescans()
-    am.plot_all_measurements(save_name= 'test', x = 'substracted_prescan_potential', y='substracted_prescan_current')
-    am.plot_all_measurements_impedance(save_name= 'test', x = 'impdance_frequency', y='impedance_magnitude')
+    #am.plot_all_measurements(save_name= 'test', x = 'substracted_prescan_potential', y='substracted_prescan_current')
+    am.plot_all_measurements_impedance(save_name= 'Impedance plot', x = 'impdance_frequency', y='impedance_magnitude')
     # am.plot_all_measurements(save_name= 'test')
-#    am.plot_multiple_curves(pot_region=[0,0.5], save_name = 'test')
-#    am.find_charge()
+    am.plot_multiple_measurements(x = 'measurement_up_potential', y ='measurement_up_current',
+                                   x_axis_label = 'potential [V]', y_axis_label = 'current [A]',
+                                   pot_region = '', save_name = 'Multiple Curves Plot', index_list = '')
+    am.plot_multiple_measurements_impedance(x='impdance_frequency', y='impedance_magnitude',
+                                  x_axis_label='frequency [Hz]', y_axis_label='impedance [\Omega]',
+                                  pot_region='', save_name='Multiple Impedances Plot', index_list='')
+    am.find_charge()
 
     print(am.dataFrame)

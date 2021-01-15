@@ -238,11 +238,11 @@ def find_tot_max(self):
 
 if __name__ == '__main__':
     am = Autolab_Measurement()
-    directory = ['Z:\Experiments\Stephan_Leuch\SL14_linearityOfConcentration\SL14_Test_13\\',
-                 'Z:\Experiments\Stephan_Leuch\SL14_linearityOfConcentration\SL14_Test_14\\',
-                 'Z:\Experiments\Stephan_Leuch\SL14_linearityOfConcentration\SL14_Test_15\\',
-                 'Z:\Experiments\Stephan_Leuch\SL14_linearityOfConcentration\SL14_Test_16\\',
-                 'Z:\Experiments\Stephan_Leuch\SL14_linearityOfConcentration\SL14_Test_17\\']
+    directory = [r'X:\alex_yves\Experiments\Stephan_Leuch\SL14_linearityOfConcentration\SL14_Test_13\\',
+                 r'X:\alex_yves\Experiments\Stephan_Leuch\SL14_linearityOfConcentration\SL14_Test_14\\',
+                 r'X:\alex_yves\Experiments\Stephan_Leuch\SL14_linearityOfConcentration\SL14_Test_15\\',
+                 r'X:\alex_yves\Experiments\Stephan_Leuch\SL14_linearityOfConcentration\SL14_Test_16\\',
+                 r'X:\alex_yves\Experiments\Stephan_Leuch\SL14_linearityOfConcentration\SL14_Test_17\\']
 
     fname = ['SL14_Test_13(3).txt',
             'SL14_Test_14(3).txt',
