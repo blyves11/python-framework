@@ -85,7 +85,7 @@ class Autolab_Measurement():
 
         all_data = {'directory':                    new_directory,
                     'label':                        label,
-                    'impedance_fname':              fname,
+                    'impedance_fname':              new_fname,
                     'impdance_frequency':           impdance_frequency,
                     'impedance_Z_real':             impedance_Z_real,
                     'impedance_Z_negimag':          impedance_Z_negimag,
@@ -234,9 +234,9 @@ class Autolab_Measurement():
         current_up =   current[direction>0]
         current_down = current[direction<0]
 
-        all_data = {'directory':                 new_directory,
-                    'label':                     label,
-                    'prescan_fname':             new_fname,
+        all_data = {'directory':                new_directory,
+                    'label':                    label,
+                    'prescan_fname':            new_fname,
                     'prescan_up_time':          [],
                     'prescan_up_current':       current_up,
                     'prescan_up_potential':     potential_up,
