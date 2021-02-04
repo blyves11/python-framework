@@ -1,5 +1,5 @@
 import matplotlib as mpl
-import matplotlib.pylab as plt
+import matplotlib.pyplot as plt
 
 
 def standard_figure_settings_carina(figsize_x = 8.5, figsize_y = 8.5):
@@ -14,10 +14,10 @@ def standard_figure_settings_carina(figsize_x = 8.5, figsize_y = 8.5):
 
 
     mpl.rcParams['legend.frameon'] = False
-    mpl.rcParams['lines.linewidth'] = 1
-    mpl.rcParams['lines.markersize'] = 1
+    #mpl.rcParams['lines.linewidth'] = 1
+    #mpl.rcParams['lines.markersize'] = 1
     mpl.rcParams['font.sans-serif'] = 'Arial'
-    mpl.rcParams['font.size'] = 8
+    mpl.rcParams['font.size'] = 3
     mpl.rcParams['figure.figsize'] = figsize_x_inch, figsize_y_inch
     mpl.rcParams['axes.spines.right'] = False
     mpl.rcParams['axes.spines.top'] = False
@@ -35,9 +35,9 @@ def standard_figure_settings_carina(figsize_x = 8.5, figsize_y = 8.5):
     mpl.rcParams['axes.grid'] = True
     mpl.rcParams['grid.linewidth'] = 0.3
 
-    mpl.rcParams['lines.linestyle'] = ''
-    mpl.rcParams['lines.marker'] = 'o'
-    mpl.rcParams['lines.markersize'] = '0.5'
+    #mpl.rcParams['lines.linestyle'] = ''
+    #mpl.rcParams['lines.marker'] = '.'
+    #mpl.rcParams['lines.markersize'] = '1'
 
 if __name__ == '__main__':
 
