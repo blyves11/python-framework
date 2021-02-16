@@ -617,7 +617,7 @@ class Autolab_Measurement():
 
 if __name__ == '__main__':
     am = Autolab_Measurement()
-    directory = r'X:\alex_yves\Experiments\Sven Thumann\ST010\Run 8\Run_1\\'
+    directory = 'X:\alex_yves\Experiments\Sven Thumann\ST010\Run 8\Run_1\\'
 
 
     fname = 'cell'

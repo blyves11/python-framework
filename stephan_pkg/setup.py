@@ -52,7 +52,7 @@ setup(
     # url='http://frescolinogroup.github.io/frescolino/pyhdf5io/' +
     # '.'.join(VERSION.split('.')[:2]),
     include_package_data=True,
-    author='Yves Blickenstorfer',
+    author='Stephan Leuch',
     author_email='',
     # description=DESCRIPTION,
     install_requires=install_require,
