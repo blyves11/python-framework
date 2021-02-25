@@ -39,15 +39,32 @@ def SL_figure_settings(figsize_x = 8.5, figsize_y = 8.5, markersize = 0.5):
     mpl.rcParams['figure.autolayout'] = True
 
     mpl.rcParams['axes.spines.right'] = True
-    mpl.rcParams['axes.spines.top'] = False
-    mpl.rcParams['axes.labelpad'] = 0
+    mpl.rcParams['axes.spines.top'] = True
+    mpl.rcParams['axes.linewidth'] = 0.4
+    mpl.rcParams['axes.labelpad'] = 4.0
+    # axes.labelpad       : 4.0     ## space between label and axis
     mpl.rcParams['axes.prop_cycle'] = mpl.cycler('color', ['#0066cc', '#009999', '#9999ff', '#CC6677',  '#DDCC77',
                                         '#882255', '#FF967F', '#DAF7A6', '#FF33FB', '#969696', '#33F4FF', '#0A0A0A'])
     mpl.rcParams['axes.edgecolor'] = 'black'
     mpl.rcParams['axes.labelcolor'] = 'black'
 
-    mpl.rcParams['xtick.color'] = 'black'
-    mpl.rcParams['ytick.color'] = 'black'
+    mpl.rcParams['xtick.color'] = 'grey'
+    mpl.rcParams['xtick.labelsize'] = 6
+    mpl.rcParams['xtick.major.size'] = 3.5
+    mpl.rcParams['xtick.minor.size'] = 2
+    mpl.rcParams['xtick.major.width'] = 0.4
+    mpl.rcParams['xtick.minor.width'] = 0.2
+    mpl.rcParams['ytick.color'] = 'grey'
+    mpl.rcParams['ytick.labelsize'] = 6
+    mpl.rcParams['ytick.major.size'] = 3.5
+    mpl.rcParams['ytick.minor.size'] = 2
+    mpl.rcParams['ytick.major.width'] = 0.4
+    mpl.rcParams['ytick.minor.width'] = 0.2
+
+    # xtick.major.size     : 3.5    ## major tick size in points
+    # xtick.minor.size     : 2      ## minor tick size in points
+    # xtick.major.width    : 0.8    ## major tick width in points
+    # xtick.minor.width    : 0.6    ## minor tick width in points
 
     mpl.rcParams['grid.color'] = 'black'
     mpl.rcParams['grid.linestyle'] = '--'
