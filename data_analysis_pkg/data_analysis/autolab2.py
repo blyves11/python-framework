@@ -17,14 +17,16 @@ add_data_dissolution: implement not urgent
 """
 
 
-def ffth_ord_poly(x, a, b, c, d, e, f):
+sqrt_2pi = 2.5066
+def objective(x, a, b, c, d, e, omega, mu):
     """helper function for the function find charge"""
-    return (a * x) + (b * x ** 2) + (c * x ** 3) + (d * x ** 4) + (e * x ** 5) + f
+    return (a * np.exp(b * x)) + c * x + d + \
+           (e / omega / sqrt_2pi) * np.exp(-((x - mu) / omega) ** 2 / 2)
 
 
-def objective(x, a, b, c, d):
+def gauss(x, e, omega, mu):
     """helper function for the function find charge"""
-    return (a * np.exp(b * x)) + c * x + d
+    return (e / omega / sqrt_2pi) * np.exp(-((x - mu) / omega) ** 2 / 2)
 
 class Autolab_Measurement():
     """This class contains one or multiple autolab experiments
@@ -38,6 +40,7 @@ class Autolab_Measurement():
         "sets up and empty pandas dataframe where the data can be loaded"
 
         self.columns = ['directory', 'label',
+                        'target_fname', 'target_quantity', 'target_unit',
                         'prescan_fname', 'prescan_up_time', 'prescan_up_current', 'prescan_up_potential', #prescan
                         'prescan_down_time', 'prescan_down_current', 'prescan_down_potential', #prescan
                         'dissolution_fname', 'dissolution_time', 'dissolution_current', 'dissolution_potential', #disolution
@@ -57,6 +60,61 @@ class Autolab_Measurement():
 
     def add_data_plating(self):
         pass
+
+
+    def add_target(self, new_directory, label, parameter_name, parameter_value):
+
+        all_data = {'directory': new_directory,
+                    'label': label,
+                    'target_fname': parameter_name,
+                    'target_quantity': parameter_value,
+                    # 'target_unit': target_unit
+                    }
+
+        index = self.dataFrame[self.dataFrame['label'] == label].index
+
+        if len(index) == 0:
+            self.dataFrame = self.dataFrame.append(all_data, ignore_index=True)
+
+        else:
+            for key in all_data:
+                # if key == 'label' or 'directory':
+                #     continue
+
+                self.dataFrame[key][index[0]] = all_data[key]
+                # print(key)
+                # print(self.dataFrame[key][index[0]])
+
+
+    def add_gold_concentration(self, new_directory, new_fname, label):
+
+        data = np.loadtxt(new_directory + new_fname, dtype="str", skiprows = 1)
+
+        # target_unit      = data[:,0]
+        target_quantity  = float(data[3].split("uM")[0])
+        print(target_quantity)
+
+        all_data = {'directory': new_directory,
+                    'label': label,
+                    'target_fname': new_fname,
+                    'target_quantity': target_quantity,
+                    # 'target_unit': target_unit
+                    }
+
+        index = self.dataFrame[self.dataFrame['label'] == label].index
+
+        if len(index) == 0:
+            self.dataFrame = self.dataFrame.append(all_data, ignore_index=True)
+
+        else:
+            for key in all_data:
+                # if key == 'label' or 'directory':
+                #     continue
+
+                self.dataFrame[key][index[0]] = all_data[key]
+                # print(key)
+                # print(self.dataFrame[key][index[0]])
+
 
     def add_data_impedance(self, new_directory, new_fname, label, impedance_cutoff = 5e6):
         """
@@ -438,6 +496,33 @@ class Autolab_Measurement():
         fig.savefig(self.dataFrame['directory'].values[0] + '_' + save_name + '.png', format = 'png', dpi = 300)
         plt.close()
 
+    def plot_measurement_comparison(self, x = 'target_quantity', y ='max current',
+                                             x_axis_label='', y_axis_label='',
+                                             pot_region='', save_name='', index_list=''):
+        """plots multiple curves into one plot in the first directory"""
+
+        fig = plt.figure()
+
+        if index_list == '':
+            index_list = range(self.dataFrame.shape[0])
+
+        x_data = np.zeros(len(index_list))
+        y_data = np.zeros(len(index_list))
+
+        for i in index_list:
+            x_data[i] = self.dataFrame[x].values[i]
+            y_data[i] = self.dataFrame[y].values[i]
+
+        plt.plot(x_data, y_data*1e6,'o', label=self.dataFrame['label'].values[i])
+
+        plt.grid()
+        plt.xlabel(x_axis_label)
+        plt.ylabel(y_axis_label)
+        # plt.legend()
+
+        fig.savefig(self.dataFrame['directory'].values[0] + '_' + save_name + '.png', format='png', dpi=600)
+        plt.close()
+
     def substract_prescans(self, start_prescan = 0):
         """substracts the prescan from the measuremnent and adds it to the dataframe. Its not the cleanest code
         so it can fail under certain conditions
@@ -501,7 +586,7 @@ class Autolab_Measurement():
 
 
     def find_max(self, cutoff = 0.4):
-        """find the maximum current ant the peak potential below a potential cutoff and addds it to the dataframe"""
+        """find the maximum current and the peak potential below a potential cutoff and addds it to the dataframe"""
 
         max_current = []
         peak_potential = []
@@ -522,77 +607,58 @@ class Autolab_Measurement():
 
         return np.asarray(max_current)
 
-
-    def find_charge(self):
+    def find_charge_gauss(self, bounds = ((-np.inf, -np.inf, -np.inf, -np.inf, -np.inf,   0, 0),
+                                          ( np.inf,  np.inf,    1e-5,  np.inf,  np.inf, 0.2, 0.4))):
 
         charge = []
         pot = 0
         cur = 1
-        
 
         for i in range(self.dataFrame.shape[0]):
+            dir = self.dataFrame['directory'].values[i]
             current = self.dataFrame['measurement_up_current'].values[i]
             potential = self.dataFrame['measurement_up_potential'].values[i]
 
-            data = np.empty((len(potential),2))
-            data[:,pot] = potential
-            data[:,cur] = current
+            fit_start = np.argmin(abs(potential + 0.2))
+            fit_end = np.argmin(abs(potential - 0.8))
 
-            data_length = len(data[:, pot])
-            start_frst_sweep = np.argmin(abs(data[:int(data_length / 2), pot] + 0.1))
-            start_scnd_sweep = int(data_length / 2) + np.argmin(data[int(data_length / 2):(data_length - 100), pot])
-            end_scnd_sweep = start_scnd_sweep + np.argmax(data[start_scnd_sweep:, pot])
+            x = potential[fit_start:fit_end]
+            y = current[fit_start:fit_end]
 
-            scnd_sweep = data[start_scnd_sweep:end_scnd_sweep, :]
-            scnd_sweep_length = len(scnd_sweep[:, pot])
+            popt, _ = curve_fit(objective, x, y, maxfev=50000, bounds=bounds)
+            a, b, c, d, e, omega, mu = popt  # define a sequence of inputs between the smallest and largest known inputs
 
-            frst_sweep_end = np.argmax(data[:start_scnd_sweep, pot])
-            frst_sweep = data[:frst_sweep_end, :]
-            frst_sweep_length = len(frst_sweep[:, pot])
+            print(str(i) + " - a:" + str(a) + " b:" + str(b) + " c:" + str(c) + " d:" + str(d))
 
-            fit_values = np.where((frst_sweep[:, pot] >= 0) & (frst_sweep[:, pot] <= 0.8))
-
-            x = frst_sweep[fit_values, pot][0, :]
-            y = frst_sweep[fit_values, cur][0, :]
-
-            popt, _ = curve_fit(ffth_ord_poly, x, y)
-            a, b, c, d, e, f = popt  # define a sequence of inputs between the smallest and largest known inputs
-            x_peak = frst_sweep[start_frst_sweep:, pot]
+            x_line = x
             # calculate the output for the range
-            y_peak = ffth_ord_poly(x_peak, a, b, c, d, e, f)
+            y_line = objective(x_line, a, b, c, d, e, omega, mu)
 
-            end_of_peak = 0
-            i = 100
-            while i < len(y_peak) - 2:
-                if (y_peak[i] < y_peak[i + 1]) & (y_peak[i] < y_peak[i - 1]):
-                    end_of_peak = i
-                    break
-                i += 1
+            y_gauss = gauss(x_line, e, omega, mu)
 
-            fit_values_one = np.where((frst_sweep[:, pot] >= -0.4) & (frst_sweep[:, pot] <= -0.1))
-            fit_values_two = np.where(
-                (frst_sweep[:, pot] >= x_peak[end_of_peak] + 0.03) & (frst_sweep[:, pot] <= x_peak[end_of_peak] + 0.13))
+            fig1 = plt.figure()
 
-            x = np.concatenate((frst_sweep[fit_values_one, pot][0, :], frst_sweep[fit_values_two, pot][0, :]))
-            y = np.concatenate((frst_sweep[fit_values_one, cur][0, :], frst_sweep[fit_values_two, cur][0, :]))
+            # plt.xlim(-0.2, 0.6)
+            plt.plot(x, y*1000000, '-')
+            plt.plot(x_line, y_line*1000000, '--', color='red')
+            plt.plot(x_line, y_gauss*1000000, '--', color='blue')
 
-            popt, _ = curve_fit(objective, x, y, maxfev=50000)
-            a, b, c, d = popt  # define a sequence of inputs between the smallest and largest known inputs
-            x_line = frst_sweep[:, pot]
-            # calculate the output for the range
-            y_line = objective(x_line, a, b, c, d)
+            plt.grid(color='grey', linestyle=(0, (10, 20)), linewidth=0.2)
+            plt.xlabel('potential [V]')
+            plt.ylabel('current [uA]')
 
-            interval_duration = 0.01  # 100 Hz measurement -> 0.01sec per value
-            tot_charge = interval_duration * sum(frst_sweep[start_frst_sweep:start_frst_sweep + end_of_peak + 50, cur] - y_line[
-                                                                                                                          start_frst_sweep:start_frst_sweep + end_of_peak + 50])
+            fig1.savefig(dir + 'gauss_fit' + '.png', dpi=600, format='png')
+            # plt.show()
+            plt.close()
+
+            tot_charge = e * 10
             charge.append(tot_charge)
-
 
         data_charge = pd.DataFrame({'charge': charge})
         self.dataFrame = self.dataFrame.join(data_charge)
 
-
         return np.asarray(data_charge)
+
 
 
 
@@ -617,7 +683,7 @@ class Autolab_Measurement():
 
 if __name__ == '__main__':
     am = Autolab_Measurement()
-    directory = r'X:\alex_yves\Experiments\Sven Thumann\ST010\Run 8\Run_1\\'
+    directory = 'X:\alex_yves\Experiments\Sven Thumann\ST010\Run 8\Run_1\\'
 
 
     fname = 'cell'
