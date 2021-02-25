@@ -20,9 +20,9 @@ def reallocate_multiplexer(directory, nr_cells, nr_measurements_per_experiment):
     for i in range(nr_cells):
         if not os.path.exists(directory + "Cell_{}".format(i + 1)):
             os.mkdir(directory+"Cell_{}".format(i + 1))
-    # for j in range(nr_repetitions):
-    #      if not os.path.exists(directory + "Run_{}".format(j + 1)):
-    #          os.mkdir(directory+"Run_{}".format(j + 1))
+    #for j in range(nr_repetitions):
+         #if not os.path.exists(directory + "Run_{}".format(j + 1)):
+             #os.mkdir(directory+"Run_{}".format(j + 1))
 
 
 
@@ -57,15 +57,15 @@ def reallocate_multiplexer(directory, nr_cells, nr_measurements_per_experiment):
 
             shutil.copy(directory + f, directory+'Cell_' + str(index_cell) +
                         '\\run' + str(index_run) + s_index_measurement + '.txt')
-            # shutil.copy(directory + f, directory+'Run_' + str(index_run) +
-            #              '\\cell' + str(index_cell) + s_index_measurement + '.txt')
+            #shutil.copy(directory + f, directory+'Run_' + str(index_run) +
+                         #'\\cell' + str(index_cell) + s_index_measurement + '.txt')
 
 
 if __name__ == '__main__':
-    directory = r'X:\alex_yves\Experiments\Sven Thumann\ST010\Run 8/'
-    nr_cells = 11
-    nr_repetitions = 3
-    nr_measurements_per_experiment = 5
+    directory = r'Z:\alex_yves\Experiments_confidential\Sven Thumann\ST012\Run 22\\'
+    nr_cells = 1
+    nr_repetitions = 30
+    nr_measurements_per_experiment = 4
 
 
     reallocate_multiplexer(directory, nr_cells, nr_measurements_per_experiment)
