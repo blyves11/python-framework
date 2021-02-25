@@ -46,7 +46,7 @@ class Autolab_Measurement():
                         'measurement_down_time', 'measurement_down_current', 'measurement_down_potential', # actual measurment
                         'postscan_fname',  'postscan_up_time', 'postscan_up_current', 'postscan_up_potential', # postscan measurment
                         'postscan_down_time', 'postscan_down_current', 'postscan_down_potential', # postscan measurment
-                        'impedance_fname', 'impdance_frequency', 'impedance_Z_real', 'impedance_Z_negimag', 'impedance_magnitude', 'impedance_negphase', 'impedance_acceptable'] #impedance measurement
+                        'impedance_fname', 'impedance_frequency', 'impedance_Z_real', 'impedance_Z_negimag', 'impedance_magnitude', 'impedance_negphase', 'impedance_acceptable'] #impedance measurement
 
 
         self.dataFrame = pd.DataFrame(columns = self.columns)
@@ -73,7 +73,7 @@ class Autolab_Measurement():
         """
         data = np.loadtxt(new_directory + new_fname, skiprows = 1)
 
-        impdance_frequency  = data[:,0]
+        impedance_frequency  = data[:,0]
         impedance_Z_real    = data[:,1]
         impedance_Z_negimag = data[:,2]
         impedance_magnitude = data[:,3]
@@ -81,12 +81,12 @@ class Autolab_Measurement():
 
 
         #cbheck if impedance acceptable
-        impedance_acceptable = impedance_magnitude[impdance_frequency == 0.1] <= impedance_cutoff
+        impedance_acceptable = impedance_magnitude[impedance_frequency == 0.1] <= impedance_cutoff
 
         all_data = {'directory':                    new_directory,
                     'label':                        label,
                     'impedance_fname':              new_fname,
-                    'impdance_frequency':           impdance_frequency,
+                    'impedance_frequency':          impedance_frequency,
                     'impedance_Z_real':             impedance_Z_real,
                     'impedance_Z_negimag':          impedance_Z_negimag,
                     'impedance_magnitude':          impedance_magnitude,
@@ -292,12 +292,12 @@ class Autolab_Measurement():
             plt.plot(potential[curve_points], current[curve_points])
             plt.xlabel(x_axis_label)
             plt.ylabel(y_axis_label)
-            print(self.dataFrame['directory'].values[i] + '_' + self.dataFrame['label'].values[i] + '.png')
+            #print(self.dataFrame['directory'].values[i] + '_' + self.dataFrame['label'].values[i] + '.png')
             fig.savefig(self.dataFrame['directory'].values[i] + save_name + '_' + self.dataFrame['label'].values[i] + '.png', format = 'png', dpi = 300)
             plt.close()
 
 
-    def plot_all_measurements_impedance(self,x = 'impdance_frequency', y='impedance_magnitude',
+    def plot_all_measurements_impedance(self,x = 'impedance_frequency', y='impedance_magnitude',
                              x_axis_label = 'frequency [Hz]', y_axis_label = 'impedance [$\Omega$]',
                              pot_region = '', save_name = ''):
         """ plots all the impedance curves
@@ -326,7 +326,7 @@ class Autolab_Measurement():
             plt.loglog(potential[curve_points], current[curve_points])
             plt.xlabel(x_axis_label)
             plt.ylabel(y_axis_label)
-            print(self.dataFrame['directory'].values[i] + '_' + self.dataFrame['label'].values[i] + '.png')
+            #print(self.dataFrame['directory'].values[i] + '_' + self.dataFrame['label'].values[i] + '.png')
             fig.savefig(self.dataFrame['directory'].values[i] + save_name + '_' + self.dataFrame['label'].values[i] + '.png', format = 'png', dpi = 300)
             plt.close()
 
@@ -345,7 +345,7 @@ class Autolab_Measurement():
 
             current = self.dataFrame[y].values[i]
             potential = self.dataFrame[x].values[i]
-            print(current)
+            #print(current)
 
             if pot_region != '':
                 curve_points1 = potential>pot_region[0]
@@ -403,7 +403,7 @@ class Autolab_Measurement():
 
 
 
-    def plot_multiple_measurements_impedance(self, x ='impdance_frequency', y='impedance_magnitude',
+    def plot_multiple_measurements_impedance(self, x ='impedance_frequency', y='impedance_magnitude',
                                    x_axis_label = 'frequency [Hz]', y_axis_label = 'impedance [$\Omega$]',
                                    pot_region = '', save_name = '', index_list = ''):
         """plots multiple curves into one plot in the first directory"""
@@ -418,7 +418,7 @@ class Autolab_Measurement():
 
             current = self.dataFrame[y].values[i]
             potential = self.dataFrame[x].values[i]
-            print(current)
+            #print(current)
 
             if pot_region != '':
                 curve_points1 = potential>pot_region[0]
@@ -521,6 +521,7 @@ class Autolab_Measurement():
         self.dataFrame = self.dataFrame.join(data_peak_potential)
 
         return np.asarray(max_current)
+        print(max_current)
 
 
     def find_charge(self):
@@ -617,28 +618,38 @@ class Autolab_Measurement():
 
 if __name__ == '__main__':
     am = Autolab_Measurement()
-    directory = r'X:\alex_yves\Experiments\Sven Thumann\ST010\Run 8\Run_1\\'
+    directory =
 
-
-    fname = 'cell'
+    #fname = 'cell'
+    fname = 'run'
     standard_figure_settings()
 
-    for i in range (1,12):
+
+    for i in range(1,31):
         am.add_data_measurement(directory, fname + str(i) + '(3).txt', str(i))
         am.add_data_prescan(directory, fname + str(i) + '(1).txt', str(i))
         am.add_data_impedance(directory, fname + str(i) +'(4).txt', str(i))
 
+
     #am.plot_all_measurements(save_name= 'test0', x = 'prescan_up_potential', y='prescan_up_current')
     am.substract_prescans()
     #am.plot_all_measurements(save_name= 'test', x = 'substracted_prescan_potential', y='substracted_prescan_current')
-    am.plot_all_measurements_impedance(save_name= 'Impedance plot', x = 'impdance_frequency', y='impedance_magnitude')
+    #am.plot_all_measurements_impedance(save_name= 'Impedance plot', x = 'impedance_frequency', y='impedance_magnitude')
     # am.plot_all_measurements(save_name= 'test')
     am.plot_multiple_measurements(x = 'measurement_up_potential', y ='measurement_up_current',
-                                   x_axis_label = 'potential [V]', y_axis_label = 'current [A]',
-                                   pot_region = '', save_name = 'Multiple Curves Plot', index_list = '')
-    am.plot_multiple_measurements_impedance(x='impdance_frequency', y='impedance_magnitude',
-                                  x_axis_label='frequency [Hz]', y_axis_label='impedance [\Omega]',
-                                  pot_region='', save_name='Multiple Impedances Plot', index_list='')
-    am.find_charge()
-
-    print(am.dataFrame)
+                                x_axis_label = 'potential [V]', y_axis_label = 'current [A]',
+                                pot_region = '', save_name = 'Multiple Curves Plot ', index_list = '')
+    am.plot_multiple_measurements_impedance(x='impedance_frequency', y='impedance_magnitude',
+                                x_axis_label='frequency [Hz]', y_axis_label='impedance [\Omega]',
+                                pot_region='', save_name='Multiple Impedances Plot ', index_list='')
+    #am.find_charge()
+    max = am.find_max(cutoff=0.4)
+    print(max)
+    x=list(range(1, 31))
+    plt.plot(x, max)
+    plt.show()
+    std_dev = np.std(max)
+    mean = np.mean(max)
+    coeff_of_variance = std_dev/mean
+    print(std_dev, mean, coeff_of_variance)
+    #print(am.dataFrame)
