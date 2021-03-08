@@ -127,6 +127,9 @@ class Autolab_Measurement():
         :type new_filename: string
         :param label: label for the data
         :type label: string
+        :param impdance_cutoff: cutoffe above which impedance is considered to be bad (default = 5e-6)
+        :type impedance_cutoff: float
+
 
         """
         data = np.loadtxt(new_directory + new_fname, skiprows = 1)
@@ -185,6 +188,7 @@ class Autolab_Measurement():
         data = np.loadtxt(new_directory + new_fname, skiprows = 1)
 
         order = np.loadtxt(new_directory + new_fname, dtype = str, delimiter = '\t')[0,:]
+
         pot = int(np.argwhere(order =='WE(1).Potential (V)'))
         cur = int(np.argwhere(order =='WE(1).Current (A)'))
 

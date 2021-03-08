@@ -41,6 +41,94 @@ def standard_figure_settings(figsize_x = 8.5, figsize_y = 8.5, markersize = 0.5)
     # mpl.rcParams['lines.linestyle'] = ''
     # mpl.rcParams['lines.markersize'] ='15'
 
+
+
+
+def standard_figure_settings_no_lines(figsize_x = 8.5, figsize_y = 8.5, markersize = 0.5):
+    """
+    :param figsize_x: size of the figure in cm (default 8.5 cm)
+    :param figsize_y: size of the figure in cm (default 8.5 cm)
+    """
+
+    figsize_x_inch = figsize_x /2.54
+    figsize_y_inch = figsize_y /2.54
+    # print(mpl.rcParams.keys())
+
+
+    mpl.rcParams['legend.frameon'] = False
+    mpl.rcParams['lines.linewidth'] = 1
+    mpl.rcParams['lines.marker'] = '.'
+    mpl.rcParams['lines.markersize'] = markersize
+    mpl.rcParams['font.sans-serif'] = 'Arial'
+    mpl.rcParams['font.size'] = 8
+    mpl.rcParams['figure.figsize'] = figsize_x_inch, figsize_y_inch
+    mpl.rcParams['axes.spines.right'] = True
+    mpl.rcParams['axes.spines.top'] = True
+    mpl.rcParams['axes.labelpad'] = 0
+    mpl.rcParams['figure.dpi'] = 600
+    mpl.rcParams['figure.autolayout'] = True
+    mpl.rcParams['legend.fontsize'] = 8
+    # mpl.rcParams['axes.prop_cycle'] = mpl.cycler('color', ['#540144', '#600E45', '#6D1D46', '#7A2C47',  '#803843',
+    #                                     '#86463F', '#8B513B', '#8C5C36', '#8D6731', '#8E712C',
+    #                                     '#8E7C28', '#8D8724', '#8D9121', '#899B23', '#84A525',
+    #                                     '#80AE29', '#75B83C', '#6BC14E', '#60C961', '#4FD07C',
+    #                                     '#3ED797', '#31DDB0', '#2DE0CB', '#28E4EA', '#25E7FD'])
+    mpl.rcParams['axes.prop_cycle'] = mpl.cycler('color', ['#0066cc', '#009999', '#9999ff', '#CC6677', '#DDCC77', '#882255', '#AA4499', '#A9FF33', '#FF33FB', '#FF9C33', '#33F4FF', '#0A0A0A'])
+    mpl.rcParams['xtick.color'] = 'grey'
+    mpl.rcParams['ytick.color'] = 'grey'
+    mpl.rcParams['xtick.color'] = 'grey'
+    mpl.rcParams['axes.edgecolor'] = 'grey'
+    mpl.rcParams['axes.labelcolor'] = 'grey'
+
+    mpl.rcParams['lines.linestyle'] = ''
+
+
+
+def figure_settings_only_data(figsize_x = 8.5, figsize_y = 8.5, markersize = 0):
+
+    """
+    :param figsize_x: size of the figure in cm (default 8.5 cm)
+    :param figsize_y: size of the figure in cm (default 8.5 cm)
+    """
+
+    figsize_x_inch = figsize_x /2.54
+    figsize_y_inch = figsize_y /2.54
+    # print(mpl.rcParams.keys())
+
+
+    mpl.rcParams['legend.frameon'] = False
+    mpl.rcParams['lines.linewidth'] = 1
+    mpl.rcParams['lines.marker'] = '.'
+    mpl.rcParams['lines.markersize'] = markersize
+    mpl.rcParams['font.sans-serif'] = 'Arial'
+    mpl.rcParams['font.size'] = 8
+    mpl.rcParams['figure.figsize'] = figsize_x_inch, figsize_y_inch
+    mpl.rcParams['axes.spines.right'] = True
+    mpl.rcParams['axes.spines.top'] = True
+    mpl.rcParams['axes.labelpad'] = 0
+    mpl.rcParams['figure.dpi'] = 600
+    mpl.rcParams['figure.autolayout'] = True
+    mpl.rcParams['legend.fontsize'] = 8
+    # mpl.rcParams['axes.prop_cycle'] = mpl.cycler('color', ['#540144', '#600E45', '#6D1D46', '#7A2C47',  '#803843',
+    #                                     '#86463F', '#8B513B', '#8C5C36', '#8D6731', '#8E712C',
+    #                                     '#8E7C28', '#8D8724', '#8D9121', '#899B23', '#84A525',
+    #                                     '#80AE29', '#75B83C', '#6BC14E', '#60C961', '#4FD07C',
+    #                                     '#3ED797', '#31DDB0', '#2DE0CB', '#28E4EA', '#25E7FD'])
+    mpl.rcParams['axes.prop_cycle'] = mpl.cycler('color', ['#0066cc', '#009999', '#9999ff', '#CC6677', '#DDCC77', '#882255', '#AA4499', '#A9FF33', '#FF33FB', '#FF9C33', '#33F4FF', '#0A0A0A'])
+    mpl.rcParams['xtick.bottom'] = False
+    mpl.rcParams['ytick.left'] = False
+    mpl.rcParams['xtick.labelbottom'] = False
+    mpl.rcParams['ytick.labelleft'] = False
+    mpl.rcParams['axes.edgecolor'] = 'grey'
+    mpl.rcParams['axes.labelcolor'] = 'grey'
+
+    mpl.rcParams['lines.linestyle'] = '-'
+
+
+
+
+
+
 if __name__ == '__main__':
 
     import numpy as np
