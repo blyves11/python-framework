@@ -1,4 +1,5 @@
 setup.py
+auxilliaries/SL_plotting_library.py
 auxilliaries/__init__.py
 auxilliaries/constants.py
 auxilliaries/plotting_library.py

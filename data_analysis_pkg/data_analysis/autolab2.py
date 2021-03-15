@@ -329,7 +329,7 @@ class Autolab_Measurement():
 
 
 
-    def plot_all_measurements(self,x = 'measurement_up_current', y ='measurement_up_potential',
+    def plot_all_measurements(self,x = 'measurement_up_potential', y ='measurement_up_current',
                               x_axis_label = 'potential [V]', y_axis_label = 'current [A]',
                               pot_region = '', save_name = ''):
         """ plots all the cv curves adn saves in the respective directory"""
