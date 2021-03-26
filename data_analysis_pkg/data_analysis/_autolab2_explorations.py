@@ -1,42 +1,10 @@
-import os, sys
-import numpy as np
+import sys
 import matplotlib.pyplot as plt
-import pandas as pd
+import numpy as np
 from pathlib import Path
-import matplotlib as mpl
 from scipy.optimize import curve_fit
+from .objectives import *
 
-
-
-
-sqrt_2pi = np.sqrt(2*np.pi)
-
-def f1(x, a=None, b=None, c=None, d=None, e=None, sigma=None, mu=None):
-    """linear"""
-    return (a + b*x)
-
-def f2(x, a=None, b=None, c=None, d=None, e=None, sigma=None, mu=None):
-    """gaussian"""
-    return (e / sigma / sqrt_2pi) * np.exp(-((x - mu) / sigma) ** 2 / 2)
-
-def f3(x, a=None, b=None, c=None, d=None, e=None, sigma=None, mu=None):
-    """exponential"""
-    return (c * np.exp(d * x))
-
-def f3_a(x, a=None, b=None, c=None, d=None, e=None, sigma=None, mu=None):
-    """exponential"""
-    return a + (c * np.exp(d * x))
-
-def f123(x, a=None, b=None, c=None, d=None, e=None, sigma=None, mu=None):
-    """total fit function"""
-    return f1(x, a, b, c, d, e, sigma, mu ) + f2(x, a, b, c, d, e, sigma, mu) + f3(x, a, b, c, d, e, sigma, mu)
-
-def f12(x, a=None, b=None,c = None, d= None, e=None, sigma=None ,mu=None):
-    return (a + b*x) + (e / sigma / sqrt_2pi) * np.exp(-((x - mu) / sigma) ** 2 / 2)
-
-
-def f23(x, a = None, b = None, c=None, d=None, e=None, sigma=None, mu=None):
-    return a + (c * np.exp(d * x))  + (e / sigma / sqrt_2pi) * np.exp(-((x - mu) / sigma) ** 2 / 2)
 
 # =============================================================================
 # Helper Functions Exploration
@@ -75,7 +43,7 @@ def _f123_fit(stest, x,y,enable_bounds, initial_guess, fix_peak, vcmin_pp, vcmax
         mu = fixed_mu
 
     params = {
-        'objective': 'f123',
+        'algorithm': 'f123',
         'a': a,
         'b': b,
         'c': c,
@@ -112,7 +80,7 @@ def _f12_fit(stest, x,y,enable_bounds, initial_guess, fix_peak, vcmin_pp, vcmax)
         c=d=0
 
     params = {
-        'objective': 'f12',
+        'algorithm': 'f12',
         'a': a,
         'b': b,
         'c': c,
@@ -151,7 +119,7 @@ def _f23_fit(stest, x,y,enable_bounds, initial_guess, fix_peak, vcmin_pp, vcmax)
         b = 0
 
     params = {
-        'objective': 'f23',
+        'algorithm': 'f23',
         'a': a,
         'b': b,
         'c': c,
@@ -280,7 +248,7 @@ def exploration_find_peak(self, cutoff = 0.8, save_dir = None):
     return df.i_current_max.values
 
 
-def exploration_fit(self, objective: str, fix_peak = False, initial_guess = True, limit_range = False, enable_bounds = False, create_figures = True, show_residuals = False, save_dir = None):
+def exploration_fit(self, objective: str, fix_peak = False, initial_guess = True, limit_range = False, enable_bounds = False, create_figures = False, show_residuals = False, save_dir = None):
     """
      Fit Exploration Function.
 
@@ -349,7 +317,7 @@ def exploration_fit(self, objective: str, fix_peak = False, initial_guess = True
 
         try:
             params, _ = objectives[objective](stest, x_fit_range, y_fit_range ,enable_bounds, initial_guess, fix_peak, vcmin_pp, vcmax)
-
+            params['algorithm'] = objective + feat_string
             obj, a,b,c,d,e,sigma,mu = params.values()
 
             if create_figures:

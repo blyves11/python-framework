@@ -115,7 +115,7 @@ def smoothen_data(self, column_name, window_size = 15):
 
         data = pd.Series(stest[column_name])
         data_smoothen = data.rolling(window = window_size, min_periods = 1, center = True).mean().values
-        #be sure we do not lost any value
+        #be sure we do not lost any value. Since it must still match up with the other columns.
         if len(data) == len(data_smoothen):
             self.dataFrame.loc[idx, column_name] = data_smoothen
 
@@ -134,7 +134,7 @@ def find_peak(self, cutoff = 0.8):
     """
     df = self.dataFrame
     for idx, stest in self.dataFrame.iterrows():
-        sys.stdout.write('\rExecute exploration_find_max_V2 {}/{}'.format(idx+1, df.shape[0]))
+        sys.stdout.write('\rExecute find_peak {}/{}'.format(idx+1, df.shape[0]))
 
         current = stest['measurement_up_current']
         potential = stest['measurement_up_potential']
@@ -225,9 +225,13 @@ def fit_F12(self):
         p0 = ( 1e-6,  1e-6, 1e-6,  (vcmin_pp-vcmax)/3, vcmax)
 
         # Run the fit algorithm
-        popt_obj, pcov = curve_fit(lambda x,a,b,e,sigma,mu: f12(x, a=a,b=b, c = 0, d = 0, e=e, sigma=sigma, mu=mu), x_fit_range, y_fit_range, maxfev=50000, p0 = p0)
-        a,b,e,sigma,mu = popt_obj
-        c = d = 0
+        try:
+            popt_obj, pcov = curve_fit(lambda x,a,b,e,sigma,mu: f12(x, a=a,b=b, c = 0, d = 0, e=e, sigma=sigma, mu=mu), x_fit_range, y_fit_range, maxfev=50000, p0 = p0)
+            a,b,e,sigma,mu = popt_obj
+            c = d = 0
+        except:
+            print('Fit failed for measurement {} --> parameters are set to 0'.format(label))
+            a = b = c = d = e = sigma = mu = 0
         # Store the found parameters in the df
         fit_parameters = {
             'algorithm': 'F12',
@@ -242,68 +246,6 @@ def fit_F12(self):
         print(fit_parameters)
         df.loc[idx, fit_parameters['algorithm'] + '_params'] = [fit_parameters]
 
-
-
-def fit_F123(self):
-    """
-    Uses the F123 fit algorithm to fit the readout.
-    The Features of F123 are:
-        * Use f123 fit function.
-        * Limit the fit range to -0.2V to +0.8V
-        * Provide initial guess values to the peak. These values come from peak_find
-    """
-    df = self.dataFrame
-    # Go through all measurements within the df.
-    for idx, stest in df.iterrows():
-        print('\rExecute fit_F123 algorithm {}/{}'.format(idx+1,df.shape[0]))
-        label = stest.label
-        directory  =  stest.directory
-
-        # Check if the peak is already detected.
-        if 'v_current_max' not in df.columns:
-            raise ValueError('Execute find_peak first! Thank youuuu :-)')
-
-        #Limit range of interest by using find_peak function
-        vcmax = stest.v_current_max
-        vcmin_pp = stest.v_current_min_pp
-        icmax = stest.i_current_max
-
-        # Check if a peak could be identified.
-        if stest.v_current_max == -1:
-            # If no peak is found -> go to next measurement
-            print('No Peak found for {}'.format(label))
-            continue
-
-        # Specify the fit range (potential range of interest)
-        pot_range_min_fit = vcmax - 1.5*(vcmin_pp-vcmax)
-        pot_range_max_fit = vcmax + 1.5*(vcmin_pp-vcmax)
-
-        current = stest.measurement_up_current
-        potential = stest.measurement_up_potential
-        x_fit_range = potential[(potential>pot_range_min_fit) & (potential < pot_range_max_fit)]
-        y_fit_range = current[(potential>pot_range_min_fit) & (potential < pot_range_max_fit)]
-
-        # Provide fit with initial guess values.
-        # Fit parameters are f(a,b,e,sigma, mu).
-        p0 = ( 1e-6,  1e-6, 1e-6,  (vcmin_pp-vcmax)/3, vcmax)
-
-        # Run the fit algorithm
-        popt_obj, pcov = curve_fit(lambda x,a,b,e,sigma,mu: f12(x, a=a,b=b, c = 0, d = 0, e=e, sigma=sigma, mu=mu), x_fit_range, y_fit_range, maxfev=50000, p0 = p0)
-        a,b,e,sigma,mu = popt_obj
-        c = d = 0
-        # Store the found parameters in the df
-        fit_parameters = {
-            'algorithm': 'F12',
-            'a': a,
-            'b': b,
-            'c': c,
-            'd': d,
-            'e': e,
-            'sigma': sigma,
-            'mu': mu
-            }
-
-        df.loc[idx, fit_parameters['algorithm'] + '_params'] = [fit_parameters]
 
 
 def find_charge_gauss(
@@ -388,6 +330,71 @@ def find_tot_max(self):
 
     self.dataFrame = self.dataFrame.join(data_max_current)
     return np.asarray(max_current)
+
+def get_charge_F12(self, smoothen_data = True, scan_speed = 0.1):
+    """
+    Calculates the charge (area) beneath the gold peak.
+    Stores charge q in column 'charge_peak_F12' in df.
+    How to proceed:
+        (1) Add measurements to df using add function
+        (2) Run this get_charge_F12 function
+        (3) optional: Plot the fits using the plot_fits function
+
+    ! You do not need to run other processing functions before !
+
+    Charge q = I*t = I*V * 1/scanspeed
+    where I*V is area beneath the curve.
+
+    Scan speed is per default 0.1V/s
+
+    Parameters
+    ----------
+    smoothen_data : boolean, optional
+        Smoothen (filter) data before the fit if True. The default is True.
+    scan_speed : int, optional
+        The scan speed during the measurement. The default is 0.1 V/s.
+
+    Returns
+    ----------
+    df with label and charge q.
+    """
+    df = self.dataFrame
+    # Filter data if needed.
+    if smoothen_data:
+        self.smoothen_data('measurement_up_current')
+    
+    # Find peak if needed.
+    if 'v_current_max' not in df.columns:
+        self.find_peak()
+        
+    # Fit the data if needed.
+    if 'F12_params' not in df.columns:
+        self.fit_F12()
+    
+    # Go through the whole dataframe and calculate the charge.
+    
+    
+    for idx, stest in df.iterrows():
+        try:
+            fit_parameters = stest.F12_params
+            e = fit_parameters['e']
+            
+            charge = e * 1/scan_speed
+            #Store charge in df
+            df.loc[idx,'charge_peak_F12'] = charge
+        
+        except:
+            print('Error for {}: No charge found -> Set charge to 0.'.format(stest.label))
+            df.loc[idx,'charge_peak_F12'] = 0
+    
+    print(df[['label', 'charge_peak_F12']])
+    return df[['label', 'charge_peak_F12']]
+    
+    
+    
+    
+    
+
 
 
 def evaluate_r_squared(self, evaluate_in_sigma_region = True, range_sigma = 3):
