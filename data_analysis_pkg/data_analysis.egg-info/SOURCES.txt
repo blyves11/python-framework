@@ -1,5 +1,4 @@
 setup.py
-data_analysis/LOD_calculator.py
 data_analysis/__init__.py
 data_analysis/analize_comsol_simulation.py
 data_analysis/analize_pictures.py
