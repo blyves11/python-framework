@@ -1,0 +1,320 @@
+import os, sys
+import numpy as np
+
+def add_data_dissolution(self):
+    pass
+
+def add_data_plating(self):
+    pass
+
+def add_mulitple_measurements(self, path_to_measurements_folders, label_prefix = '', label_postfix = ''):
+    """
+    Add data from multiple measurements (folders) dataframe.
+
+    :param path_to_measurements_folders: path to the measurement folder
+    :type path_to_measurements_folders: string
+    :param label_prefix: the label of the measurement data will be: label_prefix + measurement_folder_name + label_postfix
+    :type label_prefix: string
+    :param label_postfix: the label of the measurement data will be: label_prefix + measurement_folder_name + label_postfix
+    :type label_postfix: string
+    """
+    path_to_measurements_folders += '/' if path_to_measurements_folders[-1] != '/' else ''
+    measurement_folders = sorted(os.listdir(path_to_measurements_folders))
+    for measurement_folder in measurement_folders:
+        if os.path.isdir(path_to_measurements_folders + measurement_folder):
+            try:
+                sys.stdout.write('Adding measurements from {} \n'.format(measurement_folder))
+                test_label = measurement_folder + label_postfix
+                self.add_data_prescan(path_to_measurements_folders + measurement_folder + '/', next(filter(lambda txt: '(1).txt' in txt, sorted(os.listdir(path_to_measurements_folders + measurement_folder)))), test_label)
+                self.add_data_measurement(path_to_measurements_folders + measurement_folder + '/', next(filter(lambda txt: '(3).txt' in txt, sorted(os.listdir(path_to_measurements_folders + measurement_folder)))), test_label)
+            except:
+                print('No measurement data found in {}'.format(measurement_folder))
+
+def add_mulitple_measurements_multi_concentrations(self, path_to_concentration_folders, concentrations = '', label_postfix =""):
+    """
+    Add data from mulitple measurements of multiple concentrations to dataframe.
+    Path structure should look like this:
+        path_to_concentration_folders/[concentration_folders]/[measurement_folders]/[measurement_data]
+        where:
+            - [] indicating multiple folders.
+
+
+    :param path_to_concentration_folders: path to the different gold concentration folders
+    :type path_to_concentration_folders: string
+    :param concentration_folders: OPTIONAL. Only go thourgh folders specified in concentration_folders. Go through all folders if no are passed.
+    :type concentration_folders: list of strings
+    :param label_postfix: OPTIONAL. the label of the measurement data will be: concentration_folder + measurement_folder + label_postfix
+    :type label_postfix: string
+    """
+
+    if concentrations == '':
+        # Go through all folder within that path
+        concentration_folders = sorted(os.listdir(path_to_concentration_folders))
+    for concentration_folder in concentration_folders:
+        if os.path.isdir(path_to_concentration_folders + concentration_folder):
+            sys.stdout.write('Adding measurements from {} \n'.format(concentration_folder))
+            self.add_mulitple_measurements(path_to_concentration_folders + concentration_folder +'/', label_prefix = concentration_folder, label_postfix = label_postfix)
+
+
+def add_target(self, new_directory, label, parameter_name, parameter_value):
+
+    all_data = {'directory': new_directory,
+                'label': label,
+                'target_fname': parameter_name,
+                'target_quantity': parameter_value,
+                # 'target_unit': target_unit
+                }
+
+    index = self.dataFrame[self.dataFrame['label'] == label].index
+
+    if len(index) == 0:
+        self.dataFrame = self.dataFrame.append(all_data, ignore_index=True)
+
+    else:
+        for key in all_data:
+            # if key == 'label' or 'directory':
+            #     continue
+
+            self.dataFrame[key][index[0]] = all_data[key]
+            # print(key)
+            # print(self.dataFrame[key][index[0]])
+
+
+def add_gold_concentration(self, new_directory, new_fname, label):
+
+    data = np.loadtxt(new_directory + new_fname, dtype="str", skiprows = 1)
+
+    # target_unit      = data[:,0]
+    target_quantity  = float(data[3].split("uM")[0])
+    print(target_quantity)
+
+    all_data = {'directory': new_directory,
+                'label': label,
+                'target_fname': new_fname,
+                'target_quantity': target_quantity,
+                # 'target_unit': target_unit
+                }
+
+    index = self.dataFrame[self.dataFrame['label'] == label].index
+
+    if len(index) == 0:
+        self.dataFrame = self.dataFrame.append(all_data, ignore_index=True)
+
+    else:
+        for key in all_data:
+            # if key == 'label' or 'directory':
+            #     continue
+
+            self.dataFrame[key][index[0]] = all_data[key]
+            # print(key)
+            # print(self.dataFrame[key][index[0]])
+
+
+def add_data_impedance(self, new_directory, new_fname, label, impedance_cutoff = 5e6):
+    """
+
+    adds impedance data to the dataframe
+
+    :param new_directory: directory where the data is saved
+    :type new_directory: string
+    :param new_filename: name of the saved data
+    :type new_filename: string
+    :param label: label for the data
+    :type label: string
+    :param impdance_cutoff: cutoffe above which impedance is considered to be bad (default = 5e-6)
+    :type impedance_cutoff: float
+
+
+    """
+    data = np.loadtxt(new_directory + new_fname, skiprows = 1)
+
+    impdance_frequency  = data[:,0]
+    impedance_Z_real    = data[:,1]
+    impedance_Z_negimag = data[:,2]
+    impedance_magnitude = data[:,3]
+    impedance_negphase  = data[:,4]
+
+
+    #cbheck if impedance acceptable
+    impedance_acceptable = impedance_magnitude[impdance_frequency == 0.1] <= impedance_cutoff
+
+    all_data = {'directory':                    new_directory,
+                'label':                        label,
+                'impedance_fname':              new_fname,
+                'impdance_frequency':           impdance_frequency,
+                'impedance_Z_real':             impedance_Z_real,
+                'impedance_Z_negimag':          impedance_Z_negimag,
+                'impedance_magnitude':          impedance_magnitude,
+                'impedance_negphase':           impedance_negphase,
+                'impedance_acceptable':         impedance_acceptable
+    }
+
+    index = self.dataFrame[self.dataFrame['label'] == label].index
+
+    if len(index) == 0:
+        self.dataFrame = self.dataFrame.append(all_data, ignore_index=True)
+
+    else:
+        for key in all_data:
+
+            # if key == 'label' or 'directory':
+            #     continue
+            # else:
+            self.dataFrame[key][index[0]] = all_data[key]
+
+
+
+def add_data_measurement(self, new_directory, new_fname, label):
+    """
+
+    adds measurement data to the dataframe
+    not clean implementation be aware that there could be problems
+
+    :param new_directory: directory where the data is saved
+    :type new_directory: string
+    :param new_filename: name of the saved data
+    :type new_filename: string
+    :param label: label for the data
+    :type label: string
+
+    """
+
+    data = np.loadtxt(new_directory + new_fname, skiprows = 1)
+
+    order = np.loadtxt(new_directory + new_fname, dtype = str, delimiter = '\t')[0,:]
+
+    pot = int(np.argwhere(order =='WE(1).Potential (V)'))
+    cur = int(np.argwhere(order =='WE(1).Current (A)'))
+    # time = int(np.argwhere(order =='Time (s)'))
+
+
+    #seperate up and down
+    potential = data[:,pot]
+    current = data[:,cur]
+    direction = np.empty(np.shape(potential))
+    direction[0] = 1
+    direction[1:] = potential[1:] - potential[:-1]
+    potential_up = potential[direction>0]
+    potential_down = potential[direction<0]
+    current_up =   current[direction>0]
+    current_down = current[direction<0]
+
+    #measument and post scan
+    potential_up_direction = np.empty(np.shape(potential_up))
+    potential_up_direction[0] = 0
+    potential_up_direction[1:] = potential_up[1:] - potential_up[:-1]
+    index_turn = np.argwhere(potential_up_direction < 0)[0][0]
+
+    potential_up_meas = potential_up[:index_turn]
+    potential_up_post = potential_up[index_turn:]
+    current_up_meas = current_up[:index_turn]
+    current_up_post = current_up[index_turn:]
+
+
+    potential_down_direction = np.empty(np.shape(potential_down))
+    potential_down_direction[0] = 0
+    potential_down_direction[1:] = potential_down[1:] - potential_down[:-1]
+    index_turn = np.argwhere(potential_down_direction > 0)[0][0]
+    # print('index', index_turn)
+    # print('len', len(potential_down))
+
+    potential_down_meas = potential_down[:index_turn]
+    potential_down_post = potential_down[index_turn:]
+    current_down_meas = current_down[:index_turn]
+    current_down_post = current_down[index_turn:]
+
+
+
+
+    all_data = {'directory':                    new_directory,
+                'label':                        label,
+                'measurment_fname':             new_fname,
+                'measurement_up_time':          [],
+                'measurement_up_current':       current_up_meas,
+                'measurement_up_potential':     potential_up_meas,
+                'measurement_down_time':        [],
+                'measurement_down_current':     current_down_meas,
+                'measurement_down_potential':   potential_down_meas,
+                'postscan_fname':               new_fname,
+                'postscan_up_time':             [],
+                'postscan_up_current':          current_up_post,
+                'postscan_up_potential':        potential_up_post,
+                'postscan_down_time':           [],
+                'postscan_down_current':        current_down_post,
+                'postscan_down_potential':      potential_down_post}
+
+
+
+    index = self.dataFrame[self.dataFrame['label'] == label].index
+
+    if len(index) == 0:
+        self.dataFrame = self.dataFrame.append(all_data, ignore_index=True)
+
+    else:
+        for key in all_data:
+            # if key == 'label' or 'directory':
+            #     continue
+            # else:
+            self.dataFrame[key][index[0]] = all_data[key]
+
+
+def add_data_prescan(self,new_directory, new_fname, label):
+    """
+
+    adds prescan data
+    not very celan implemented be aware of possible problems
+
+    :param new_directory: directory where the data is saved
+    :type new_directory: string
+    :param new_filename: name of the saved data
+    :type new_filename: string
+    :param label: label for the data
+    :type label: string
+
+    """
+
+    data = np.loadtxt(new_directory + new_fname, skiprows = 1)
+
+    order = np.loadtxt(new_directory + new_fname, dtype = str, delimiter = '\t')[0,:]
+    pot = int(np.argwhere(order =='WE(1).Potential (V)'))
+    cur = int(np.argwhere(order =='WE(1).Current (A)'))
+
+
+    #seperate up and down
+    potential = data[:,pot]
+    current = data[:,cur]
+    direction = np.empty(np.shape(potential))
+    direction = np.empty(np.shape(potential))
+    direction[0] = 1
+    direction[1:] = potential[1:] - potential[:-1]
+    potential_up = potential[direction>0]
+    potential_down = potential[direction<0]
+    current_up =   current[direction>0]
+    current_down = current[direction<0]
+
+    all_data = {'directory':                new_directory,
+                'label':                    label,
+                'prescan_fname':            new_fname,
+                'prescan_up_time':          [],
+                'prescan_up_current':       current_up,
+                'prescan_up_potential':     potential_up,
+                'prescan_down_time':        [],
+                'prescan_down_current':     current_down,
+                'prescan_down_potential':   potential_down}
+
+
+
+    index = self.dataFrame[self.dataFrame['label'] == label].index
+
+    if len(index) == 0:
+        self.dataFrame = self.dataFrame.append(all_data, ignore_index=True)
+
+    else:
+        for key in all_data:
+
+            # if key == 'label' or 'directory':
+            #     continue
+
+            self.dataFrame[key][index[0]] = all_data[key]
+            # print(key)
+            # print(self.dataFrame[key][index[0]])

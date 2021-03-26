@@ -1,0 +1,315 @@
+from pathlib import Path
+import matplotlib.pyplot as plt
+import numpy as np
+from .objectives import f1,f2,f3,f12,f23,f123
+
+def plot_all_measurements(self,x = 'measurement_up_potential', y ='measurement_up_current',
+                          x_axis_label = 'potential [V]', y_axis_label = 'current [A]',
+                          pot_region = '', save_name = ''):
+    """ plots all the cv curves adn saves in the respective directory"""
+
+
+    for i in range(self.dataFrame.shape[0]):
+        fig = plt.figure()
+
+        current = self.dataFrame[y].values[i]
+        potential = self.dataFrame[x].values[i]
+
+
+        if pot_region != '':
+            curve_points1 = potential>pot_region[0]
+            curve_points2 = potential<pot_region[1]
+            curve_points = np.all([curve_points1, curve_points2], axis = 0)
+
+        else:
+            curve_points = potential==potential
+
+
+        plt.plot(potential[curve_points], current[curve_points])
+        plt.xlabel(x_axis_label)
+        plt.ylabel(y_axis_label)
+        print(self.dataFrame['directory'].values[i] + '_' + self.dataFrame['label'].values[i] + '.png')
+        fig.savefig(self.dataFrame['directory'].values[i] + save_name + '_' + self.dataFrame['label'].values[i] + '.png', format = 'png', dpi = 300)
+        plt.show()
+        plt.close()
+
+
+def plot_all_measurements_impedance(self,x = 'impdance_frequency', y='impedance_magnitude',
+                         x_axis_label = 'frequency [Hz]', y_axis_label = 'impedance [$\Omega$]',
+                         pot_region = '', save_name = ''):
+    """ plots all the impedance curves
+    variables current and potentail are not really current and potential and are ther because of lazyness
+    of someone who wrote the code
+
+    """
+
+
+    for i in range(self.dataFrame.shape[0]):
+        fig = plt.figure()
+
+        current = self.dataFrame[y].values[i]
+        potential = self.dataFrame[x].values[i]
+
+
+        if pot_region != '':
+            curve_points1 = potential>pot_region[0]
+            curve_points2 = potential<pot_region[1]
+            curve_points = np.all([curve_points1, curve_points2], axis = 0)
+
+        else:
+            curve_points = potential==potential
+
+
+        plt.loglog(potential[curve_points], current[curve_points])
+        plt.xlabel(x_axis_label)
+        plt.ylabel(y_axis_label)
+        print(self.dataFrame['directory'].values[i] + '_' + self.dataFrame['label'].values[i] + '.png')
+        fig.savefig(self.dataFrame['directory'].values[i] + save_name + '_' + self.dataFrame['label'].values[i] + '.png', format = 'png', dpi = 300)
+        plt.close()
+
+def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measurement_up_current',
+                               x_axis_label = 'potential [V]', y_axis_label = 'current [A]',
+                               pot_region = '', save_name = '', index_list = ''):
+    """plots multiple curves into one plot in the first directory"""
+
+    fig = plt.figure()
+
+    if index_list == '':
+        index_list = range(self.dataFrame.shape[0])
+
+    for i in index_list:
+
+
+        current = self.dataFrame[y].values[i]
+        potential = self.dataFrame[x].values[i]
+        print(current)
+
+        if pot_region != '':
+            curve_points1 = potential>pot_region[0]
+            curve_points2 = potential<pot_region[1]
+            curve_points = np.all([curve_points1, curve_points2], axis = 0)
+
+        else:
+            curve_points = potential==potential
+
+
+        plt.plot(potential[curve_points], current[curve_points], label = self.dataFrame['label'].values[i])
+
+    plt.xlabel(x_axis_label)
+    plt.ylabel(y_axis_label)
+    plt.legend()
+
+    fig.savefig(self.dataFrame['directory'].values[0] + '_' + save_name + '.png', format = 'png', dpi = 300)
+    plt.close()
+
+def plot_multiple_measurements_normalized(self, x = 'measurement_up_potential', y ='measurement_up_current',
+                               x_axis_label = 'potential [V]', y_axis_label = 'current [A]',
+                               pot_region = '', save_name = '', index_list = ''):
+    """plots multiple curves into one plot in the first directory"""
+
+    fig = plt.figure()
+
+    if index_list == '':
+        index_list = range(self.dataFrame.shape[0])
+
+    for i in index_list:
+
+
+        current = self.dataFrame[y].values[i] # run1: / self.dataFrame['max current'].values[i]
+        potential = self.dataFrame[x].values[i]
+        print(current)
+
+        if pot_region != '':
+            curve_points1 = potential>pot_region[0]
+            curve_points2 = potential<pot_region[1]
+            curve_points = np.all([curve_points1, curve_points2], axis = 0)
+
+        else:
+            curve_points = potential==potential
+
+
+        plt.plot(potential[curve_points], current[curve_points], label = self.dataFrame['label'].values[i])
+
+    plt.xlabel(x_axis_label)
+    plt.ylabel(y_axis_label)
+    plt.legend()
+
+    fig.savefig(self.dataFrame['directory'].values[0] + '_' + save_name + '.png', format = 'png', dpi = 300)
+    plt.close()
+
+
+
+
+def plot_multiple_measurements_impedance(self, x ='impdance_frequency', y='impedance_magnitude',
+                               x_axis_label = 'frequency [Hz]', y_axis_label = 'impedance [$\Omega$]',
+                               pot_region = '', save_name = '', index_list = ''):
+    """plots multiple curves into one plot in the first directory"""
+
+    fig = plt.figure()
+
+    if index_list == '':
+        index_list = range(self.dataFrame.shape[0])
+
+    for i in index_list:
+
+
+        current = self.dataFrame[y].values[i]
+        potential = self.dataFrame[x].values[i]
+        print(current)
+
+        if pot_region != '':
+            curve_points1 = potential>pot_region[0]
+            curve_points2 = potential<pot_region[1]
+            curve_points = np.all([curve_points1, curve_points2], axis = 0)
+
+        else:
+            curve_points = potential==potential
+
+
+        plt.loglog(potential[curve_points], current[curve_points], label = self.dataFrame['label'].values[i])
+
+    plt.xlabel(x_axis_label)
+    plt.ylabel(y_axis_label)
+    plt.legend()
+
+    fig.savefig(self.dataFrame['directory'].values[0] + '_' + save_name + '.png', format = 'png', dpi = 300)
+    plt.close()
+
+def plot_measurement_comparison(self, x = 'target_quantity', y ='max current',
+                                         x_axis_label='', y_axis_label='',
+                                         pot_region='', save_name='', index_list=''):
+    """plots multiple curves into one plot in the first directory"""
+
+    fig = plt.figure()
+
+    if index_list == '':
+        index_list = range(self.dataFrame.shape[0])
+
+    x_data = np.zeros(len(index_list))
+    y_data = np.zeros(len(index_list))
+
+    for i in index_list:
+        x_data[i] = self.dataFrame[x].values[i]
+        y_data[i] = self.dataFrame[y].values[i]
+
+    plt.plot(x_data, y_data*1e6,'o', label=self.dataFrame['label'].values[i])
+
+    plt.grid()
+    plt.xlabel(x_axis_label)
+    plt.ylabel(y_axis_label)
+    # plt.legend()
+
+    fig.savefig(self.dataFrame['directory'].values[0] + '_' + save_name + '.png', format='png', dpi=600)
+    plt.close()
+
+def plot_fits(self, show_residuals = False, save_dir = None):
+    """
+    Goes though the dataframe and creates figures for all fits.
+    """
+    df = self.dataFrame
+    for idx, stest in df.iterrows():
+        print('Execute plot_fits {}/{}'.format(idx+1, df.shape[0]))
+        label = stest.label
+        current = stest.measurement_up_current
+        potential = stest.measurement_up_potential
+        vcmax = stest.v_current_max
+        vcmin_pp = stest.v_current_min_pp
+        icmax = stest.i_current_max
+
+        # Save Figure Settings
+        if save_dir is None:
+            save_dir = stest.directory + 'FitFigures/'
+            label = ''
+        save_dir += '/' if save_dir[-1] != '/' else ''
+
+        #Range for focused plot.
+        pot_range_min_fit = vcmax - 1.5*(vcmin_pp-vcmax)
+        pot_range_max_fit = vcmax + 1.5*(vcmin_pp-vcmax)
+        x_focused = potential[(potential>pot_range_min_fit) & (potential < pot_range_max_fit)]
+        y_focused = current[(potential>pot_range_min_fit) & (potential < pot_range_max_fit)]
+
+        #Full range.
+        pot_range_min = -0.2
+        pot_range_max = 0.8
+        x_full = potential[(potential>pot_range_min) & (potential < pot_range_max)]
+        y_full = current[(potential>pot_range_min) & (potential < pot_range_max)]
+
+
+
+
+        # Go through fits for that measurement.
+        for fit_parameters in filter(lambda col: 'params' in col, df.columns):
+            try:
+                
+                fit_params = stest[fit_parameters]
+                algorithm_label = fit_params['algorithm']
+                params_values = list(fit_params.values())[1:]
+
+                fig, axs = plt.subplots(2)
+                fig.suptitle(label + algorithm_label)
+                axs[0].grid(color='grey', linestyle=(0, (10, 20)), linewidth=0.2)
+                axs[0].set_xlabel('potential [V]')
+                axs[0].set_ylabel('current [A]')
+
+                axs[0].axvline(vcmax, color = 'green', linestyle = '--', linewidth=0.3)
+                axs[0].axvline(vcmin_pp, color = 'violet', linestyle = '--',linewidth=0.3)
+                axs[0].axvline(pot_range_min_fit, color = 'red', linestyle = '--', linewidth = 0.3)
+                axs[0].axvline(pot_range_max_fit, color = 'red', linestyle = '--', linewidth = 0.3)
+
+
+                # calculate the fit line
+                y_total_fit = f123(x_full, *params_values)
+                y_linear = f1(x_full, *params_values)
+                y_gauss = f2(x_full,*params_values)
+                y_exp = f3(x_full, *params_values)
+
+                axs[0].plot(x_full, y_full,'-', label = 'data')
+                axs[0].plot(x_full, y_total_fit, '--', color='red', label = algorithm_label)
+                if True:
+                    axs[0].plot(x_full, y_linear, '--', label = 'f1')
+                if True:
+                    axs[0].plot(x_full, y_gauss, '--', label = 'f2')
+                if True:
+                    axs[0].plot(x_full, y_exp, '--', label = 'f3')
+
+                if show_residuals:
+                    res = (y_total_fit-y_full)
+                    axs[1].plot(x_full, res, label = 'residuals f123 - data')
+                    axs[1].set_xlabel('potential [V]')
+                    axs[1].axhline(0, linestyle = '--',c='gray', linewidth = 0.2)
+                    axs[1].set_ylabel('residuals in [A]')
+                        # axs[1].set_ylim([max(abs(res)), -max(abs(res))])
+                else:
+                    #Plot Overview
+                    x = x_focused
+                    y = y_focused
+                    # calculate the fit line
+                    y_total_fit = f123(x, *params_values)
+                    y_linear = f1(x, *params_values)
+                    y_gauss = f2(x, *params_values)
+                    y_exp = f3(x, *params_values)
+
+                    axs[1].plot(x, y, '-', label = 'data')
+                    axs[1].plot(x, y_total_fit, '--', color='red', label = algorithm_label)
+                    if True:
+                        axs[1].plot(x, y_linear, '--', label = 'f1')
+                    if True:
+                        axs[1].plot(x, y_gauss, '--', label = 'f2')
+                    if True:
+                        axs[1].plot(x, y_exp, '--', label = 'f3')
+
+                    axs[1].grid(color='grey', linestyle=(0, (10, 20)), linewidth=0.2)
+                    axs[1].set_xlabel('potential [V]')
+                    axs[1].set_ylabel('current [A]')
+                    axs[1].legend(fontsize = 'xx-small')
+                    axs[1].set_ylim(min(min(y),0), icmax*1.1)
+
+                axs[0].legend(fontsize = 'xx-small')
+                # Create Folder if needed
+                Path(save_dir + algorithm_label + '/' ).mkdir(parents=True, exist_ok=True)
+                fig.savefig(save_dir + algorithm_label + '/'  + label + '_' + algorithm_label + '.png', dpi=600, format='png')
+                print('--> Stored as: ' + label + '_' + algorithm_label + '.png')
+                #plt.show()
+                plt.close()
+            except:
+                print('Error in plotting {} : {}'.format(stest.label,algorithm_label ))
