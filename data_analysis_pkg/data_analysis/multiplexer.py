@@ -62,10 +62,10 @@ def reallocate_multiplexer(directory, nr_cells, nr_measurements_per_experiment):
 
 
 if __name__ == '__main__':
-    directory = r'Z:\alex_yves\Experiments_confidential\Sven Thumann\ST012\Run 22\\'
+    directory = r'Z:\alex_yves\Experiments_confidential\Sven Thumann\ST018\300mM\\'
     nr_cells = 1
-    nr_repetitions = 30
-    nr_measurements_per_experiment = 4
+    nr_repetitions = 3
+    nr_measurements_per_experiment = 5
 
 
     reallocate_multiplexer(directory, nr_cells, nr_measurements_per_experiment)

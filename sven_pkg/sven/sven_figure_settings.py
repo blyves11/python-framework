@@ -18,7 +18,7 @@ def sven_figure_settings(figsize_x = 8.5, figsize_y = 8.5, markersize = 0.5):
     mpl.rcParams['lines.marker'] = '.'
     mpl.rcParams['lines.markersize'] = markersize
     mpl.rcParams['font.sans-serif'] = 'Arial'
-    mpl.rcParams['font.size'] = 8
+    mpl.rcParams['font.size'] = 6
     mpl.rcParams['figure.figsize'] = figsize_x_inch, figsize_y_inch
     mpl.rcParams['axes.spines.right'] = False
     mpl.rcParams['axes.spines.top'] = False

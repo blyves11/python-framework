@@ -510,7 +510,7 @@ if __name__ == '__main__':
     directory = r'X:\alex_yves\Experiments\Sven Thumann\ST010\Run 7\Run_2\\'
 
     fname = 'cell'
-    standard_figure_settings()
+    sven_figure_settings()
 
     for i in [1,3,5,8,10]:
         am.add_data_measurement(directory, fname + str(i) + '(3).txt', str(i))
