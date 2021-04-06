@@ -1,9 +1,6 @@
 from sven_pkg.sven import sven_figure_settings
-from data_analysis.autolab2 import Autolab_Measurement
+from sven_pkg.sven.autolab2 import Autolab_Measurement
 import numpy as np
-import matplotlib.pylab as plt
-import pandas
-
 
 am = Autolab_Measurement()
 

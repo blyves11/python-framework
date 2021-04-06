@@ -1,8 +1,6 @@
 from sven_pkg.sven import sven_figure_settings as sv
-from data_analysis.autolab2 import Autolab_Measurement
 import numpy as np
 import matplotlib.pylab as plt
-import pandas
 
 sv.sven_figure_settings(markersize=2)
 x = [3.2,4.23,5.34,6.31,7.26]

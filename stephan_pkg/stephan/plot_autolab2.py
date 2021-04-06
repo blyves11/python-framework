@@ -1,7 +1,5 @@
-from data_analysis_pkg.data_analysis.autolab2 import Autolab_Measurement
+from sven_pkg.sven.autolab2 import Autolab_Measurement
 from auxilliaries.SL_plotting_library import SL_figure_settings
-import numpy as np
-
 
 if __name__ == '__main__':
     am = Autolab_Measurement()
