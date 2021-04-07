@@ -1,7 +1,7 @@
 """ Testing the new structure of the autolab2 class"""
 
 from auxilliaries.plotting_library import standard_figure_settings
-from data_analysis_pkg.data_analysis.autolab2 import Autolab_Measurement
+from sven_pkg.sven.autolab2 import Autolab_Measurement
 import matplotlib as mpl
 
 standard_figure_settings()

@@ -28,6 +28,8 @@ implement statistical evaluation
 plot individual impedance: not urgent
 add_data_plating: not urgent
 add_data_dissolution: implement not urgent
+
+
 """
 
 

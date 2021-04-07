@@ -1,14 +1,16 @@
-
+from sven_pkg.sven import sven_figure_settings
 import matplotlib.pyplot as plt
 import scipy.optimize
 import pandas as pd
 
-df1 = pd.read_excel(r'Z:\alex_yves\Experiments\Sven Thumann\ST002 Flow Rate Comparison (Backing card & Absorption pad)\without backing card.xlsx')
-df2 = pd.read_excel(r'Z:\alex_yves\Experiments\Sven Thumann\ST002 Flow Rate Comparison (Backing card & Absorption pad)\with backing card2.xlsx')
-df3 = pd.read_excel(r'Z:\alex_yves\Experiments\Sven Thumann\ST002 Flow Rate Comparison (Backing card & Absorption pad)\with absorption pad.xlsx')
+df1 = pd.read_excel(r'Z:\alex_yves\Experiments_confidential\Sven Thumann\ST002 Flow Rate Comparison (Backing card & Absorption pad)\without backing card.xlsx')
+df2 = pd.read_excel(r'Z:\alex_yves\Experiments_confidential\Sven Thumann\ST002 Flow Rate Comparison (Backing card & Absorption pad)\with backing card2.xlsx')
+df3 = pd.read_excel(r'Z:\alex_yves\Experiments_confidential\Sven Thumann\ST002 Flow Rate Comparison (Backing card & Absorption pad)\with absorption pad.xlsx')
 df3.loc
 
-fig = plt.figure(figsize=(12,9))
+#sven_figure_settings.sven_figure_settings()
+fig = plt.figure()
+plt.tight_layout()
 
 plt.subplot(234)
 
@@ -20,6 +22,7 @@ plt.plot(df1['Position (mm)'], df1['Flow Rate Strip 5(mm/s)'], 'm.', label='Stri
 plt.plot(df1['Position (mm)'], df1['Flow Rate Strip 6(mm/s)'], 'k.', label='Strip 6')
 plt.xlabel('Position (mm)')
 plt.ylabel('Flow Rate (mm/s)')
+plt.yticks([0,1,2,3,4])
 
 
 plt.subplot(231)
@@ -72,6 +75,7 @@ plt.plot(df2['Position (mm)'], df2['Flow Rate Strip 6(mm/s)'], 'k.', label='Stri
 
 plt.ylabel('Flow Rate (mm/s)')
 plt.xlabel('Position (mm)')
+plt.yticks([0,1,2,3,4])
 
 plt.subplot(236)
 
@@ -84,9 +88,10 @@ plt.plot(df3['Position (mm)'], df3['Flow Rate Strip 6(mm/s)'], 'k.', label='Stri
 
 plt.ylabel('Flow Rate (mm/s)')
 plt.xlabel('Position (mm)')
+plt.yticks([0,1,2,3,4])
 
-
-fig = plt.figure(figsize=(12,9))
+fig = plt.figure()
+plt.tight_layout()
 
 std1=df1['StdDev Time']
 ax = fig.add_subplot(231)
@@ -115,25 +120,26 @@ plt.legend()
 std4=df1['StdDev Flow Rate']
 ax = fig.add_subplot(234)
 error4=ax.errorbar(df1['Position (mm)'], df1['Mean Flow Rate'], yerr=std4, color="blue")
-plt.ylabel('Flow Rate (mm/s')
+plt.ylabel('Flow Rate (mm/s)')
 plt.xlabel('Position (mm)')
 plt.legend()
 
 std5=df2['StdDev Flow Rate']
 ax = fig.add_subplot(235)
 error5=ax.errorbar(df2['Position (mm)'], df2['Mean Flow Rate'], yerr=std5, color="red")
-plt.ylabel('Flow Rate (mm/s')
+plt.ylabel('Flow Rate (mm/s)')
 plt.xlabel('Position (mm)')
 plt.legend()
 
 std6=df3['StdDev Flow Rate']
 ax = fig.add_subplot(236)
 error6=ax.errorbar(df3['Position (mm)'], df3['Mean Flow Rate'], yerr=std6, color="green")
-plt.ylabel('Flow Rate (mm/s')
+plt.ylabel('Flow Rate (mm/s)')
 plt.xlabel('Position (mm)')
 plt.legend()
 
-fig = plt.figure(figsize=(12,9))
+fig = plt.figure()
+plt.tight_layout()
 plt.subplot(231)
 plt.title('Mean Flow Rates without backing paper')
 f1=lambda x,a: a*x**0.5
@@ -161,30 +167,33 @@ plt.ylabel('Position (mm)')
 a=popt[0]
 print(a)
 plt.subplot(234)
-f2=lambda x,a: a/x
+f2=lambda x,a: a**2/x
 popt,conv = scipy.optimize.curve_fit(f2,df1['Position (mm)'],df1['Mean Flow Rate'])
 plt.plot(df1['Position (mm)'], df1['Mean Flow Rate'])
 plt.plot(df1['Position (mm)'], f2(df1['Position (mm)'], popt[0]), label = 'Fitted Curve')
-plt.ylabel('Flow Rate (mm/s')
+plt.ylabel('Flow Rate (mm/s)')
 plt.xlabel('Position (mm)')
 plt.legend()
+plt.yticks([0,1,2,3])
 
 
 plt.subplot(235)
 popt,conv = scipy.optimize.curve_fit(f2,df2['Position (mm)'],df2['Mean Flow Rate'])
 plt.plot(df2['Position (mm)'], df2['Mean Flow Rate'])
 plt.plot(df2['Position (mm)'], f2(df2['Position (mm)'], popt[0]), label = 'Fitted Curve')
-plt.ylabel('Flow Rate (mm/s')
+plt.ylabel('Flow Rate (mm/s)')
 plt.xlabel('Position (mm)')
 plt.legend()
+plt.yticks([0,1,2,3])
 
 plt.subplot(236)
 popt,conv = scipy.optimize.curve_fit(f2,df3['Position (mm)'],df3['Mean Flow Rate'])
 plt.plot(df3['Position (mm)'], df3['Mean Flow Rate'])
-plt.plot(df3['Position (mm)'], f2(df3['Position (mm)'], 0.5*a**2), label = 'Fitted Curve')
-plt.ylabel('Flow Rate (mm/s')
+plt.plot(df3['Position (mm)'], f2(df3['Position (mm)'], popt[0]), label = 'Fitted Curve')
+plt.ylabel('Flow Rate (mm/s)')
 plt.xlabel('Position (mm)')
 plt.legend()
+plt.yticks([0,1,2,3])
 
 plt.show()
 

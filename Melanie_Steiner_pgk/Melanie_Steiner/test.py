@@ -1,8 +1,7 @@
-import numpy as np
 from pathlib import Path
 
 from auxilliaries.plotting_library import standard_figure_settings
-from data_analysis.autolab2 import Autolab_Measurement
+from sven_pkg.sven.autolab2 import Autolab_Measurement
 
 
 

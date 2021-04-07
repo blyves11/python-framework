@@ -11,8 +11,7 @@ import os, sys
 from pathlib import Path
 
 from auxilliaries.plotting_library import standard_figure_settings
-import numpy as np
-from data_analysis_pkg.data_analysis.autolab2 import Autolab_Measurement
+from sven_pkg.sven.autolab2 import Autolab_Measurement
 
 from IPython import get_ipython
 get_ipython().run_line_magic('matplotlib', 'inline')
