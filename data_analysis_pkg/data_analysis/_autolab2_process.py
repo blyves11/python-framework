@@ -331,6 +331,24 @@ def find_tot_max(self):
     self.dataFrame = self.dataFrame.join(data_max_current)
     return np.asarray(max_current)
 
+
+def find_tot_max_prescan(self):
+    """find the maximum current ant the peak potential and addds it to the dataframe"""
+
+    max_current = []
+    peak_potential = []
+
+    for i in range(self.dataFrame.shape[0]):
+        current = self.dataFrame['prescan_up_current'].values[i]
+
+        max_current.append(np.max(current))
+
+
+    data_max_current = pd.DataFrame({'tot max current prescan': max_current})
+
+    self.dataFrame = self.dataFrame.join(data_max_current)
+    return np.asarray(max_current)
+
 def get_charge_F12(self, smoothen_data = True, scan_speed = 0.1):
     """
     Calculates the charge (area) beneath the gold peak.
