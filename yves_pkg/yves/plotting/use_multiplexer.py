@@ -1,4 +1,4 @@
-from sven_pkg.sven.multiplexer import reallocate_multiplexer
+from data_analysis.multiplexer import reallocate_multiplexer
 
 directory = r'Z:\alex_yves\Experiments\Yves Blickenstorfer\YB064\\Test\\'
 

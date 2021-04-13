@@ -142,7 +142,7 @@ fig = plt.figure()
 plt.tight_layout()
 plt.subplot(231)
 plt.title('Mean Flow Rates without backing paper')
-f1=lambda x,a: a*x**0.5
+f1=lambda x,a: 0.5*a*x**0.5
 popt,conv = scipy.optimize.curve_fit(f1,df1['Mean Time'],df1['Position (mm)'])
 plt.plot(df1['Mean Time'], df1['Position (mm)'])
 plt.plot(df1['Mean Time'], f1(df1['Mean Time'], popt[0]), label = 'Fitted Curve')
@@ -167,7 +167,7 @@ plt.ylabel('Position (mm)')
 a=popt[0]
 print(a)
 plt.subplot(234)
-f2=lambda x,a: a**2/x
+f2=lambda x,a: 0.5*a**2/x
 popt,conv = scipy.optimize.curve_fit(f2,df1['Position (mm)'],df1['Mean Flow Rate'])
 plt.plot(df1['Position (mm)'], df1['Mean Flow Rate'])
 plt.plot(df1['Position (mm)'], f2(df1['Position (mm)'], popt[0]), label = 'Fitted Curve')

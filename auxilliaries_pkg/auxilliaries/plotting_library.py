@@ -103,8 +103,8 @@ def figure_settings_only_data(figsize_x = 8.5, figsize_y = 8.5, markersize = 0):
     mpl.rcParams['font.sans-serif'] = 'Arial'
     mpl.rcParams['font.size'] = 8
     mpl.rcParams['figure.figsize'] = figsize_x_inch, figsize_y_inch
-    mpl.rcParams['axes.spines.right'] = True
-    mpl.rcParams['axes.spines.top'] = True
+    mpl.rcParams['axes.spines.right'] = False
+    mpl.rcParams['axes.spines.top'] = False
     mpl.rcParams['axes.labelpad'] = 0
     mpl.rcParams['figure.dpi'] = 600
     mpl.rcParams['figure.autolayout'] = True
@@ -123,6 +123,56 @@ def figure_settings_only_data(figsize_x = 8.5, figsize_y = 8.5, markersize = 0):
     mpl.rcParams['axes.labelcolor'] = 'grey'
 
     mpl.rcParams['lines.linestyle'] = '-'
+
+
+def figure_set_business(figsize_x = 8.5, figsize_y = 8.5, markersize = 2, colorsetlength="m"):  # "s", "m", "l" or "xl" for color set length
+    """
+    :param figsize_x: size of the figure in cm (default 8.5 cm)
+    :param figsize_y: size of the figure in cm (default 8.5 cm)
+    """
+
+    figsize_x_inch = figsize_x /2.54
+    figsize_y_inch = figsize_y /2.54
+    # print(mpl.rcParams.keys())
+
+
+    mpl.rcParams['legend.frameon'] = False
+    mpl.rcParams['lines.linewidth'] = 1
+    mpl.rcParams['lines.marker'] = 'o'   # s, P, X, D, ^
+    mpl.rcParams['lines.markersize'] = markersize
+    mpl.rcParams['font.sans-serif'] = 'Arial'
+    mpl.rcParams['font.size'] = 8
+    mpl.rcParams['figure.figsize'] = figsize_x_inch, figsize_y_inch
+    mpl.rcParams['axes.spines.right'] = False
+    mpl.rcParams['axes.spines.top'] = False
+    mpl.rcParams['axes.labelpad'] = 0
+    mpl.rcParams['figure.dpi'] = 300
+    mpl.rcParams['figure.autolayout'] = True
+    mpl.rcParams['legend.fontsize'] = 8
+    # mpl.rcParams['axes.prop_cycle'] = mpl.cycler('color', ['#540144', '#600E45', '#6D1D46', '#7A2C47',  '#803843',
+    #                                     '#86463F', '#8B513B', '#8C5C36', '#8D6731', '#8E712C',
+    #                                     '#8E7C28', '#8D8724', '#8D9121', '#899B23', '#84A525',
+    #                                     '#80AE29', '#75B83C', '#6BC14E', '#60C961', '#4FD07C',
+    #                                     '#3ED797', '#31DDB0', '#2DE0CB', '#28E4EA', '#25E7FD'])
+    if colorsetlength == "s":  # s for short color set
+        mpl.rcParams['axes.prop_cycle'] = mpl.cycler(color = ['#861021', '#D0A194', '#CFC3C3', '#887878'])
+    elif colorsetlength == "m":  # m for medium color set
+        mpl.rcParams['axes.prop_cycle'] = mpl.cycler(color = ['#861021', '#A0534E', '#D0A194', '#CFC3C3', '#9F8F8F', '#786464']) + mpl.cycler(marker = ['^', 'D' ,'o' ,'^', 'D' ,'o'])
+    elif colorsetlength == "l":  # l for long color set
+        mpl.rcParams['axes.prop_cycle'] = mpl.cycler(color = ['#861021', '#A0534E', '#AE6B62', '#D0A194', '#CFC3C3', '#B4A7A7', '#9A8C8C', '#887878']) +  mpl.cycler(marker = ['^', 'D', 'p', 'o', '^', 'D', 'p', 'o'])
+    else: # xl (or anything) for extra long color set
+        mpl.rcParams['axes.prop_cycle'] = mpl.cycler(color = ['#861021', '#A0534E', '#AE6B62', '#D0A194', '#EED7D2', '#E8DFDF', '#CFC3C3', '#B4A7A7', '#9A8C8C', '#887878']) +  mpl.cycler(marker = ['^', 'D', 'p', 'o', '+',  '^', 'D', 'p', 'o', '+'])
+
+
+    # mpl.rcParams['xtick.color'] = '#887878'
+    # mpl.rcParams['ytick.color'] = '#887878'
+    mpl.rcParams['axes.edgecolor'] = '#887878'
+    mpl.rcParams['axes.labelcolor'] = '#887878'
+
+    mpl.rcParams['lines.linestyle'] = ''
+
+
+
 
 
 
