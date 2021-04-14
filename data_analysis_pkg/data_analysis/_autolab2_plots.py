@@ -165,7 +165,6 @@ def plot_multiple_measurements_impedance(self, x ='impdance_frequency', y='imped
         else:
             curve_points = potential==potential
 
-
         plt.loglog(potential[curve_points], current[curve_points], label = self.dataFrame['label'].values[i])
 
     plt.xlabel(x_axis_label)
