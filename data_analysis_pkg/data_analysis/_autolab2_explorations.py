@@ -61,7 +61,7 @@ def _f12_fit(stest, x,y,enable_bounds, initial_guess, fix_peak, vcmin_pp, vcmax)
     """
     bounds = (-np.inf,np.inf)
     if enable_bounds:
-        bounds = ((-np.inf, 0, -np.inf, 0, 0),( np.inf,  np.inf, np.inf,  np.inf, 1))
+        bounds = ((-np.inf, 0, -np.inf, 0, 0),( np.inf,  np.inf, np.inf,  1, 1))
     p0 = None
     if initial_guess:
         p0 = ( 1e-6,  1e-6, 1e-6,  (vcmin_pp-vcmax)/3, vcmax)
@@ -301,7 +301,7 @@ def exploration_fit(self, objective: str, fix_peak = False, initial_guess = True
         icmax = stest.i_current_max
 
         #Range for overview and fit
-        pot_range_min_fit = vcmax - 1.5*(vcmin_pp-vcmax)
+        pot_range_min_fit = max(-0.2, vcmax - 1.5*(vcmin_pp-vcmax))
         pot_range_max_fit = vcmax + 1.5*(vcmin_pp-vcmax)
         #Full range
         pot_range_min = -0.2
@@ -394,16 +394,18 @@ def exploration_fit(self, objective: str, fix_peak = False, initial_guess = True
                     save_dir = directory
                     label = ''
 
-                save_dir_final = save_dir + obj + '/' + obj + feat_string +'/'
+                save_dir_final = save_dir + obj + '/' + obj +'/'
                 Path(save_dir_final).mkdir(parents=True, exist_ok=True)
-                fig.savefig(save_dir_final + label + obj + feat_string + '.png', dpi=600, format='png')
+                fig.savefig(save_dir_final + label + obj + '.png', dpi=600, format='png')
                 #plt.show()
                 plt.close()
 
-        except:
+        except Exception as e:
             sys.stdout.write('\n {} Failed \n'.format(label))
+            print(e)
             params = None
-
+            obj = objective
+            
         #Store params in df
-        df.loc[idx, obj + feat_string + '_params'] = [params]
+        df.loc[idx, obj + '_params'] = [params]
     sys.stdout.write('\n')

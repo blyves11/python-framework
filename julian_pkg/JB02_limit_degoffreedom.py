@@ -14,7 +14,7 @@ import matplotlib as mpl
 from scipy.optimize import curve_fit
 
 from auxilliaries.plotting_library import standard_figure_settings
-from data_analysis_pkg.data_analysis.autolab2 import Autolab_Measurement
+from sven_pkg.sven.autolab2 import Autolab_Measurement
 
 from IPython import get_ipython
 get_ipython().run_line_magic('matplotlib', 'inline')

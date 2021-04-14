@@ -222,7 +222,7 @@ def plot_fits(self, show_residuals = False, save_dir = None):
         save_dir += '/' if save_dir[-1] != '/' else ''
 
         #Range for focused plot.
-        pot_range_min_fit = vcmax - 1.5*(vcmin_pp-vcmax)
+        pot_range_min_fit = max(-0.2, vcmax - 1.5*(vcmin_pp-vcmax))
         pot_range_max_fit = vcmax + 1.5*(vcmin_pp-vcmax)
         x_focused = potential[(potential>pot_range_min_fit) & (potential < pot_range_max_fit)]
         y_focused = current[(potential>pot_range_min_fit) & (potential < pot_range_max_fit)]
@@ -241,8 +241,23 @@ def plot_fits(self, show_residuals = False, save_dir = None):
             try:
                 
                 fit_params = stest[fit_parameters]
-                algorithm_label = fit_params['algorithm']
+                try:
+                    algorithm_label = fit_params['algorithm']
+                except:
+                    fig, axs = plt.subplots(1)
+                    fig.suptitle(label)
+                    axs.plot(x_full, y_full,'-', label = 'data')
+                    axs.grid(color='grey', linestyle=(0, (10, 20)), linewidth=0.2)
+                    axs.set_xlabel('potential [V]')
+                    axs.set_ylabel('current [A]')
+                    Path(save_dir + algorithm_label + '/' ).mkdir(parents=True, exist_ok=True)
+                    fig.savefig(save_dir + algorithm_label + '/'  + label + '.png', dpi=600, format='png')
+                    print('--> Stored as: ' + label  + '.png')
+                    continue
+                
+                
                 params_values = list(fit_params.values())[1:]
+                
 
                 fig, axs = plt.subplots(2)
                 fig.suptitle(label + algorithm_label)

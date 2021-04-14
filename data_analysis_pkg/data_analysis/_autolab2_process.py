@@ -212,7 +212,7 @@ def fit_F12(self):
             continue
 
         # Specify the fit range (potential range of interest)
-        pot_range_min_fit = vcmax - 1.5*(vcmin_pp-vcmax)
+        pot_range_min_fit = max(-0.2, vcmax - 1.5*(vcmin_pp-vcmax))
         pot_range_max_fit = vcmax + 1.5*(vcmin_pp-vcmax)
 
         current = stest.measurement_up_current
@@ -331,6 +331,24 @@ def find_tot_max(self):
     self.dataFrame = self.dataFrame.join(data_max_current)
     return np.asarray(max_current)
 
+
+def find_tot_max_prescan(self):
+    """find the maximum current ant the peak potential and addds it to the dataframe"""
+
+    max_current = []
+    peak_potential = []
+
+    for i in range(self.dataFrame.shape[0]):
+        current = self.dataFrame['prescan_up_current'].values[i]
+
+        max_current.append(np.max(current))
+
+
+    data_max_current = pd.DataFrame({'tot max current prescan': max_current})
+
+    self.dataFrame = self.dataFrame.join(data_max_current)
+    return np.asarray(max_current)
+
 def get_charge_F12(self, smoothen_data = True, scan_speed = 0.1):
     """
     Calculates the charge (area) beneath the gold peak.
@@ -361,8 +379,10 @@ def get_charge_F12(self, smoothen_data = True, scan_speed = 0.1):
     df = self.dataFrame
     # Filter data if needed.
     if smoothen_data:
-        self.smoothen_data('measurement_up_current')
-    
+        try:
+            self.smoothen_data('measurement_up_current')
+        except:
+            pass
     # Find peak if needed.
     if 'v_current_max' not in df.columns:
         self.find_peak()
@@ -378,8 +398,14 @@ def get_charge_F12(self, smoothen_data = True, scan_speed = 0.1):
         try:
             fit_parameters = stest.F12_params
             e = fit_parameters['e']
-            
+            sigma = fit_parameters['sigma']
             charge = e * 1/scan_speed
+            
+            # It can happen that the algorithm finds a negative charge and a negative sigma, yet the gaussian peak is 'positive'.
+            if np.sign(sigma * charge) == 1:
+                charge = abs(charge)
+            else:
+                raise ValueError
             #Store charge in df
             df.loc[idx,'charge_peak_F12'] = charge
         
@@ -389,6 +415,76 @@ def get_charge_F12(self, smoothen_data = True, scan_speed = 0.1):
     
     print(df[['label', 'charge_peak_F12']])
     return df[['label', 'charge_peak_F12']]
+    
+
+
+def get_charge_F12_fix_peak(self, smoothen_data = True, scan_speed = 0.1):
+    """
+    Calculates the charge (area) beneath the gold peak.
+    Stores charge q in column 'charge_peak_F12' in df.
+    How to proceed:
+        (1) Add measurements to df using add function
+        (2) Run this get_charge_F12 function
+        (3) optional: Plot the fits using the plot_fits function
+
+    ! You do not need to run other processing functions before !
+
+    Charge q = I*t = I*V * 1/scanspeed
+    where I*V is area beneath the curve.
+
+    Scan speed is per default 0.1V/s
+
+    Parameters
+    ----------
+    smoothen_data : boolean, optional
+        Smoothen (filter) data before the fit if True. The default is True.
+    scan_speed : int, optional
+        The scan speed during the measurement. The default is 0.1 V/s.
+
+    Returns
+    ----------
+    df with label and charge q.
+    """
+    df = self.dataFrame
+    # Filter data if needed.
+    if smoothen_data:
+        try:
+            self.smoothen_data('measurement_up_current')
+        except:
+            pass
+    # Find peak if needed.
+    if 'v_current_max' not in df.columns:
+        self.find_peak()
+        
+    # Fit the data if needed.
+    if 'f12_limR_iniG_fixP_params' not in df.columns:
+        self.exploration_fit(objective = 'f12', fix_peak=(True), initial_guess=(True), limit_range=(True))
+    
+    # Go through the whole dataframe and calculate the charge.
+    
+    
+    for idx, stest in df.iterrows():
+        try:
+            fit_parameters = stest.f12_limR_iniG_fixP_params
+            e = fit_parameters['e']
+            sigma = fit_parameters['sigma']
+            
+            charge = e * 1/scan_speed
+            # It can happen that the algorithm finds a negative charge and a negative sigma, yet the gaussian peak is 'positive'.
+            if np.sign(sigma * charge) == 1:
+                charge = abs(charge)
+            else:
+                raise ValueError
+                
+            #Store charge in df
+            df.loc[idx,'charge_peak_F12_fixP'] = charge
+        
+        except:
+            print('Error for {}: No charge found -> Set charge to 0.'.format(stest.label))
+            df.loc[idx,'charge_peak_F12_fixP'] = 0
+    
+    print(df[['label', 'charge_peak_F12_fixP']])
+    return df[['label', 'charge_peak_F12_fixP']]
     
     
     

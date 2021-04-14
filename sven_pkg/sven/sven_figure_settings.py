@@ -2,7 +2,7 @@ import matplotlib as mpl
 import matplotlib.pylab as plt
 
 
-def sven_figure_settings(figsize_x = 8.5, figsize_y = 8.5, markersize = 0.5):
+def sven_figure_settings(figsize_x = 8.5, figsize_y = 8.5, markersize = 0.1):
     """
     :param figsize_x: size of the figure in cm (default 8.5 cm)
     :param figsize_y: size of the figure in cm (default 8.5 cm)
@@ -14,18 +14,18 @@ def sven_figure_settings(figsize_x = 8.5, figsize_y = 8.5, markersize = 0.5):
 
 
     mpl.rcParams['legend.frameon'] = False
-    mpl.rcParams['lines.linewidth'] = 1
+    mpl.rcParams['lines.linewidth'] = 0.2
     mpl.rcParams['lines.marker'] = '.'
     mpl.rcParams['lines.markersize'] = markersize
     mpl.rcParams['font.sans-serif'] = 'Arial'
-    mpl.rcParams['font.size'] = 8
+    mpl.rcParams['font.size'] = 6
     mpl.rcParams['figure.figsize'] = figsize_x_inch, figsize_y_inch
     mpl.rcParams['axes.spines.right'] = False
     mpl.rcParams['axes.spines.top'] = False
     mpl.rcParams['axes.labelpad'] = 0
     mpl.rcParams['figure.dpi'] = 600
     mpl.rcParams['figure.autolayout'] = True
-    mpl.rcParams['legend.fontsize'] = 8
+    mpl.rcParams['legend.fontsize'] = 4
     # mpl.rcParams['axes.prop_cycle'] = mpl.cycler('color', ['#540144', '#600E45', '#6D1D46', '#7A2C47',  '#803843',
     #                                     '#86463F', '#8B513B', '#8C5C36', '#8D6731', '#8E712C',
     #                                     '#8E7C28', '#8D8724', '#8D9121', '#899B23', '#84A525',
