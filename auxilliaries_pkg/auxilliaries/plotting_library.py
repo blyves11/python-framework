@@ -44,7 +44,7 @@ def standard_figure_settings(figsize_x = 8.5, figsize_y = 8.5, markersize = 0.5)
 
 
 
-def standard_figure_settings_no_lines(figsize_x = 8.5, figsize_y = 8.5, markersize = 0.5):
+def standard_figure_settings_no_lines(figsize_x = 8.5, figsize_y = 8.5, markersize = 5):
     """
     :param figsize_x: size of the figure in cm (default 8.5 cm)
     :param figsize_y: size of the figure in cm (default 8.5 cm)
@@ -62,8 +62,8 @@ def standard_figure_settings_no_lines(figsize_x = 8.5, figsize_y = 8.5, markersi
     mpl.rcParams['font.sans-serif'] = 'Arial'
     mpl.rcParams['font.size'] = 8
     mpl.rcParams['figure.figsize'] = figsize_x_inch, figsize_y_inch
-    mpl.rcParams['axes.spines.right'] = True
-    mpl.rcParams['axes.spines.top'] = True
+    mpl.rcParams['axes.spines.right'] = False
+    mpl.rcParams['axes.spines.top'] = False
     mpl.rcParams['axes.labelpad'] = 0
     mpl.rcParams['figure.dpi'] = 600
     mpl.rcParams['figure.autolayout'] = True

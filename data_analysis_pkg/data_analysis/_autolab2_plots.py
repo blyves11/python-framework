@@ -30,7 +30,7 @@ def plot_all_measurements(self,x = 'measurement_up_potential', y ='measurement_u
         plt.ylabel(y_axis_label)
         print(self.dataFrame['directory'].values[i] + '_' + self.dataFrame['label'].values[i] + '.png')
         fig.savefig(self.dataFrame['directory'].values[i] + save_name + '_' + self.dataFrame['label'].values[i] + '.png', format = 'png', dpi = 300)
-        plt.show()
+        # plt.show()
         plt.close()
 
 
@@ -69,7 +69,7 @@ def plot_all_measurements_impedance(self,x = 'impdance_frequency', y='impedance_
 
 def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measurement_up_current',
                                x_axis_label = 'potential [V]', y_axis_label = 'current [A]',
-                               pot_region = '', save_name = '', index_list = ''):
+                               pot_region = '', save_name = '', index_list = '', color_list = ''):
     """plots multiple curves into one plot in the first directory"""
 
     fig = plt.figure()
@@ -93,7 +93,14 @@ def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measure
             curve_points = potential==potential
 
 
-        plt.plot(potential[curve_points], current[curve_points], label = self.dataFrame['label'].values[i])
+
+
+
+        if color_list == '':
+            plt.plot(potential[curve_points], current[curve_points], label = self.dataFrame['label'].values[i])
+        else:
+            plt.plot(potential[curve_points], current[curve_points], label = self.dataFrame['label'].values[i], color = color_list[i])
+
 
     plt.xlabel(x_axis_label)
     plt.ylabel(y_axis_label)
