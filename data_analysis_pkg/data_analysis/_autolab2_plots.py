@@ -109,6 +109,54 @@ def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measure
     fig.savefig(self.dataFrame['directory'].values[0] + '_' + save_name + '.png', format = 'png', dpi = 300)
     plt.close()
 
+
+
+def plot_multiple_measurements_normalized_to_plating(self, x = 'measurement_up_potential', y ='measurement_up_current',
+                               x_axis_label = 'potential [V]', y_axis_label = 'current [A]',
+                               pot_region = '', save_name = '', index_list = '', color_list = ''):
+    """plots multiple curves into one plot in the first directory"""
+
+    fig = plt.figure()
+
+    if index_list == '':
+        index_list = range(self.dataFrame.shape[0])
+
+    for i in index_list:
+
+
+        current = self.dataFrame[y].values[i]
+        current = current/current[0]
+        potential = self.dataFrame[x].values[i]
+        print(current)
+
+        if pot_region != '':
+            curve_points1 = potential>pot_region[0]
+            curve_points2 = potential<pot_region[1]
+            curve_points = np.all([curve_points1, curve_points2], axis = 0)
+
+        else:
+            curve_points = potential==potential
+
+
+
+
+
+
+        if color_list == '':
+            plt.plot(potential[curve_points], current[curve_points], label = self.dataFrame['label'].values[i])
+        else:
+            plt.plot(potential[curve_points], current[curve_points], label = self.dataFrame['label'].values[i], color = color_list[i])
+
+
+    plt.xlabel(x_axis_label)
+    plt.ylabel(y_axis_label)
+    plt.legend()
+
+    fig.savefig(self.dataFrame['directory'].values[0] + '_' + save_name + '.png', format = 'png', dpi = 300)
+    plt.close()
+
+
+
 def plot_multiple_measurements_normalized(self, x = 'measurement_up_potential', y ='measurement_up_current',
                                x_axis_label = 'potential [V]', y_axis_label = 'current [A]',
                                pot_region = '', save_name = '', index_list = ''):
