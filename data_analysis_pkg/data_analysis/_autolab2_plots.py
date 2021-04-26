@@ -73,7 +73,7 @@ def plot_all_measurements_impedance(self,x = 'impdance_frequency', y='impedance_
 
 def plot_multiple_measurements_normalized_to_plating(self, x = 'measurement_up_potential', y ='measurement_up_current',
                                                      x_axis_label = 'potential [V]', y_axis_label = 'current [A]',
-                                                     pot_region = '', save_name = '', index_list = '', color_list = ''):
+                                                     pot_region = '', save_name = '', index_list = '', color_list = '', label_list = ''):
     """plots multiple curves into one plot in the first directory"""
 
     fig = plt.figure()
@@ -81,11 +81,19 @@ def plot_multiple_measurements_normalized_to_plating(self, x = 'measurement_up_p
     if index_list == '':
         index_list = range(self.dataFrame.shape[0])
 
+
+
+
     for i in index_list:
+
+        if label_list == '':
+            label = self.dataFrame['label'].values[i]
+        else:
+            label = label_list[i]
 
 
         current = self.dataFrame[y].values[i]
-        current = current/current[0]
+        current = (current/current[0])
         potential = self.dataFrame[x].values[i]
         print(current)
 
@@ -103,9 +111,9 @@ def plot_multiple_measurements_normalized_to_plating(self, x = 'measurement_up_p
 
 
         if color_list == '':
-            plt.plot(potential[curve_points], current[curve_points], label = self.dataFrame['label'].values[i])
+            plt.plot(potential[curve_points], current[curve_points], label = label)
         else:
-            plt.plot(potential[curve_points], current[curve_points], label = self.dataFrame['label'].values[i], color = color_list[i])
+            plt.plot(potential[curve_points], current[curve_points], label = label, color = color_list[i])
 
 
     plt.xlabel(x_axis_label)
