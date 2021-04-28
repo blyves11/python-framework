@@ -1,10 +1,8 @@
 import os, sys
 import numpy as np
+import pandas as pd
 
 def add_data_dissolution(self):
-    pass
-
-def add_data_plating(self):
     pass
 
 def add_mulitple_measurements(self, path_to_measurements_folders, label_prefix = '', label_postfix = ''):
@@ -24,9 +22,11 @@ def add_mulitple_measurements(self, path_to_measurements_folders, label_prefix =
         if os.path.isdir(path_to_measurements_folders + measurement_folder):
             try:
                 sys.stdout.write('Adding measurements from {} \n'.format(measurement_folder))
-                test_label = measurement_folder + label_postfix
+                test_label = label_prefix + measurement_folder + label_postfix
                 self.add_data_prescan(path_to_measurements_folders + measurement_folder + '/', next(filter(lambda txt: '(1).txt' in txt, sorted(os.listdir(path_to_measurements_folders + measurement_folder)))), test_label)
+                self.add_data_impedance(path_to_measurements_folders + measurement_folder + '/', next(filter(lambda txt: '(4).txt' in txt, sorted(os.listdir(path_to_measurements_folders + measurement_folder)))), test_label)
                 self.add_data_measurement(path_to_measurements_folders + measurement_folder + '/', next(filter(lambda txt: '(3).txt' in txt, sorted(os.listdir(path_to_measurements_folders + measurement_folder)))), test_label)
+                self.add_data_plating(path_to_measurements_folders + measurement_folder + '/', next(filter(lambda txt: '(5).txt' in txt, sorted(os.listdir(path_to_measurements_folders + measurement_folder)))), test_label)
             except:
                 print('No measurement data found in {}'.format(measurement_folder))
 
@@ -178,19 +178,24 @@ def add_data_measurement(self, new_directory, new_fname, label):
     :type label: string
 
     """
+    data = pd.read_csv(new_directory + new_fname, delimiter='\t')
+    
 
-    data = np.loadtxt(new_directory + new_fname, skiprows = 1)
+    try:
+        time = data['Time (s)'].values
+        current = data['WE(1).Current (A)'].values
+        potential = data['WE(1).Potential (V)'].values
+    except: 
+        print('No Standard measurement. -> Columns names differ from [WE(1).Potential (V), WE(1).Current (A)]')
+        print('Try to import from add_data_measurement_sqv')
+        self.add_data_measurement_sqv(new_directory, new_fname, label)
+        return
 
-    order = np.loadtxt(new_directory + new_fname, dtype = str, delimiter = '\t')[0,:]
 
-    pot = int(np.argwhere(order =='WE(1).Potential (V)'))
-    cur = int(np.argwhere(order =='WE(1).Current (A)'))
-    # time = int(np.argwhere(order =='Time (s)'))
-
+    # reset time bias
+    time = time - time[0]
 
     #seperate up and down
-    potential = data[:,pot]
-    current = data[:,cur]
     direction = np.empty(np.shape(potential))
     direction[0] = 1
     direction[1:] = potential[1:] - potential[:-1]
@@ -198,7 +203,9 @@ def add_data_measurement(self, new_directory, new_fname, label):
     potential_down = potential[direction<0]
     current_up =   current[direction>0]
     current_down = current[direction<0]
-
+    time_up = time[direction>0]
+    time_down = time[direction<0]
+    
     #measument and post scan
     potential_up_direction = np.empty(np.shape(potential_up))
     potential_up_direction[0] = 0
@@ -209,7 +216,8 @@ def add_data_measurement(self, new_directory, new_fname, label):
     potential_up_post = potential_up[index_turn:]
     current_up_meas = current_up[:index_turn]
     current_up_post = current_up[index_turn:]
-
+    time_up_meas = time_up[:index_turn]
+    time_up_post = time_up[index_turn:]
 
     potential_down_direction = np.empty(np.shape(potential_down))
     potential_down_direction[0] = 0
@@ -222,24 +230,25 @@ def add_data_measurement(self, new_directory, new_fname, label):
     potential_down_post = potential_down[index_turn:]
     current_down_meas = current_down[:index_turn]
     current_down_post = current_down[index_turn:]
-
+    time_down_meas = time_down[:index_turn]
+    time_down_post = time_down[index_turn:]
 
 
 
     all_data = {'directory':                    new_directory,
                 'label':                        label,
                 'measurment_fname':             new_fname,
-                'measurement_up_time':          [],
+                'measurement_up_time':          time_up_meas,
                 'measurement_up_current':       current_up_meas,
                 'measurement_up_potential':     potential_up_meas,
-                'measurement_down_time':        [],
+                'measurement_down_time':        time_down_meas,
                 'measurement_down_current':     current_down_meas,
                 'measurement_down_potential':   potential_down_meas,
                 'postscan_fname':               new_fname,
-                'postscan_up_time':             [],
+                'postscan_up_time':             time_up_post,
                 'postscan_up_current':          current_up_post,
                 'postscan_up_potential':        potential_up_post,
-                'postscan_down_time':           [],
+                'postscan_down_time':           time_down_post,
                 'postscan_down_current':        current_down_post,
                 'postscan_down_potential':      potential_down_post}
 
@@ -258,6 +267,53 @@ def add_data_measurement(self, new_directory, new_fname, label):
             self.dataFrame[key][index[0]] = all_data[key]
 
 
+
+def add_data_measurement_sqv(self, new_directory, new_fname, label):
+    """
+
+    adds measurement data to the dataframe
+    Voltammetry Technique: SquareWave Voltammetry
+
+    :param new_directory: directory where the data is saved
+    :type new_directory: string
+    :param new_filename: name of the saved data
+    :type new_filename: string
+    :param label: label for the data
+    :type label: string
+
+    """
+
+    data = pd.read_csv(new_directory + new_fname, delimiter='\t')
+    
+    potential = data['WE(1).Forward.Potential (V)'].values
+    current = data['WE(1).δ.Current (A)'].values
+    time = data['Forward.Time (s)'].values
+    
+
+
+    all_data = {
+        'directory':                    new_directory,
+        'label':                        label,
+        'measurment_fname':             new_fname,
+        'measurement_up_time':          time,
+        'measurement_up_current':       current,
+        'measurement_up_potential':     potential,
+    }
+
+
+
+    index = self.dataFrame[self.dataFrame['label'] == label].index
+
+    if len(index) == 0:
+        self.dataFrame = self.dataFrame.append(all_data, ignore_index=True)
+
+    else:
+        for key in all_data:
+            # if key == 'label' or 'directory':
+            #     continue
+            # else:
+            self.dataFrame[key][index[0]] = all_data[key]
+
 def add_data_prescan(self,new_directory, new_fname, label):
     """
 
@@ -273,16 +329,14 @@ def add_data_prescan(self,new_directory, new_fname, label):
 
     """
 
-    data = np.loadtxt(new_directory + new_fname, skiprows = 1)
+    data = pd.read_csv(new_directory + new_fname, delimiter='\t', skiprows = 0)
+    if 'System' in data.columns[0]:
+        data = pd.read_csv(new_directory + new_fname, delimiter='\t', skiprows = 1)
 
-    order = np.loadtxt(new_directory + new_fname, dtype = str, delimiter = '\t')[0,:]
-    pot = int(np.argwhere(order =='WE(1).Potential (V)'))
-    cur = int(np.argwhere(order =='WE(1).Current (A)'))
-
-
+    potential = data[data.filter(like='Potential').columns[0]].values 
+    current = data[data.filter(like='Current').columns[0]].values
+   
     #seperate up and down
-    potential = data[:,pot]
-    current = data[:,cur]
     direction = np.empty(np.shape(potential))
     direction = np.empty(np.shape(potential))
     direction[0] = 1
@@ -318,3 +372,58 @@ def add_data_prescan(self,new_directory, new_fname, label):
             self.dataFrame[key][index[0]] = all_data[key]
             # print(key)
             # print(self.dataFrame[key][index[0]])
+
+
+def add_data_plating(self, new_directory, new_fname, label):
+    """
+    Add plating measurement dataa from autlab measurement. 
+    Columns names are: [Time (s), WE(1).Potential (V), WE(1).Current (A)]
+
+    Parameters
+    ----------
+    new_directory : string
+        Path to the measurement data.
+    new_fname : string
+        Filename of measurement data.
+    label : string
+        label of measurement.
+    
+    Returns
+    -------
+    None.
+
+    """
+    data = pd.read_csv(new_directory + new_fname, delimiter='\t')
+    time = data['Time (s)'].values
+    current = data['WE(1).Current (A)'].values
+    potential = data['WE(1).Potential (V)'].values
+    
+    # normalize the time:
+    time = time - time[0]
+    
+    plating_data = {
+        'plating_potential': potential,
+        'plating_current': current,
+        'plating_time': time,
+        'plating_fname': new_fname,
+        }
+    
+    index = self.dataFrame[self.dataFrame['directory'] == new_directory].index
+    
+    if len(index) == 0:
+        plating_data['directory'] = new_directory
+        plating_data['label'] = label
+        self.dataFrame = self.dataFrame.append(plating_data, ignore_index=True)
+    else:
+        for key in plating_data:
+            self.dataFrame[key][index[0]] = plating_data[key]
+        
+    
+    
+    
+    
+    
+    
+    
+    
+    

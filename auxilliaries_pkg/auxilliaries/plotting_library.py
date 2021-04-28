@@ -25,7 +25,7 @@ def standard_figure_settings(figsize_x = 8.5, figsize_y = 8.5, markersize = 0.5)
     mpl.rcParams['axes.labelpad'] = 0
     mpl.rcParams['figure.dpi'] = 600
     mpl.rcParams['figure.autolayout'] = True
-    mpl.rcParams['legend.fontsize'] = 8
+    mpl.rcParams['legend.fontsize'] = 'xx-small'
     # mpl.rcParams['axes.prop_cycle'] = mpl.cycler('color', ['#540144', '#600E45', '#6D1D46', '#7A2C47',  '#803843',
     #                                     '#86463F', '#8B513B', '#8C5C36', '#8D6731', '#8E712C',
     #                                     '#8E7C28', '#8D8724', '#8D9121', '#899B23', '#84A525',

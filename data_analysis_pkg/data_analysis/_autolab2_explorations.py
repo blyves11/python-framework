@@ -239,6 +239,8 @@ def exploration_find_peak(self, cutoff = 0.8, save_dir = None):
 
                 break;
 
+        if save_dir is None:
+            save_dir = stest.directory 
         save_dir_final = save_dir + 'Find_Peak/'
         Path(save_dir_final).mkdir(parents=True, exist_ok=True)
         fig.savefig(save_dir_final + stest.label + 'find_peak' + '.png', dpi=600, format='png')

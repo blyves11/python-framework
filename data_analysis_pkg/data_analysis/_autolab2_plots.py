@@ -137,33 +137,36 @@ def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measure
         index_list = range(self.dataFrame.shape[0])
 
     for i in index_list:
+        try:
 
+    
+            current = self.dataFrame[y].values[i]
+            potential = self.dataFrame[x].values[i]
+            print(current)
+    
+            if pot_region != '':
+                curve_points1 = potential>pot_region[0]
+                curve_points2 = potential<pot_region[1]
+                curve_points = np.all([curve_points1, curve_points2], axis = 0)
+    
+            else:
+                curve_points = potential==potential
+    
+    
+    
+    
+    
+            if color_list == '':
+                plt.plot(potential[curve_points], current[curve_points], label = self.dataFrame['label'].iloc[i])
+            else:
+                plt.plot(potential[curve_points], current[curve_points], label = self.dataFrame['label'].iloc[i], color = color_list[i])
 
-        current = self.dataFrame[y].values[i]
-        potential = self.dataFrame[x].values[i]
-        print(current)
-
-        if pot_region != '':
-            curve_points1 = potential>pot_region[0]
-            curve_points2 = potential<pot_region[1]
-            curve_points = np.all([curve_points1, curve_points2], axis = 0)
-
-        else:
-            curve_points = potential==potential
-
-
-
-
-
-        if color_list == '':
-            plt.plot(potential[curve_points], current[curve_points], label = self.dataFrame['label'].values[i])
-        else:
-            plt.plot(potential[curve_points], current[curve_points], label = self.dataFrame['label'].values[i], color = color_list[i])
-
+        except: 
+            print(f'Could not plot {self.dataFrame.iloc[i].label}')
 
     plt.xlabel(x_axis_label)
     plt.ylabel(y_axis_label)
-    plt.legend()
+    plt.legend(fontsize = 'xx-small')
 
     fig.savefig(self.dataFrame['directory'].values[0] + '_' + save_name + '.png', format = 'png', dpi = 300)
     plt.close()
