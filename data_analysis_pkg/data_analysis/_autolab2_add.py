@@ -26,7 +26,10 @@ def add_mulitple_measurements(self, path_to_measurements_folders, label_prefix =
                 self.add_data_prescan(path_to_measurements_folders + measurement_folder + '/', next(filter(lambda txt: '(1).txt' in txt, sorted(os.listdir(path_to_measurements_folders + measurement_folder)))), test_label)
                 self.add_data_impedance(path_to_measurements_folders + measurement_folder + '/', next(filter(lambda txt: '(4).txt' in txt, sorted(os.listdir(path_to_measurements_folders + measurement_folder)))), test_label)
                 self.add_data_measurement(path_to_measurements_folders + measurement_folder + '/', next(filter(lambda txt: '(3).txt' in txt, sorted(os.listdir(path_to_measurements_folders + measurement_folder)))), test_label)
-                self.add_data_plating(path_to_measurements_folders + measurement_folder + '/', next(filter(lambda txt: '(5).txt' in txt, sorted(os.listdir(path_to_measurements_folders + measurement_folder)))), test_label)
+                try:
+                    self.add_data_plating(path_to_measurements_folders + measurement_folder + '/', next(filter(lambda txt: '(5).txt' in txt, sorted(os.listdir(path_to_measurements_folders + measurement_folder)))), test_label)
+                except : 
+                    print("   -> No Plating data in {} ".format(measurement_folder))
             except:
                 print('No measurement data found in {}'.format(measurement_folder))
 
