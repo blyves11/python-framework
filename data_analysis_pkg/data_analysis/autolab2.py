@@ -10,7 +10,7 @@ from scipy.optimize import curve_fit
 from scipy.signal import butter,filtfilt
 import auxilliaries.constants as con
 from auxilliaries.plotting_library import standard_figure_settings
-from sven_pkg.sven import sven_figure_settings
+# from sven import sven_figure_settings
 from .objectives import *
 
 
@@ -45,7 +45,7 @@ class Autolab_Measurement(): #Autolab Main Class
     def __init__(self):
         "sets up and empty pandas dataframe where the data can be loaded"
 
-        self.columns = ['directory', 'label',
+        self.columns = ['directory', 'label', 'concentration',
                         'target_fname', 'target_quantity', 'target_unit',
                         'prescan_fname', 'prescan_up_time', 'prescan_up_current', 'prescan_up_potential', #prescan
                         'prescan_down_time', 'prescan_down_current', 'prescan_down_potential', #prescan
@@ -68,9 +68,9 @@ class Autolab_Measurement(): #Autolab Main Class
                                 plot_multiple_measurements_normalized, plot_multiple_measurements_impedance, plot_measurement_comparison, plot_fits)
 
     from ._autolab2_process import (substract_prescans, find_max, smoothen_data, find_peak, find_charge_gauss, find_tot_max, evaluate_r_squared, fit_F12,
-                                    get_charge_F12, get_charge_F12_fix_peak)
+                                    get_charge_F12, get_charge_F12_fix_peak, readoutv2_integrate)
 
-    from ._autolab2_explorations import (exploration_prescan_measurement_overlap, exploration_find_peak, exploration_fit)
+    from ._autolab2_explorations import (exploration_prescan_measurement_overlap, exploration_find_peak, exploration_fit, exploration_readoutv2_integrate, exploration_readoutv2_linear_reg)
 
     def save_df(self, save_dir, df_name):
         """

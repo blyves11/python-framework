@@ -5,7 +5,7 @@ import pandas as pd
 def add_data_dissolution(self):
     pass
 
-def add_mulitple_measurements(self, path_to_measurements_folders, label_prefix = '', label_postfix = ''):
+def add_mulitple_measurements(self, path_to_measurements_folders, label_prefix = '', label_postfix = '', concentration=''):
     """
     Add data from multiple measurements (folders) dataframe.
 
@@ -25,7 +25,7 @@ def add_mulitple_measurements(self, path_to_measurements_folders, label_prefix =
                 test_label = label_prefix + measurement_folder + label_postfix
                 self.add_data_prescan(path_to_measurements_folders + measurement_folder + '/', next(filter(lambda txt: '(1).txt' in txt, sorted(os.listdir(path_to_measurements_folders + measurement_folder)))), test_label)
                 self.add_data_impedance(path_to_measurements_folders + measurement_folder + '/', next(filter(lambda txt: '(4).txt' in txt, sorted(os.listdir(path_to_measurements_folders + measurement_folder)))), test_label)
-                self.add_data_measurement(path_to_measurements_folders + measurement_folder + '/', next(filter(lambda txt: '(3).txt' in txt, sorted(os.listdir(path_to_measurements_folders + measurement_folder)))), test_label)
+                self.add_data_measurement(path_to_measurements_folders + measurement_folder + '/', next(filter(lambda txt: '(3).txt' in txt, sorted(os.listdir(path_to_measurements_folders + measurement_folder)))), test_label, concentration)
                 try:
                     self.add_data_plating(path_to_measurements_folders + measurement_folder + '/', next(filter(lambda txt: '(5).txt' in txt, sorted(os.listdir(path_to_measurements_folders + measurement_folder)))), test_label)
                 except : 
@@ -56,7 +56,7 @@ def add_mulitple_measurements_multi_concentrations(self, path_to_concentration_f
     for concentration_folder in concentration_folders:
         if os.path.isdir(path_to_concentration_folders + concentration_folder):
             sys.stdout.write('Adding measurements from {} \n'.format(concentration_folder))
-            self.add_mulitple_measurements(path_to_concentration_folders + concentration_folder +'/', label_prefix = concentration_folder, label_postfix = label_postfix)
+            self.add_mulitple_measurements(path_to_concentration_folders + concentration_folder +'/', label_prefix = concentration_folder, label_postfix = label_postfix, concentration = concentration_folder)
 
 
 def add_target(self, new_directory, label, parameter_name, parameter_value):
@@ -167,7 +167,7 @@ def add_data_impedance(self, new_directory, new_fname, label, impedance_cutoff =
 
 
 
-def add_data_measurement(self, new_directory, new_fname, label):
+def add_data_measurement(self, new_directory, new_fname, label, concentration = ''):
     """
 
     adds measurement data to the dataframe
@@ -191,7 +191,7 @@ def add_data_measurement(self, new_directory, new_fname, label):
     except: 
         print('No Standard measurement. -> Columns names differ from [WE(1).Potential (V), WE(1).Current (A)]')
         print('Try to import from add_data_measurement_sqv')
-        self.add_data_measurement_sqv(new_directory, new_fname, label)
+        self.add_data_measurement_sqv(new_directory, new_fname, label, concentration)
         return
 
 
@@ -240,6 +240,7 @@ def add_data_measurement(self, new_directory, new_fname, label):
 
     all_data = {'directory':                    new_directory,
                 'label':                        label,
+                'concentration':                concentration,
                 'measurment_fname':             new_fname,
                 'measurement_up_time':          time_up_meas,
                 'measurement_up_current':       current_up_meas,
@@ -271,7 +272,7 @@ def add_data_measurement(self, new_directory, new_fname, label):
 
 
 
-def add_data_measurement_sqv(self, new_directory, new_fname, label):
+def add_data_measurement_sqv(self, new_directory, new_fname, label, concentration = ''):
     """
 
     adds measurement data to the dataframe
@@ -297,6 +298,7 @@ def add_data_measurement_sqv(self, new_directory, new_fname, label):
     all_data = {
         'directory':                    new_directory,
         'label':                        label,
+        'concentration':                concentration,
         'measurment_fname':             new_fname,
         'measurement_up_time':          time,
         'measurement_up_current':       current,

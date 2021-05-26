@@ -558,3 +558,41 @@ def evaluate_r_squared(self, evaluate_in_sigma_region = True, range_sigma = 3):
             except:
                 print('Error in evaluate_r_squared for {} : {}'.format(stest.label,fit_props ))
                 df.loc[idx,fit_props.replace('params','r_squared')] = None
+                
+                    
+def readoutv2_integrate(self, pot_lower_bound = -0.25, pot_upper_bound = 0):
+    """
+    Calculates the are beneath the curve in the given potential region.
+
+    Returns
+    -------
+    None.
+
+    """
+    df = self.dataFrame
+    
+    fig, ax = plt.subplots(1)
+    ax.set_xlabel('concentration')
+    ax.set_ylabel('v2_integral')
+    for idx, stest in df.iterrows():
+        sys.stdout.write('\rExecute exploration_readoutv2_integrate {}/{}'.format(idx+1,df.shape[0]))
+
+        directory  =  stest.directory
+        label = stest.label
+        concentration = stest.concentration
+        
+    
+        current = stest.measurement_up_current
+        potential = stest.measurement_up_potential
+
+
+        x_fit_range = potential[(potential>pot_lower_bound) & (potential < pot_upper_bound)]
+        y_fit_range = current[(potential>pot_lower_bound) & (potential < pot_upper_bound)]
+        
+        sum_i = (y_fit_range).sum()
+        val = abs(sum_i)
+        df.loc[idx, 'v2_integral'] = val
+    v2_integral_values = df['v2_integral'].values
+    return v2_integral_values
+    
+                

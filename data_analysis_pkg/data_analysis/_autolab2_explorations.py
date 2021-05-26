@@ -1,5 +1,6 @@
 import sys
 import matplotlib.pyplot as plt
+import matplotlib
 import numpy as np
 from pathlib import Path
 from scipy.optimize import curve_fit
@@ -411,3 +412,173 @@ def exploration_fit(self, objective: str, fix_peak = False, initial_guess = True
         #Store params in df
         df.loc[idx, obj + '_params'] = [params]
     sys.stdout.write('\n')
+
+
+
+def exploration_baselining(self):
+    pass
+    
+    
+    
+    
+def exploration_readoutv2_classifier(self, pot_lower_bound = -0.4, pot_upper_bound = 0):
+    """
+    Classifies each measurement in dataframe. 
+
+    Returns
+    -------
+    None.
+
+    """
+    df = self.dataFrame
+
+    for idx, stest in df.iterrows():
+        sys.stdout.write('\rExecute exploration_fit_algorithm ' +objective +' {}/{}'.format(idx+1,df.shape[0]))
+
+        directory  =  stest.directory
+        label = stest.label
+        
+        
+    
+    
+    
+def exploration_readoutv2_integrate(self, pot_lower_bound = -0.4, pot_upper_bound = 0):
+    """
+    Calculates the are beneath the curve in a certain region
+
+    Returns
+    -------
+    None.
+
+    """
+    df = self.dataFrame
+
+    for idx, stest in df.iterrows():
+        sys.stdout.write('\rExecute exploration_readoutv2_integrate {}/{}'.format(idx+1,df.shape[0]))
+
+        directory  =  stest.directory
+        label = stest.label
+        concentration = stest.concentration
+        
+    
+        current = stest.measurement_up_current
+        potential = stest.measurement_up_potential
+
+
+        x_fit_range = potential[(potential>pot_lower_bound) & (potential < pot_upper_bound)]
+        y_fit_range = current[(potential>pot_lower_bound) & (potential < pot_upper_bound)]
+        
+        sum_i = (y_fit_range).sum()
+
+        df.loc[idx, 'v2_integral'] = abs(sum_i)
+    
+    fig, ax = plt.subplots(1)
+    ax.set_xlabel('concentration')
+    ax.set_ylabel('v2_integral')
+    ax.scatter(df.concentration.values, df.v2_integral.values)
+    fig.show()
+    
+    
+    
+    
+    
+        
+def exploration_readoutv2_integrate(self, pot_lower_bound = -0.4, pot_upper_bound = 0, save_dir = None):
+    """
+    Calculates the are beneath the curve in a certain region
+
+    Returns
+    -------
+    None.
+
+    """
+    df = self.dataFrame
+    
+    fig, ax = plt.subplots(1)
+    ax.set_xlabel('concentration')
+    ax.set_ylabel('v2_integral')
+    markers = list(matplotlib.lines.Line2D.markers.keys())
+    color = None
+    c_max = 0
+    c_true = 0
+    for idx, stest in df.iterrows():
+        sys.stdout.write('\rExecute exploration_readoutv2_integrate {}/{}'.format(idx+1,df.shape[0]))
+
+        directory  =  stest.directory
+        label = stest.label
+        concentration = stest.concentration
+        
+    
+        current = stest.measurement_up_current
+        potential = stest.measurement_up_potential
+
+
+        x_fit_range = potential[(potential>pot_lower_bound) & (potential < pot_upper_bound)]
+        y_fit_range = current[(potential>pot_lower_bound) & (potential < pot_upper_bound)]
+        
+        sum_i = (y_fit_range).sum()
+        val = abs(sum_i)
+        df.loc[idx, 'v2_integral'] = val
+        color_list = matplotlib.rcParams['axes.prop_cycle'].by_key()['color']
+        color_index = self.dataFrame[(self.dataFrame.concentration == stest.concentration)].index.min() 
+        if color_index > c_max:
+            if color_index == c_true:
+                color_index = c_max
+            else:
+                c_true = color_index
+                color_index = c_max + 1
+                c_max = c_max + 1
+        ax.scatter(stest.concentration, val, marker = markers.pop(0), color = color_list[color_index])
+        
+    if save_dir is not None:
+        fig.savefig(save_dir + '_expl_redoutV2_integration.png', format = 'png', dpi = 300)
+    fig.show()
+    
+
+
+def f_linear(x,a,b):
+    return a*x + b
+
+def exploration_readoutv2_linear_reg(self, pot_lower_bound = -0.1, pot_upper_bound = 0):
+    """
+    Fit a linear curve in potential range and classify by a slope.
+
+    Returns
+    -------
+    None.
+
+    """
+    df = self.dataFrame
+
+    for idx, stest in df.iterrows():
+        sys.stdout.write('\rExecute exploration_readoutv2_linear_reg {}/{}'.format(idx+1,df.shape[0]))
+
+        directory  =  stest.directory
+        label = stest.label
+        concentration = stest.concentration
+        
+    
+        current = stest.measurement_up_current
+        potential = stest.measurement_up_potential
+
+        
+        x_fit_range = potential[(potential>pot_lower_bound) & (potential < pot_upper_bound)]
+        y_fit_range = current[(potential>pot_lower_bound) & (potential < pot_upper_bound)]
+        
+        params, _ = curve_fit(f_linear, x_fit_range, y_fit_range)
+        a,b = params
+
+        df.loc[idx, 'v2_linear_reg'] = b
+    
+    fig, ax = plt.subplots(1)
+    ax.set_xlabel('concentration')
+    ax.set_ylabel('v2_linear_reg')
+    ax.scatter(df.concentration.values, df['v2_linear_reg'].values)
+    fig.show()
+    
+    
+    
+    
+    
+    
+    

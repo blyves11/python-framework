@@ -1,7 +1,9 @@
 from pathlib import Path
 import matplotlib.pyplot as plt
+import matplotlib as mpl
 import numpy as np
 from .objectives import f1,f2,f3,f12,f23,f123
+from matplotlib.lines import Line2D
 
 def plot_all_measurements(self,x = 'measurement_up_potential', y ='measurement_up_current',
                           x_axis_label = 'potential [V]', y_axis_label = 'current [A]',
@@ -36,7 +38,7 @@ def plot_all_measurements(self,x = 'measurement_up_potential', y ='measurement_u
 
 def plot_all_measurements_impedance(self,x = 'impdance_frequency', y='impedance_magnitude',
                          x_axis_label = 'frequency [Hz]', y_axis_label = 'impedance [$\Omega$]',
-                         pot_region = '', save_name = ''):
+                         pot_region = '', save_name = '', save_dir = ''):
     """ plots all the impedance curves
     variables current and potentail are not really current and potential and are ther because of lazyness
     of someone who wrote the code
@@ -64,7 +66,10 @@ def plot_all_measurements_impedance(self,x = 'impdance_frequency', y='impedance_
         plt.xlabel(x_axis_label)
         plt.ylabel(y_axis_label)
         print(self.dataFrame['directory'].values[i] + '_' + self.dataFrame['label'].values[i] + '.png')
-        fig.savefig(self.dataFrame['directory'].values[i] + save_name + '_' + self.dataFrame['label'].values[i] + '.png', format = 'png', dpi = 300)
+        if save_dir == '':
+            save_dir = self.dataFrame['directory'].values[i]
+            
+        fig.savefig(save_dir + save_name + '_' + self.dataFrame['label'].values[i] + '.png', format = 'png', dpi = 300)
         plt.close()
 
 
@@ -128,7 +133,7 @@ def plot_multiple_measurements_normalized_to_plating(self, x = 'measurement_up_p
 
 def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measurement_up_current',
                                x_axis_label = 'potential [V]', y_axis_label = 'current [A]',
-                               pot_region = '', save_name = '', index_list = '', color_list = ''):
+                               pot_region = '', save_name = '', index_list = '', color_list = '', save_dir = '', color_by_concentration = False):
     """plots multiple curves into one plot in the first directory"""
 
     fig = plt.figure()
@@ -136,6 +141,9 @@ def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measure
     if index_list == '':
         index_list = range(self.dataFrame.shape[0])
 
+    c_max = 0
+    c_true = 0
+    markers = list(Line2D.markers.keys())
     for i in index_list:
         try:
 
@@ -153,10 +161,22 @@ def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measure
                 curve_points = potential==potential
     
     
-    
-    
-    
-            if color_list == '':
+
+            if color_by_concentration:
+                color_list = mpl.rcParams['axes.prop_cycle'].by_key()['color']
+                color_index = self.dataFrame[(self.dataFrame.concentration == self.dataFrame.iloc[i].concentration)].index.min() 
+                if color_index > c_max:
+                    if color_index == c_true:
+                        color_index = c_max
+                    else:
+                        c_true = color_index
+                        color_index = c_max + 1
+                        c_max = c_max + 1
+
+                on_point = [int(len(potential[curve_points])/4),int(2*len(potential[curve_points])/3),int(3*len(potential[curve_points])/4)]
+                plt.plot(potential[curve_points], current[curve_points], label = self.dataFrame['label'].iloc[i], color = color_list[color_index],marker= markers.pop(0) ,markevery=on_point)
+            elif color_list == '':
+                
                 plt.plot(potential[curve_points], current[curve_points], label = self.dataFrame['label'].iloc[i])
             else:
                 plt.plot(potential[curve_points], current[curve_points], label = self.dataFrame['label'].iloc[i], color = color_list[i])
@@ -164,11 +184,16 @@ def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measure
         except: 
             print(f'Could not plot {self.dataFrame.iloc[i].label}')
 
+    
     plt.xlabel(x_axis_label)
     plt.ylabel(y_axis_label)
     plt.legend(fontsize = 'xx-small')
-
-    fig.savefig(self.dataFrame['directory'].values[0] + '_' + save_name + '.png', format = 'png', dpi = 300)
+    # fig.show()
+    # plt.show()
+    
+    if save_dir == '':
+        save_dir = self.dataFrame['directory'].values[0]
+    fig.savefig(save_dir + '_' + save_name + '.png', format = 'png', dpi = 300)
     plt.close()
 
 
@@ -216,7 +241,7 @@ def plot_multiple_measurements_normalized(self, x = 'measurement_up_potential', 
 
 def plot_multiple_measurements_impedance(self, x ='impdance_frequency', y='impedance_magnitude',
                                x_axis_label = 'frequency [Hz]', y_axis_label = 'impedance [$\Omega$]',
-                               pot_region = '', save_name = '', index_list = ''):
+                               pot_region = '', save_name = '', index_list = '', save_dir = ''):
     """plots multiple curves into one plot in the first directory"""
 
     fig = plt.figure()
@@ -245,7 +270,9 @@ def plot_multiple_measurements_impedance(self, x ='impdance_frequency', y='imped
     plt.ylabel(y_axis_label)
     plt.legend()
 
-    fig.savefig(self.dataFrame['directory'].values[0] + '_' + save_name + '.png', format = 'png', dpi = 300)
+    if save_dir == '':
+        save_dir = self.dataFrame['directory'].values[0]
+    fig.savefig(save_dir + '_' + save_name + '.png', format = 'png', dpi = 300)
     plt.close()
 
 def plot_measurement_comparison(self, x = 'target_quantity', y ='max current',
