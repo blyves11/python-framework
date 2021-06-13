@@ -63,7 +63,7 @@ class Autolab_Measurement(): #Autolab Main Class
     # Import all methods from other files.
 
     from ._autolab2_add import (add_data_dissolution, add_data_plating, add_target, add_gold_concentration, add_data_impedance,
-                                add_data_measurement, add_data_prescan, add_mulitple_measurements, add_mulitple_measurements_multi_concentrations)
+                                add_data_measurement, add_data_prescan, add_mulitple_measurements, add_mulitple_measurements_multi_concentrations, add_data_measurement_switches)
     from ._autolab2_plots import (plot_all_measurements, plot_all_measurements_impedance, plot_multiple_measurements,plot_multiple_measurements_normalized_to_plating,
                                 plot_multiple_measurements_normalized, plot_multiple_measurements_impedance, plot_measurement_comparison, plot_fits)
 

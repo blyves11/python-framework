@@ -150,7 +150,7 @@ def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measure
     
             current = self.dataFrame[y].values[i]
             potential = self.dataFrame[x].values[i]
-            print(current)
+            #print(current)
     
             if pot_region != '':
                 curve_points1 = potential>pot_region[0]

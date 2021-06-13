@@ -225,7 +225,7 @@ def add_data_measurement(self, new_directory, new_fname, label, concentration = 
     potential_down_direction = np.empty(np.shape(potential_down))
     potential_down_direction[0] = 0
     potential_down_direction[1:] = potential_down[1:] - potential_down[:-1]
-    index_turn = np.argwhere(potential_down_direction > 0)[0][0]
+    #index_turn = np.argwhere(potential_down_direction > 0)[0][0]
     # print('index', index_turn)
     # print('len', len(potential_down))
 
@@ -270,6 +270,102 @@ def add_data_measurement(self, new_directory, new_fname, label, concentration = 
             # else:
             self.dataFrame[key][index[0]] = all_data[key]
 
+
+def add_data_measurement_switches(self, new_directory, new_fname, label):
+    """
+
+    adds measurement data to the dataframe
+    new implementation: Scans going up and down will be separated in up and down parts where they change
+    the direction from up to down or vice versa and these parts are saved in a list. If the data values are increasing/decreasing all the time, but going into the other
+    direction for just one step, these outliers will be ignored.
+
+    :param new_directory: directory where the data is saved
+    :type new_directory: string
+    :param new_fname: name of the saved data
+    :type new_fname: string
+    :param label: label for the data
+    :type label: string
+
+    """
+    data = pd.read_csv(new_directory + new_fname, delimiter='\t')
+
+    try:
+        time = data['Time (s)'].values
+        current = data['WE(1).Current (A)'].values
+        potential = data['WE(1).Potential (V)'].values
+    except:
+        print('No Standard measurement. -> Columns names differ from [WE(1).Potential (V), WE(1).Current (A)]')
+        print('Try to import from add_data_measurement_sqv')
+        self.add_data_measurement_sqv(new_directory, new_fname, label)
+        return
+
+    # reset time bias
+    time = time - time[0]
+
+    # seperate up and down
+    # get direction of potential
+    direction = potential[1:] - potential[:-1]
+    # determine if potential increases
+    up = np.empty(len(potential),dtype=np.bool)
+    up[1:] = direction >= 0
+    up[0] = up[1]
+    # determine locations of direction switches
+    switches = up[1:] != up[:-1]
+    # determine locations where there are two consecutive switches
+    double_switches = np.argwhere(switches[1:] & switches[:-1])
+    # ignore double switches
+    up[double_switches+1] = up[double_switches]
+    # determine locations of actual switches
+    switches = up[1:] != up[:-1]
+    index_switches = np.argwhere(switches).flatten()
+    # separate data into up and down segments
+    potential_segments = np.split(potential, index_switches)
+    current_segments = np.split(current, index_switches)
+    time_segments = np.split(time, index_switches)
+
+    # read out measurement and postscan
+    potential_up_meas = potential_segments[0]
+    potential_up_post = np.concatenate(potential_segments[1:])
+    current_up_meas = current_segments[0]
+    current_up_post = np.concatenate(current_segments[1:])
+    time_up_meas = time_segments[0]
+    time_up_post = np.concatenate(time_segments[1:])
+
+    potential_down_meas = potential_segments[1]
+    potential_down_post = np.concatenate(potential_segments[2:])
+    current_down_meas = current_segments[1]
+    current_down_post = np.concatenate(current_segments[2:])
+    time_down_meas = time_segments[1]
+    time_down_post = np.concatenate(time_segments[2:])
+
+    all_data = {'directory': new_directory,
+                'label': label,
+                'measurment_fname': new_fname,
+                'measurement_up_time': time_up_meas,
+                'measurement_up_current': current_up_meas,
+                'measurement_up_potential': potential_up_meas,
+                'measurement_down_time': time_down_meas,
+                'measurement_down_current': current_down_meas,
+                'measurement_down_potential': potential_down_meas,
+                'postscan_fname': new_fname,
+                'postscan_up_time': time_up_post,
+                'postscan_up_current': current_up_post,
+                'postscan_up_potential': potential_up_post,
+                'postscan_down_time': time_down_post,
+                'postscan_down_current': current_down_post,
+                'postscan_down_potential': potential_down_post}
+
+    index = self.dataFrame[self.dataFrame['label'] == label].index
+
+    if len(index) == 0:
+        self.dataFrame = self.dataFrame.append(all_data, ignore_index=True)
+
+    else:
+        for key in all_data:
+            # if key == 'label' or 'directory':
+            #     continue
+            # else:
+            self.dataFrame[key][index[0]] = all_data[key]
 
 
 def add_data_measurement_sqv(self, new_directory, new_fname, label, concentration = ''):
@@ -348,7 +444,7 @@ def add_data_prescan(self,new_directory, new_fname, label):
     direction[1:] = potential[1:] - potential[:-1]
     potential_up = potential[direction>0]
     potential_down = potential[direction<0]
-    current_up =   current[direction>0]
+    current_up = current[direction>0]
     current_down = current[direction<0]
 
     all_data = {'directory':                new_directory,
