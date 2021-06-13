@@ -225,7 +225,7 @@ def add_data_measurement(self, new_directory, new_fname, label, concentration = 
     potential_down_direction = np.empty(np.shape(potential_down))
     potential_down_direction[0] = 0
     potential_down_direction[1:] = potential_down[1:] - potential_down[:-1]
-    #index_turn = np.argwhere(potential_down_direction > 0)[0][0]
+    index_turn = np.argwhere(potential_down_direction > 0)[0][0]
     # print('index', index_turn)
     # print('len', len(potential_down))
 
@@ -302,7 +302,7 @@ def add_data_measurement_switches(self, new_directory, new_fname, label):
     # reset time bias
     time = time - time[0]
 
-    # seperate up and down
+    # separate up and down
     # get direction of potential
     direction = potential[1:] - potential[:-1]
     # determine if potential increases
