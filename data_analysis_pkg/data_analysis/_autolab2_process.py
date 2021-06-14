@@ -93,6 +93,21 @@ def find_max(self, cutoff = 0.5):
 
     return np.asarray(max_current)
 
+
+def find_lower_peak(self, x='measurement_down_potential', y='measurement_down_current'):
+    peak_current = []
+    peak_potential = []
+
+    for i in range(self.dataFrame.shape[0]):
+        current = self.dataFrame[y].values[i]
+        potential = self.dataFrame[x].values[i]
+        ind = np.argwhere(current < -0.0001)
+        peak_potential.append(potential[ind[0]])
+        peak_current.append(current[ind[0]])
+
+    return np.asarray(peak_potential)
+
+
 def smoothen_data(self, column_name, window_size = 15):
     """
     Smoothen data. By now this is just rolling over the data and averaging each value by the surrounding x values.

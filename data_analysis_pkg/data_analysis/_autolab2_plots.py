@@ -30,7 +30,7 @@ def plot_all_measurements(self,x = 'measurement_up_potential', y ='measurement_u
         plt.plot(potential[curve_points], current[curve_points])
         plt.xlabel(x_axis_label)
         plt.ylabel(y_axis_label)
-        print(self.dataFrame['directory'].values[i] + '_' + self.dataFrame['label'].values[i] + '.png')
+        #print(self.dataFrame['directory'].values[i] + '_' + self.dataFrame['label'].values[i] + '.png')
         fig.savefig(self.dataFrame['directory'].values[i] + save_name + '_' + self.dataFrame['label'].values[i] + '.png', format = 'png', dpi = 300)
         # plt.show()
         plt.close()
@@ -100,7 +100,7 @@ def plot_multiple_measurements_normalized_to_plating(self, x = 'measurement_up_p
         current = self.dataFrame[y].values[i]
         current = (current/current[0])
         potential = self.dataFrame[x].values[i]
-        print(current)
+        #print(current)
 
         if pot_region != '':
             curve_points1 = potential>pot_region[0]
