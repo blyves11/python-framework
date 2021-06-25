@@ -5,6 +5,7 @@ import pandas as pd
 def add_data_dissolution(self):
     pass
 
+
 def add_mulitple_measurements(self, path_to_measurements_folders, label_prefix = '', label_postfix = '', concentration=''):
     """
     Add data from multiple measurements (folders) dataframe.
@@ -32,6 +33,7 @@ def add_mulitple_measurements(self, path_to_measurements_folders, label_prefix =
                     print("   -> No Plating data in {} ".format(measurement_folder))
             except:
                 print('No measurement data found in {}'.format(measurement_folder))
+
 
 def add_mulitple_measurements_multi_concentrations(self, path_to_concentration_folders, concentrations = '', label_postfix =""):
     """
@@ -164,7 +166,6 @@ def add_data_impedance(self, new_directory, new_fname, label, impedance_cutoff =
             #     continue
             # else:
             self.dataFrame[key][index[0]] = all_data[key]
-
 
 
 def add_data_measurement(self, new_directory, new_fname, label, concentration = ''):

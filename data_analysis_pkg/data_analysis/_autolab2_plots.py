@@ -73,9 +73,6 @@ def plot_all_measurements_impedance(self,x = 'impdance_frequency', y='impedance_
         plt.close()
 
 
-
-
-
 def plot_multiple_measurements_normalized_to_plating(self, x = 'measurement_up_potential', y ='measurement_up_current',
                                                      x_axis_label = 'potential [V]', y_axis_label = 'current [A]',
                                                      pot_region = '', save_name = '', index_list = '', color_list = '', label_list = ''):
@@ -127,8 +124,6 @@ def plot_multiple_measurements_normalized_to_plating(self, x = 'measurement_up_p
 
     fig.savefig(self.dataFrame['directory'].values[0] + '_' + save_name + '.png', format = 'png', dpi = 300)
     plt.close()
-
-
 
 
 def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measurement_up_current',
@@ -197,10 +192,6 @@ def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measure
     plt.close()
 
 
-
-
-
-
 def plot_multiple_measurements_normalized(self, x = 'measurement_up_potential', y ='measurement_up_current',
                                x_axis_label = 'potential [V]', y_axis_label = 'current [A]',
                                pot_region = '', save_name = '', index_list = ''):
@@ -237,8 +228,6 @@ def plot_multiple_measurements_normalized(self, x = 'measurement_up_potential', 
     plt.close()
 
 
-
-
 def plot_multiple_measurements_impedance(self, x ='impdance_frequency', y='impedance_magnitude',
                                x_axis_label = 'frequency [Hz]', y_axis_label = 'impedance [$\Omega$]',
                                pot_region = '', save_name = '', index_list = '', save_dir = ''):
@@ -254,7 +243,7 @@ def plot_multiple_measurements_impedance(self, x ='impdance_frequency', y='imped
 
         current = self.dataFrame[y].values[i]
         potential = self.dataFrame[x].values[i]
-        print(current)
+        #print(current)
 
         if pot_region != '':
             curve_points1 = potential>pot_region[0]
@@ -274,6 +263,7 @@ def plot_multiple_measurements_impedance(self, x ='impdance_frequency', y='imped
         save_dir = self.dataFrame['directory'].values[0]
     fig.savefig(save_dir + '_' + save_name + '.png', format = 'png', dpi = 300)
     plt.close()
+
 
 def plot_measurement_comparison(self, x = 'target_quantity', y ='max current',
                                          x_axis_label='', y_axis_label='',
@@ -301,6 +291,7 @@ def plot_measurement_comparison(self, x = 'target_quantity', y ='max current',
 
     fig.savefig(self.dataFrame['directory'].values[0] + '_' + save_name + '.png', format='png', dpi=600)
     plt.close()
+
 
 def plot_fits(self, show_residuals = False, save_dir = None):
     """
@@ -428,3 +419,54 @@ def plot_fits(self, show_residuals = False, save_dir = None):
                 plt.close()
             except:
                 print('Error in plotting {} : {}'.format(stest.label,algorithm_label ))
+
+
+def plot_multiple_measurements_twoinone(self, x1='OCP_time_first', y1='OCP_potential_first', x2='OCP_time_second', y2='OCP_potential_second',
+                               x_axis_label='time [s]', y_axis_label='measured OCP value [V]',
+                               plot_region='', save_name='', index_list='', color_list='', save_dir=''):
+    """plots multiple curves from two separate measurements into one plot in the first directory"""
+
+    fig = plt.figure()
+
+    if index_list == '':
+        index_list = range(self.dataFrame.shape[0])
+
+    for i in index_list:
+        try:
+
+            x1_data = self.dataFrame[x1].values[i]
+            y1_data = self.dataFrame[y1].values[i]
+            x2_data = self.dataFrame[x2].values[i]
+            y2_data = self.dataFrame[y2].values[i]
+
+            if plot_region != '':
+                curve_points1 = x1_data > plot_region[0]
+                curve_points2 = x1_data < plot_region[1]
+                curve_points = np.all([curve_points1, curve_points2], axis=0)
+
+            else:
+                curve_points_1 = x1_data == x1_data
+                curve_points_2 = x2_data == x2_data
+
+            if color_list == '':
+                plt.plot(x1_data[curve_points_1], y1_data[curve_points_1], label=self.dataFrame['label'].iloc[i] + ' first')
+                plt.plot(x2_data[curve_points_2], y2_data[curve_points_2], label=self.dataFrame['label'].iloc[i] + ' second')
+            else:
+                plt.plot(x1_data[curve_points_1], y1_data[curve_points_1], label=self.dataFrame['label'].iloc[i] + ' first',
+                         color=color_list[0][i])
+                plt.plot(x2_data[curve_points_2], y2_data[curve_points_2], label=self.dataFrame['label'].iloc[i] + ' second',
+                         color=color_list[1][i])
+        except:
+            print(f'Could not plot {self.dataFrame.iloc[i].label}')
+
+    plt.xlabel(x_axis_label)
+    plt.ylabel(y_axis_label)
+    plt.legend(fontsize='xx-small')
+    # fig.show()
+    # plt.show()
+
+    if save_dir == '':
+        save_dir = self.dataFrame['directory'].values[0]
+    fig.savefig(save_dir + '_' + save_name + '.png', format='png', dpi=300)
+    plt.close()
+
