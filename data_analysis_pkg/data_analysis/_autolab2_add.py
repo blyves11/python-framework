@@ -204,7 +204,7 @@ def add_data_measurement(self, new_directory, new_fname, label, concentration = 
     direction[1:] = potential[1:] - potential[:-1]
     potential_up = potential[direction>0]
     potential_down = potential[direction<0]
-    current_up =   current[direction>0]
+    current_up = current[direction>0]
     current_down = current[direction<0]
     time_up = time[direction>0]
     time_down = time[direction<0]
@@ -439,7 +439,6 @@ def add_data_prescan(self,new_directory, new_fname, label):
    
     #seperate up and down
     direction = np.empty(np.shape(potential))
-    direction = np.empty(np.shape(potential))
     direction[0] = 1
     direction[1:] = potential[1:] - potential[:-1]
     potential_up = potential[direction>0]
@@ -475,6 +474,82 @@ def add_data_prescan(self,new_directory, new_fname, label):
             # print(self.dataFrame[key][index[0]])
 
 
+def add_data_prescan_galv(self, new_directory, new_fname, label):
+    """
+
+    adds prescan data
+    not very celan implemented be aware of possible problems
+
+    :param new_directory: directory where the data is saved
+    :type new_directory: string
+    :param new_filename: name of the saved data
+    :type new_filename: string
+    :param label: label for the data
+    :type label: string
+
+    """
+
+    data = pd.read_csv(new_directory + new_fname, delimiter='\t', skiprows=0)
+    if 'System' in data.columns[0]:
+        data = pd.read_csv(new_directory + new_fname, delimiter='\t', skiprows=1)
+
+    potential = data[data.filter(like='Potential').columns[0]].values
+    current = data[data.filter(like='Current').columns[0]].values
+
+    # separate up and down
+    # get direction of the current
+    direction = current[1:] - current[:-1]
+    # determine if current increases
+    up = np.empty(len(current), dtype=np.bool)
+    up[1:] = direction >= 0
+    up[0] = up[1]
+    # determine locations of direction switches
+    switches = up[1:] != up[:-1]
+    # determine locations where there are two consecutive switches
+    double_switches = np.argwhere(switches[1:] & switches[:-1])
+    # ignore double switches
+    up[double_switches + 1] = up[double_switches]
+    # determine locations of actual switches
+    switches = up[1:] != up[:-1]
+    index_switches = np.argwhere(switches).flatten()
+    # separate data into up and down segments
+    potential_segments = np.split(potential, index_switches)
+    current_segments = np.split(current, index_switches)
+
+    # read out measurement and postscan
+    potential_up = potential_segments[0]
+    current_up = current_segments[0]
+
+    potential_down = potential_segments[1]
+    current_down = current_segments[1]
+
+    all_data = {'directory': new_directory,
+                'label': label,
+                'prescan_fname': new_fname,
+                'prescan_up_time': [],
+                'prescan_up_current': current_up,
+                'prescan_up_potential': potential_up,
+                'prescan_down_time': [],
+                'prescan_down_current': current_down,
+                'prescan_down_potential': potential_down,
+                'prescan_current': current,
+                'prescan_potential': potential}
+
+    index = self.dataFrame[self.dataFrame['label'] == label].index
+
+    if len(index) == 0:
+        self.dataFrame = self.dataFrame.append(all_data, ignore_index=True)
+
+    else:
+        for key in all_data:
+            # if key == 'label' or 'directory':
+            #     continue
+
+            self.dataFrame[key][index[0]] = all_data[key]
+            # print(key)
+            # print(self.dataFrame[key][index[0]])
+
+
 def add_data_plating(self, new_directory, new_fname, label):
     """
     Add plating measurement dataa from autlab measurement. 
@@ -497,13 +572,13 @@ def add_data_plating(self, new_directory, new_fname, label):
     data = pd.read_csv(new_directory + new_fname, delimiter='\t')
     time = data['Time (s)'].values
     current = data['WE(1).Current (A)'].values
-    potential = data['WE(1).Potential (V)'].values
+    #potential = data['WE(1).Potential (V)'].values
     
     # normalize the time:
     time = time - time[0]
     
     plating_data = {
-        'plating_potential': potential,
+        #'plating_potential': potential,
         'plating_current': current,
         'plating_time': time,
         'plating_fname': new_fname,

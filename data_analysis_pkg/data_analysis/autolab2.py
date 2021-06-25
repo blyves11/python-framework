@@ -48,7 +48,7 @@ class Autolab_Measurement(): #Autolab Main Class
         self.columns = ['directory', 'label', 'concentration',
                         'target_fname', 'target_quantity', 'target_unit',
                         'prescan_fname', 'prescan_up_time', 'prescan_up_current', 'prescan_up_potential', #prescan
-                        'prescan_down_time', 'prescan_down_current', 'prescan_down_potential', #prescan
+                        'prescan_down_time', 'prescan_down_current', 'prescan_down_potential', 'prescan_current', 'prescan_potential', #prescan
                         'dissolution_fname', 'dissolution_time', 'dissolution_current', 'dissolution_potential', #disolution
                         'plating_fname','plating_time', 'plating_current', 'plating_potential', #plating
                         'measurment_fname', 'measurement_up_time', 'measurement_up_current', 'measurement_up_potential', # actual measurment
@@ -62,8 +62,10 @@ class Autolab_Measurement(): #Autolab Main Class
 
     # Import all methods from other files.
 
-    from ._autolab2_add import (add_data_dissolution, add_data_plating, add_target, add_gold_concentration, add_data_impedance,
-                                add_data_measurement, add_data_prescan, add_mulitple_measurements, add_mulitple_measurements_multi_concentrations, add_data_measurement_switches)
+    from ._autolab2_add import (add_data_dissolution, add_data_plating, add_target, add_gold_concentration,
+                                add_data_impedance, add_data_measurement, add_data_prescan, add_mulitple_measurements,
+                                add_mulitple_measurements_multi_concentrations, add_data_measurement_switches,
+                                add_data_measurement_sqv, add_data_prescan_galv)
     from ._autolab2_plots import (plot_all_measurements, plot_all_measurements_impedance, plot_multiple_measurements,plot_multiple_measurements_normalized_to_plating,
                                 plot_multiple_measurements_normalized, plot_multiple_measurements_impedance, plot_measurement_comparison, plot_fits)
 
