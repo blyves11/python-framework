@@ -54,8 +54,10 @@ class Autolab_Measurement(): #Autolab Main Class
                         'measurment_fname', 'measurement_up_time', 'measurement_up_current', 'measurement_up_potential', # actual measurment
                         'measurement_down_time', 'measurement_down_current', 'measurement_down_potential', # actual measurment
                         'postscan_fname',  'postscan_up_time', 'postscan_up_current', 'postscan_up_potential', # postscan measurment
-                        'postscan_down_time', 'postscan_down_current', 'postscan_down_potential', # postscan measurment
-                        'impedance_fname', 'impdance_frequency', 'impedance_Z_real', 'impedance_Z_negimag', 'impedance_magnitude', 'impedance_negphase', 'impedance_acceptable'] #impedance measurement
+                        'postscan_down_time', 'postscan_down_current', 'postscan_down_potential', # postscan measurement
+                        'impedance_fname', 'impdance_frequency', 'impedance_Z_real', 'impedance_Z_negimag', 'impedance_magnitude', 'impedance_negphase', 'impedance_acceptable', #impedance measurement
+                        'OCP_fname_first', 'OCP_time_first', 'OCP_potential_first', 'OCP_value_first', # first OCP measurement
+                        'OCP_fname_second', 'OCP_time_second', 'OCP_potential_second', 'OCP_value_second'] # second OCP measurement
 
 
         self.dataFrame = pd.DataFrame(columns = self.columns)
@@ -65,7 +67,7 @@ class Autolab_Measurement(): #Autolab Main Class
     from ._autolab2_add import (add_data_dissolution, add_data_plating, add_target, add_gold_concentration,
                                 add_data_impedance, add_data_measurement, add_data_prescan, add_mulitple_measurements,
                                 add_mulitple_measurements_multi_concentrations, add_data_measurement_switches,
-                                add_data_measurement_sqv, add_data_prescan_galv)
+                                add_data_measurement_sqv, add_data_prescan_galv, add_data_OCP)
     from ._autolab2_plots import (plot_all_measurements, plot_all_measurements_impedance, plot_multiple_measurements,plot_multiple_measurements_normalized_to_plating,
                                 plot_multiple_measurements_normalized, plot_multiple_measurements_impedance, plot_measurement_comparison, plot_fits)
 

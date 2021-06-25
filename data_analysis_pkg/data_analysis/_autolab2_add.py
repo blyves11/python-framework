@@ -415,6 +415,62 @@ def add_data_measurement_sqv(self, new_directory, new_fname, label, concentratio
             # else:
             self.dataFrame[key][index[0]] = all_data[key]
 
+
+def add_data_OCP(self, new_directory, label, fname_first, fname_second=''):
+    """
+    add OCP data to the dataframe
+
+    :param new_directory: directory where the data is saved
+    :param label: label for the data
+    :param fname_first: filename of the first OCP measurement
+    :param fname_second: filename of the second OCP measurement
+    """
+
+    data_first = pd.read_csv(new_directory + fname_first, delimiter='\t', skiprows=0)
+
+    value_first = data_first['OCP value (V)'].values
+    potential_first = data_first['WE(1).Potential (V)'].values
+    time_first = data_first['Time (s)'].values
+
+    # reset time bias
+    time_first = time_first - time_first[0]
+
+    if fname_second != '':
+        data_second = pd.read_csv(new_directory + fname_second, delimiter='\t', skiprows=0)
+
+        value_second = data_second['OCP value (V)'].values
+        potential_second = data_second['WE(1).Potential (V)'].values
+        time_second = data_second['Time (s)'].values
+
+        # reset time bias
+        time_second = time_second - time_second[0]
+    else:
+        value_second = []
+        potential_second = []
+        time_second = []
+
+
+    all_data = {'directory': new_directory,
+                'label': label,
+                'OCP_fname_first': fname_first,
+                'OCP_time_first': time_first,
+                'OCP_potential_first': potential_first,
+                'OCP_value_first': value_first,
+                'OCP_fname_second': fname_second,
+                'OCP_time_second': time_second,
+                'OCP_potential_second': potential_second,
+                'OCP_value_second': value_second}
+
+    index = self.dataFrame[self.dataFrame['label'] == label].index
+
+    if len(index) == 0:
+        self.dataFrame = self.dataFrame.append(all_data, ignore_index=True)
+
+    else:
+        for key in all_data:
+            self.dataFrame[key][index[0]] = all_data[key]
+
+
 def add_data_prescan(self,new_directory, new_fname, label):
     """
 
@@ -477,15 +533,11 @@ def add_data_prescan(self,new_directory, new_fname, label):
 def add_data_prescan_galv(self, new_directory, new_fname, label):
     """
 
-    adds prescan data
-    not very celan implemented be aware of possible problems
+    adds data for the galvanostatic prescan (current instead of potential scanned) to the dataframe
 
     :param new_directory: directory where the data is saved
-    :type new_directory: string
-    :param new_filename: name of the saved data
-    :type new_filename: string
+    :param new_fname: filename of the saved data
     :param label: label for the data
-    :type label: string
 
     """
 
@@ -593,13 +645,3 @@ def add_data_plating(self, new_directory, new_fname, label):
     else:
         for key in plating_data:
             self.dataFrame[key][index[0]] = plating_data[key]
-        
-    
-    
-    
-    
-    
-    
-    
-    
-    
