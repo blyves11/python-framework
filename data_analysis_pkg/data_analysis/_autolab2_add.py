@@ -429,7 +429,7 @@ def add_data_OCP(self, new_directory, label, fname_first, fname_second=''):
 
     data_first = pd.read_csv(new_directory + fname_first, delimiter='\t', skiprows=0)
 
-    value_first = data_first['OCP value (V)'].values
+    value_first = data_first['OCP value (V)'].values[0]
     potential_first = data_first['WE(1).Potential (V)'].values
     time_first = data_first['Time (s)'].values
 
@@ -439,7 +439,7 @@ def add_data_OCP(self, new_directory, label, fname_first, fname_second=''):
     if fname_second != '':
         data_second = pd.read_csv(new_directory + fname_second, delimiter='\t', skiprows=0)
 
-        value_second = data_second['OCP value (V)'].values
+        value_second = data_second['OCP value (V)'].values[0]
         potential_second = data_second['WE(1).Potential (V)'].values
         time_second = data_second['Time (s)'].values
 
@@ -639,6 +639,80 @@ def add_data_plating(self, new_directory, new_fname, label):
     
     index = self.dataFrame[self.dataFrame['directory'] == new_directory].index
     
+    if len(index) == 0:
+        plating_data['directory'] = new_directory
+        plating_data['label'] = label
+        self.dataFrame = self.dataFrame.append(plating_data, ignore_index=True)
+    else:
+        for key in plating_data:
+            self.dataFrame[key][index[0]] = plating_data[key]
+
+
+def add_data_plating_galv(self, new_directory, fname_data, fname_potential, label):
+    """
+    Add plating measurement data from autolab measurement.
+    Columns names are: [Time (s), WE(1).Potential (V), WE(1).Current (A)]
+
+    Parameters
+    ----------
+    new_directory : string
+        Path to the measurement data.
+    fname_data : string
+        Filename of measurement data.
+    fname_potential: string
+        Filename of the plating potential.
+    label : string
+        label of measurement.
+
+    Returns
+    -------
+    None.
+
+    """
+    data = pd.read_csv(new_directory + fname_data, delimiter='\t')
+    time = data['Time (s)'].values
+    current = data['WE(1).Current (A)'].values
+
+    data_pot = pd.read_csv(new_directory + fname_potential, delimiter='\t')
+    potential = data_pot['plating potential (V)'].values
+
+    # normalize the time:
+    time = time - time[0]
+
+    plating_data = {
+        'plating_potential': potential,
+        'plating_current': current,
+        'plating_time': time,
+        'plating_fname': fname_data,
+    }
+
+    index = self.dataFrame[self.dataFrame['directory'] == new_directory].index
+
+    if len(index) == 0:
+        plating_data['directory'] = new_directory
+        plating_data['label'] = label
+        self.dataFrame = self.dataFrame.append(plating_data, ignore_index=True)
+    else:
+        for key in plating_data:
+            self.dataFrame[key][index[0]] = plating_data[key]
+
+
+def add_plating_potential(self, new_directory, fname_potential, label):
+    """
+    Add plating potential from autolab measurement.
+    :param new_directory: Path to the measurement data.
+    :param fname_potential: File name of the plating potential.
+    :param label: Label of measurement.
+    """
+    data_pot = pd.read_csv(new_directory + fname_potential, delimiter='\t')
+    potential = data_pot['plating potential (V)'].values
+
+    plating_data = {
+        'plating_potential': potential
+    }
+
+    index = self.dataFrame[self.dataFrame['directory'] == new_directory].index
+
     if len(index) == 0:
         plating_data['directory'] = new_directory
         plating_data['label'] = label

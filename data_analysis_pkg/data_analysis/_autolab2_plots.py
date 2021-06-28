@@ -422,7 +422,7 @@ def plot_fits(self, show_residuals = False, save_dir = None):
 
 
 def plot_multiple_measurements_twoinone(self, x1='OCP_time_first', y1='OCP_potential_first', x2='OCP_time_second', y2='OCP_potential_second',
-                               x_axis_label='time [s]', y_axis_label='measured OCP value [V]',
+                               x_axis_label='time [s]', y_axis_label='measured OCP value [V]', data_label_1='first', data_label_2='second',
                                plot_region='', save_name='', index_list='', color_list='', save_dir=''):
     """plots multiple curves from two separate measurements into one plot in the first directory"""
 
@@ -440,21 +440,23 @@ def plot_multiple_measurements_twoinone(self, x1='OCP_time_first', y1='OCP_poten
             y2_data = self.dataFrame[y2].values[i]
 
             if plot_region != '':
-                curve_points1 = x1_data > plot_region[0]
-                curve_points2 = x1_data < plot_region[1]
-                curve_points = np.all([curve_points1, curve_points2], axis=0)
-
+                curve_points_larger = x1_data > plot_region[0]
+                curve_points_smaller = x1_data < plot_region[1]
+                curve_points_1 = np.all([curve_points_larger, curve_points_smaller], axis=0)
+                curve_points_larger = x2_data > plot_region[0]
+                curve_points_smaller = x2_data < plot_region[1]
+                curve_points_2 = np.all([curve_points_larger, curve_points_smaller], axis=0)
             else:
                 curve_points_1 = x1_data == x1_data
                 curve_points_2 = x2_data == x2_data
 
             if color_list == '':
-                plt.plot(x1_data[curve_points_1], y1_data[curve_points_1], label=self.dataFrame['label'].iloc[i] + ' first')
-                plt.plot(x2_data[curve_points_2], y2_data[curve_points_2], label=self.dataFrame['label'].iloc[i] + ' second')
+                plt.plot(x1_data[curve_points_1], y1_data[curve_points_1], label=self.dataFrame['label'].iloc[i] + ' ' + data_label_1)
+                plt.plot(x2_data[curve_points_2], y2_data[curve_points_2], label=self.dataFrame['label'].iloc[i] + ' ' + data_label_2)
             else:
-                plt.plot(x1_data[curve_points_1], y1_data[curve_points_1], label=self.dataFrame['label'].iloc[i] + ' first',
+                plt.plot(x1_data[curve_points_1], y1_data[curve_points_1], label=self.dataFrame['label'].iloc[i] + ' ' + data_label_1,
                          color=color_list[0][i])
-                plt.plot(x2_data[curve_points_2], y2_data[curve_points_2], label=self.dataFrame['label'].iloc[i] + ' second',
+                plt.plot(x2_data[curve_points_2], y2_data[curve_points_2], label=self.dataFrame['label'].iloc[i] + ' ' + data_label_2,
                          color=color_list[1][i])
         except:
             print(f'Could not plot {self.dataFrame.iloc[i].label}')

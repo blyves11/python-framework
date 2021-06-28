@@ -94,14 +94,21 @@ def find_max(self, cutoff = 0.5):
     return np.asarray(max_current)
 
 
-def find_lower_peak(self, x='measurement_down_potential', y='measurement_down_current'):
+def find_lower_peak(self, x='measurement_down_potential', y='measurement_down_current', threshold=-0.0001):
+    """
+    Determines the peak shift at negative voltages where we cannot scan down far enough to see the whole peak
+    :param x: data on x-axis
+    :param y: data on y-axis
+    :param threshold: the current value which determines the location of the lower peak
+    :return: the values of the x-axis at the location where the y-axis values cross the specified threshold
+    """
     peak_current = []
     peak_potential = []
 
     for i in range(self.dataFrame.shape[0]):
         current = self.dataFrame[y].values[i]
         potential = self.dataFrame[x].values[i]
-        ind = np.argwhere(current < -0.0001)
+        ind = np.argwhere(current < threshold)
         peak_potential.append(potential[ind[0]])
         peak_current.append(current[ind[0]])
 
@@ -609,5 +616,29 @@ def readoutv2_integrate(self, pot_lower_bound = -0.25, pot_upper_bound = 0):
         df.loc[idx, 'v2_integral'] = val
     v2_integral_values = df['v2_integral'].values
     return v2_integral_values
-    
-                
+
+
+def get_OCP_values(self, mes_nr='first'):
+    """get the OCP values for all measurements"""
+
+    OCP_values = []
+
+    for i in range(self.dataFrame.shape[0]):
+        value = self.dataFrame['OCP_value_' + mes_nr].values[i]
+        OCP_values.append(np.max(value))
+
+    return np.asarray(OCP_values)
+
+
+def get_plating_potentials(self, mes_nr='first'):
+    """get the plating potentials for all measurements"""
+
+    plating_pots = []
+
+    for i in range(self.dataFrame.shape[0]):
+        value = self.dataFrame['plating_potential'].values[i]
+        plating_pots.append(np.max(value))
+
+    return np.asarray(plating_pots)
+
+
