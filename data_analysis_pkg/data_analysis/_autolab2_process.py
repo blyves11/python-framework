@@ -9,6 +9,33 @@ from .objectives import f1,f2,f3,f12,f23,f123,objective, exp_only, gauss
 # =============================================================================
 # Processing functions
 # =============================================================================
+
+
+
+def integrated_normalized_signal(self,potential1, potential2):
+
+
+    integral = []
+    for i in range(self.dataFrame.shape[0]):
+        current = self.dataFrame['measurement_up_current'].values[i]
+        potential = self.dataFrame['measurement_up_potential'].values[i]
+
+        #normalize
+        current = (current/current[0])
+
+        intrest_current = current[potential>potential1]
+        interest_potential = potential[potential>potential1]
+        intrest_current = intrest_current[interest_potential<potential2]
+        integral.append(sum(intrest_current))
+
+
+    data_integral = pd.DataFrame({'integrated_signal': integral})
+    self.dataFrame = self.dataFrame.join(data_integral)
+
+    return integral
+
+
+
 def substract_prescans(self, start_prescan = 0):
     """substracts the prescan from the measuremnent and adds it to the dataframe. Its not the cleanest code
     so it can fail under certain conditions
