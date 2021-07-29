@@ -186,7 +186,7 @@ def smoothen_data(self, column_name, window_size = 15):
 
 
 
-def adjust_for_local_min(self):
+def adjust_for_local_min(self,cutoff = 0.8):
     """
     shifts the measurement so all are around 0
     It finds the min and sets it to 0
@@ -198,7 +198,7 @@ def adjust_for_local_min(self):
     :return:
     """
 
-    self.find_peak()
+    self.find_peak(cutoff = cutoff)
 
 
     for i in range(self.dataFrame.shape[0]):
@@ -208,7 +208,7 @@ def adjust_for_local_min(self):
         min= self.dataFrame.loc[i,'i_current_min_pp']
 
         if min == -1:
-            current_corr = current - current[np.argmin(abs(potential-0))]
+            current_corr = current - current[np.argmin(abs(potential-0.1))]
         else:
             current_corr = current - min
 
