@@ -169,6 +169,39 @@ def smoothen_data(self, column_name, window_size = 15):
             self.dataFrame.loc[idx, column_name] = data_smoothen
 
 
+
+
+
+def adjust_for_local_min(self):
+    """
+    shifts the measurement so all are around 0
+    It finds the min and sets it to 0
+    if it does not find a minimum the value at 0.1 V is used
+
+
+
+    :param self:
+    :return:
+    """
+
+    self.find_peak()
+
+
+    for i in range(self.dataFrame.shape[0]):
+
+        current = self.dataFrame.loc[i,'measurement_up_current']
+        potential = self.dataFrame.loc[i,'measurement_up_potential']
+        min= self.dataFrame.loc[i,'i_current_min_pp']
+
+        if min == -1:
+            current_corr = current - current[np.argmin(abs(potential-0))]
+        else:
+            current_corr = current - min
+
+
+        self.dataFrame['measurement_up_current'][i] = current_corr
+
+
 def find_peak(self, cutoff = 0.8):
     """
         Extended find max function.
@@ -195,6 +228,7 @@ def find_peak(self, cutoff = 0.8):
         while True:
             current_in_range = current[(potential > -0.2) & (potential < stest_cutoff)]
             potential_in_range = potential[(potential > -0.2) & (potential < stest_cutoff)]
+
             if len(potential_in_range)> 10:
                 #check if max current is close the stest_cutoff
                 arg_max_current = current_in_range.argmax()
@@ -213,7 +247,9 @@ def find_peak(self, cutoff = 0.8):
                     current_post_peak = current_in_range[potential_in_range > potential_max_current]
                     potential_post_peak = potential_in_range[potential_in_range > potential_max_current]
                     potential_min_current_pp = potential_post_peak[current_post_peak.argmin()]
+                    current_min_current_pp = current_post_peak[current_post_peak.argmin()]
                     df.loc[idx, 'v_current_min_pp'] = potential_min_current_pp
+                    df.loc[idx, 'i_current_min_pp'] = current_min_current_pp
 
 
                     break;
@@ -222,6 +258,7 @@ def find_peak(self, cutoff = 0.8):
                 df.loc[idx, 'i_current_max'] = -1
                 df.loc[idx, 'v_current_max'] = -1
                 df.loc[idx, 'v_current_min_pp'] = -1
+                df.loc[idx, 'i_current_min_pp'] = -1
                 df.loc[idx, 'n_cutoff_adjusts'] = n_adjust
                 print('No peak found for {}'.format(stest.label))
 

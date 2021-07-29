@@ -73,7 +73,7 @@ class Autolab_Measurement(): #Autolab Main Class
                                   plot_multiple_measurements_normalized, plot_multiple_measurements_impedance, plot_measurement_comparison, plot_fits,
                                   plot_multiple_measurements_twoinone)
 
-    from ._autolab2_process import (substract_prescans, find_max, smoothen_data, find_peak, find_charge_gauss, find_tot_max, evaluate_r_squared, fit_F12,
+    from ._autolab2_process import (substract_prescans, find_max, smoothen_data, find_peak, find_charge_gauss, find_tot_max, evaluate_r_squared, fit_F12, adjust_for_local_min,
                                     get_charge_F12, get_charge_F12_fix_peak, readoutv2_integrate, find_lower_peak, get_OCP_values, get_plating_potentials, integrated_normalized_signal)
 
     from ._autolab2_explorations import (exploration_prescan_measurement_overlap, exploration_find_peak, exploration_fit, exploration_readoutv2_integrate, exploration_readoutv2_linear_reg)
