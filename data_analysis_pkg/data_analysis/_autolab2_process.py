@@ -121,14 +121,24 @@ def find_max(self, cutoff = 0.5):
     return np.asarray(max_current)
 
 
-def find_lower_peak(self, x='measurement_down_potential', y='measurement_down_current', threshold=-0.0001):
+def find_lower_peak(self, data='prescan', threshold=-0.0001):
     """
     Determines the peak shift at negative voltages where we cannot scan down far enough to see the whole peak
-    :param x: data on x-axis
-    :param y: data on y-axis
+    :param data: string, determines whether the peak should be searched in the prescan or the measurement (final CV scan)
     :param threshold: the current value which determines the location of the lower peak
     :return: the values of the x-axis at the location where the y-axis values cross the specified threshold
+    :return: an empty list if the data string was not a valid option ('prescan' or 'cv_scan')
     """
+    if data == 'prescan':
+        x = 'measurement_down_potential'
+        y = 'measurement_down_current'
+    elif data == 'cv_scan':
+        x = 'measurement_up_potential'
+        y = 'measurement_up_current'
+    else:
+        print('Requested data not available.')
+        return []
+
     peak_current = []
     peak_potential = []
 
@@ -136,10 +146,14 @@ def find_lower_peak(self, x='measurement_down_potential', y='measurement_down_cu
         current = self.dataFrame[y].values[i]
         potential = self.dataFrame[x].values[i]
         ind = np.argwhere(current < threshold)
-        peak_potential.append(potential[ind[0]])
-        peak_current.append(current[ind[0]])
+        if data == 'prescan':
+            peak_potential.append(potential[ind[0]])
+            peak_current.append(current[ind[0]])
+        elif data == 'cv_scan':
+            peak_potential.append(potential[ind[-1]])
+            peak_current.append(current[ind[-1]])
 
-    return np.asarray(peak_potential)
+    return np.squeeze(np.asarray(peak_potential))
 
 
 def smoothen_data(self, column_name, window_size = 15):
@@ -682,6 +696,40 @@ def readoutv2_integrate(self, pot_lower_bound = -0.25, pot_upper_bound = 0):
     return v2_integral_values
 
 
+def readout_integrate_zeroing(self, pot_difference=0.25, normalize=True):
+    """
+    Calculates the area between the point where the signal crosses zero current and a point which is lower by a
+    specified amount
+
+    :param pot_difference: how much lower the lower bound for integration is than the upper bound (the upper bound is
+    determined by where the signal crosses zero current)
+    :param normalize: whether the normalized signal should be evaluated (otherwise, the signal as it was measured will
+    be evaluated)
+    :return: the integral values
+    """
+
+    df = self.dataFrame
+    lower_peak = self.find_lower_peak(data='cv_scan', threshold=0.0)
+
+    for idx, stest in df.iterrows():
+        pot_upper_bound = lower_peak[idx]
+        pot_lower_bound = pot_upper_bound - pot_difference
+
+        current = stest.measurement_up_current
+        if normalize:
+            current = (current / current[0])
+        potential = stest.measurement_up_potential
+
+        #x_fit_range = potential[(potential > pot_lower_bound) & (potential < pot_upper_bound)]
+        y_fit_range = current[(potential > pot_lower_bound) & (potential < pot_upper_bound)]
+
+        sum_i = y_fit_range.sum()
+        val = abs(sum_i)
+        df.loc[idx, 'integrated_signal'] = val
+    integral_values = df['integrated_signal'].values
+    return integral_values
+
+
 def get_OCP_values(self, mes_nr='first'):
     """get the OCP values for all measurements"""
 
@@ -694,7 +742,7 @@ def get_OCP_values(self, mes_nr='first'):
     return np.asarray(OCP_values)
 
 
-def get_plating_potentials(self, mes_nr='first'):
+def get_plating_potentials(self):
     """get the plating potentials for all measurements"""
 
     plating_pots = []
