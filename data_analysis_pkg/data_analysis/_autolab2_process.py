@@ -224,11 +224,11 @@ def smoothen_data(self, column_name, window_size = 15):
             self.dataFrame.loc[idx, column_name] = data_smoothen
 
 
-def adjust_for_local_min(self,cutoff = 0.8):
+def adjust_for_local_min(self,cutoff = 0.8, non_peak_value = 0.1):
     """
     shifts the measurement so all are around 0
     It finds the min and sets it to 0
-    if it does not find a minimum the value at 0.1 V is used
+    if it does not find a minimum the value at non_peak_value is used
 
 
 
@@ -246,7 +246,7 @@ def adjust_for_local_min(self,cutoff = 0.8):
         min= self.dataFrame.loc[i,'i_current_min_pp']
 
         if min == -1:
-            current_corr = current - current[np.argmin(abs(potential-0.1))]
+            current_corr = current - current[np.argmin(abs(potential-non_peak_value))]
         else:
             current_corr = current - min
 
