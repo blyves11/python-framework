@@ -156,6 +156,47 @@ def find_lower_peak(self, data='prescan', threshold=-0.0001):
     return np.squeeze(np.asarray(peak_potential))
 
 
+def find_peak_shift(self, data='prescan_only_lower', threshold=-0.0001):
+    """
+    Determines the peak shift at negative voltages where we cannot scan down far enough to see the whole peak
+    :param data: string, determines whether the peak should be searched in the prescan or the measurement (final CV scan)
+    :param threshold: the current value which determines the location of the lower peak
+    :return: the values of the x-axis at the location where the y-axis values cross the specified threshold
+    :return: an empty list if the data string was not a valid option ('prescan' or 'cv_scan')
+    """
+    if data == 'prescan_only_lower':
+        x = 'measurement_down_potential'
+        y = 'measurement_down_current'
+    elif data == 'prescan_only_upper':
+        x = 'measurement_up_potential'
+        y = 'measurement_up_current'
+    elif data == 'prescan_normal':
+        x = 'prescan_up_potential'
+        y = 'prescan_up_current'
+    elif data == 'cv_scan':
+        x = 'measurement_up_potential'
+        y = 'measurement_up_current'
+    else:
+        print('Requested data not available.')
+        return []
+
+    peak_current = []
+    peak_potential = []
+
+    for i in range(self.dataFrame.shape[0]):
+        current = self.dataFrame[y].values[i]
+        potential = self.dataFrame[x].values[i]
+        ind = np.argwhere(current < threshold)
+        if data == 'prescan_only_lower':
+            peak_potential.append(potential[ind[0]])
+            peak_current.append(current[ind[0]])
+        else:
+            peak_potential.append(potential[ind[-1]])
+            peak_current.append(current[ind[-1]])
+
+    return np.squeeze(np.asarray(peak_potential))
+
+
 def smoothen_data(self, column_name, window_size = 15):
     """
     Smoothen data. By now this is just rolling over the data and averaging each value by the surrounding x values.
@@ -181,39 +222,6 @@ def smoothen_data(self, column_name, window_size = 15):
         #be sure we do not lost any value. Since it must still match up with the other columns.
         if len(data) == len(data_smoothen):
             self.dataFrame.loc[idx, column_name] = data_smoothen
-
-
-
-
-
-def adjust_for_local_min(self,cutoff = 0.8):
-    """
-    shifts the measurement so all are around 0
-    It finds the min and sets it to 0
-    if it does not find a minimum the value at 0.1 V is used
-
-
-
-    :param self:
-    :return:
-    """
-
-    self.find_peak(cutoff = cutoff)
-
-
-    for i in range(self.dataFrame.shape[0]):
-
-        current = self.dataFrame.loc[i,'measurement_up_current']
-        potential = self.dataFrame.loc[i,'measurement_up_potential']
-        min= self.dataFrame.loc[i,'i_current_min_pp']
-
-        if min == -1:
-            current_corr = current - current[np.argmin(abs(potential-0.1))]
-        else:
-            current_corr = current - min
-
-
-        self.dataFrame['measurement_up_current'][i] = current_corr
 
 
 def find_peak(self, cutoff = 0.8):
@@ -242,7 +250,6 @@ def find_peak(self, cutoff = 0.8):
         while True:
             current_in_range = current[(potential > -0.2) & (potential < stest_cutoff)]
             potential_in_range = potential[(potential > -0.2) & (potential < stest_cutoff)]
-
             if len(potential_in_range)> 10:
                 #check if max current is close the stest_cutoff
                 arg_max_current = current_in_range.argmax()
@@ -261,9 +268,7 @@ def find_peak(self, cutoff = 0.8):
                     current_post_peak = current_in_range[potential_in_range > potential_max_current]
                     potential_post_peak = potential_in_range[potential_in_range > potential_max_current]
                     potential_min_current_pp = potential_post_peak[current_post_peak.argmin()]
-                    current_min_current_pp = current_post_peak[current_post_peak.argmin()]
                     df.loc[idx, 'v_current_min_pp'] = potential_min_current_pp
-                    df.loc[idx, 'i_current_min_pp'] = current_min_current_pp
 
 
                     break;
@@ -272,7 +277,6 @@ def find_peak(self, cutoff = 0.8):
                 df.loc[idx, 'i_current_max'] = -1
                 df.loc[idx, 'v_current_max'] = -1
                 df.loc[idx, 'v_current_min_pp'] = -1
-                df.loc[idx, 'i_current_min_pp'] = -1
                 df.loc[idx, 'n_cutoff_adjusts'] = n_adjust
                 print('No peak found for {}'.format(stest.label))
 
@@ -696,7 +700,7 @@ def readoutv2_integrate(self, pot_lower_bound = -0.25, pot_upper_bound = 0):
     return v2_integral_values
 
 
-def readout_integrate_zeroing(self, pot_difference=0.25, normalize=True):
+def readout_integrate_zeroing(self, pot_difference=0.25, normalize=True, interval_time = 0.0244):
     """
     Calculates the area between the point where the signal crosses zero current and a point which is lower by a
     specified amount
@@ -724,7 +728,37 @@ def readout_integrate_zeroing(self, pot_difference=0.25, normalize=True):
         y_fit_range = current[(potential > pot_lower_bound) & (potential < pot_upper_bound)]
 
         sum_i = y_fit_range.sum()
-        val = abs(sum_i)
+        val = abs(sum_i) * interval_time
+        df.loc[idx, 'integrated_signal'] = val
+    integral_values = df['integrated_signal'].values
+    return integral_values
+
+
+def readout_integrate_normalized(self,  pot_lower_bound = -0.25, pot_upper_bound = 0, interval_time = 0.0244):
+    """
+    Calculates the area between the point where the signal crosses zero current and a point which is lower by a
+    specified amount
+
+    :param pot_difference: how much lower the lower bound for integration is than the upper bound (the upper bound is
+    determined by where the signal crosses zero current)
+    :param normalize: whether the normalized signal should be evaluated (otherwise, the signal as it was measured will
+    be evaluated)
+    :return: the integral values
+    """
+
+    df = self.dataFrame
+
+    for idx, stest in df.iterrows():
+
+        current = stest.measurement_up_current
+        current = (current / current[0])
+        potential = stest.measurement_up_potential
+
+        #x_fit_range = potential[(potential > pot_lower_bound) & (potential < pot_upper_bound)]
+        y_fit_range = current[(potential > pot_lower_bound) & (potential < pot_upper_bound)]
+
+        sum_i = y_fit_range.sum()
+        val = abs(sum_i) * interval_time
         df.loc[idx, 'integrated_signal'] = val
     integral_values = df['integrated_signal'].values
     return integral_values
