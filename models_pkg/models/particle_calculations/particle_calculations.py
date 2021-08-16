@@ -107,7 +107,7 @@ class Particle_Calculations():
 
     def MP_number_of_particles(self):
         """
-        @return: the number of gold nanoparticles per ml
+        @return: the number of magnetic particles per ml
         """
         particle_volume = volume(self.dataFrameMP.loc[0]["diameter"])
         particle_weight = particle_volume * self.dataFrameMP.loc[0]["density"]
