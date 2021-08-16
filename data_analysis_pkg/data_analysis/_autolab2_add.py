@@ -606,6 +606,82 @@ def add_data_prescan_galv(self, new_directory, new_fname, label):
             # print(self.dataFrame[key][index[0]])
 
 
+def add_data_prescan_switches(self, new_directory, new_fname, label):
+    """
+
+    adds data for the galvanostatic prescan (current instead of potential scanned) to the dataframe
+
+    :param new_directory: directory where the data is saved
+    :param new_fname: filename of the saved data
+    :param label: label for the data
+
+    """
+
+    data = pd.read_csv(new_directory + new_fname, delimiter='\t', skiprows=0)
+    if 'System' in data.columns[0]:
+        data = pd.read_csv(new_directory + new_fname, delimiter='\t', skiprows=1)
+
+    potential = data[data.filter(like='Potential').columns[0]].values
+    current = data[data.filter(like='Current').columns[0]].values
+
+    # separate up and down
+    # get direction of the current
+    direction = potential[1:] - potential[:-1]
+    # determine if current increases
+    up = np.empty(len(potential), dtype=np.bool)
+    up[1:] = direction >= 0
+    up[0] = up[1]
+    # determine locations of direction switches
+    switches = up[1:] != up[:-1]
+    # determine locations where there are two consecutive switches
+    double_switches = np.argwhere(switches[1:] & switches[:-1])
+    # ignore double switches
+    up[double_switches + 1] = up[double_switches]
+    # determine locations of actual switches
+    switches = up[1:] != up[:-1]
+    index_switches = np.argwhere(switches).flatten()
+    # separate data into up and down segments
+    potential_segments = np.split(potential, index_switches)
+    current_segments = np.split(current, index_switches)
+
+    # read out measurement and postscan
+    potential_up = potential_segments[0]
+    current_up = current_segments[0]
+
+    if len(potential_segments) > 1:
+        potential_down = potential_segments[1]
+        current_down = current_segments[1]
+    else:
+        potential_down = []
+        current_down = []
+
+    all_data = {'directory': new_directory,
+                'label': label,
+                'prescan_fname': new_fname,
+                'prescan_up_time': [],
+                'prescan_up_current': current_up,
+                'prescan_up_potential': potential_up,
+                'prescan_down_time': [],
+                'prescan_down_current': current_down,
+                'prescan_down_potential': potential_down,
+                'prescan_current': current,
+                'prescan_potential': potential}
+
+    index = self.dataFrame[self.dataFrame['label'] == label].index
+
+    if len(index) == 0:
+        self.dataFrame = self.dataFrame.append(all_data, ignore_index=True)
+
+    else:
+        for key in all_data:
+            # if key == 'label' or 'directory':
+            #     continue
+
+            self.dataFrame[key][index[0]] = all_data[key]
+            # print(key)
+            # print(self.dataFrame[key][index[0]])
+
+
 def add_data_plating(self, new_directory, new_fname, label):
     """
     Add plating measurement dataa from autlab measurement. 
@@ -678,6 +754,7 @@ def add_data_plating_galv(self, new_directory, fname_data, fname_potential, labe
 
     data_pot = pd.read_csv(new_directory + fname_potential, delimiter='\t')
     potential = data_pot['plating potential (V)'].values
+    # potential = data_pot['Last array item'].values
 
     # normalize the time:
     time = time - time[0]
