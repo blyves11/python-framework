@@ -142,23 +142,21 @@ def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measure
     markers = list(Line2D.markers.keys())
     for i in index_list:
         try:
-
-    
             current = self.dataFrame[y].values[i]
-            current = [x * adapt_unit_y for x in current]
-            current = np.array(current)
             potential = self.dataFrame[x].values[i]
-            potential = [x * adapt_unit_x for x in potential]
-            potential = np.array(potential)
     
             if pot_region != '':
                 curve_points1 = potential>pot_region[0]
                 curve_points2 = potential<pot_region[1]
                 curve_points = np.all([curve_points1, curve_points2], axis = 0)
-    
+
             else:
                 curve_points = potential==potential
-    
+
+            current = [x * adapt_unit_y for x in current]
+            current = np.array(current)
+            potential = [x * adapt_unit_x for x in potential]
+            potential = np.array(potential)
     
 
             if color_by_concentration:
