@@ -3,7 +3,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from scipy.optimize import curve_fit
-from .objectives import f1,f2,f3,f12,f23,f123,objective, exp_only, gauss
+from .objectives import f1, f2, f3, f12, f23, f123, objective, exp_only, gauss
 
 
 # =============================================================================
@@ -11,23 +11,19 @@ from .objectives import f1,f2,f3,f12,f23,f123,objective, exp_only, gauss
 # =============================================================================
 
 
-
-def integrated_normalized_signal(self,potential1, potential2):
-
-
+def integrated_normalized_signal(self, potential1, potential2):
     integral = []
     for i in range(self.dataFrame.shape[0]):
         current = self.dataFrame['measurement_up_current'].values[i]
         potential = self.dataFrame['measurement_up_potential'].values[i]
 
-        #normalize
-        current = (current/current[0])
+        # normalize
+        current = (current / current[0])
 
-        intrest_current = current[potential>potential1]
-        interest_potential = potential[potential>potential1]
-        intrest_current = intrest_current[interest_potential<potential2]
+        intrest_current = current[potential > potential1]
+        interest_potential = potential[potential > potential1]
+        intrest_current = intrest_current[interest_potential < potential2]
         integral.append(sum(intrest_current))
-
 
     data_integral = pd.DataFrame({'integrated_signal': integral})
     self.dataFrame = self.dataFrame.join(data_integral)
@@ -35,8 +31,7 @@ def integrated_normalized_signal(self,potential1, potential2):
     return integral
 
 
-
-def substract_prescans(self, start_prescan = 0):
+def substract_prescans(self, start_prescan=0):
     """substracts the prescan from the measuremnent and adds it to the dataframe. Its not the cleanest code
     so it can fail under certain conditions
 
@@ -47,12 +42,10 @@ def substract_prescans(self, start_prescan = 0):
     substracted_prescan_potential = []
 
     for i in range(self.dataFrame.shape[0]):
-
         prescan_pot = self.dataFrame['prescan_up_potential'].values[i]
         prescan_curr = self.dataFrame['prescan_up_current'].values[i]
-        prescan_curr =  prescan_curr[prescan_pot>=start_prescan]
-        prescan_pot = prescan_pot[prescan_pot>=start_prescan]
-
+        prescan_curr = prescan_curr[prescan_pot >= start_prescan]
+        prescan_pot = prescan_pot[prescan_pot >= start_prescan]
 
         measurement_pot = self.dataFrame['measurement_up_potential'].values[i]
         measurement_curr = self.dataFrame['measurement_up_current'].values[i]
@@ -66,18 +59,17 @@ def substract_prescans(self, start_prescan = 0):
         min = np.max([prescan_min, measurement_min])
         max = np.min([prescan_max, measurement_max])
 
-        prescan_curr = prescan_curr[prescan_pot>=min]
-        prescan_pot = prescan_pot[prescan_pot>=min]
+        prescan_curr = prescan_curr[prescan_pot >= min]
+        prescan_pot = prescan_pot[prescan_pot >= min]
 
-        prescan_curr = prescan_curr[prescan_pot<=max]
-        prescan_pot = prescan_pot[prescan_pot<=max]
+        prescan_curr = prescan_curr[prescan_pot <= max]
+        prescan_pot = prescan_pot[prescan_pot <= max]
 
+        measurement_curr = measurement_curr[measurement_pot >= min]
+        measurement_pot = measurement_pot[measurement_pot >= min]
 
-        measurement_curr = measurement_curr[measurement_pot>=min]
-        measurement_pot = measurement_pot[measurement_pot>=min]
-
-        measurement_curr = measurement_curr[measurement_pot<=max]
-        measurement_pot = measurement_pot[measurement_pot<=max]
+        measurement_curr = measurement_curr[measurement_pot <= max]
+        measurement_pot = measurement_pot[measurement_pot <= max]
 
         len_min = np.min([len(measurement_curr), len(prescan_curr)])
 
@@ -85,7 +77,6 @@ def substract_prescans(self, start_prescan = 0):
         measurement_pot = measurement_pot[:len_min]
         prescan_curr = prescan_curr[:len_min]
         prescan_pot = prescan_pot[:len_min]
-
 
         substracted_prescan_potential.append(measurement_pot)
 
@@ -98,7 +89,7 @@ def substract_prescans(self, start_prescan = 0):
     self.dataFrame = self.dataFrame.join(data_substracted_prescan)
 
 
-def find_max(self, cutoff = 0.5):
+def find_max(self, cutoff=0.5):
     """find the maximum current and the peak potential below a potential cutoff and addds it to the dataframe"""
 
     max_current = []
@@ -108,9 +99,8 @@ def find_max(self, cutoff = 0.5):
         current = self.dataFrame['measurement_up_current'].values[i]
         potential = self.dataFrame['measurement_up_potential'].values[i]
 
-        max_current.append(np.max(current[potential<cutoff]))
-        peak_potential.append(potential[np.argmax(current[potential<cutoff])])
-
+        max_current.append(np.max(current[potential < cutoff]))
+        peak_potential.append(potential[np.argmax(current[potential < cutoff])])
 
     data_max_current = pd.DataFrame({'max current': max_current})
     data_peak_potential = pd.DataFrame({'peak potential': peak_potential})
@@ -121,7 +111,7 @@ def find_max(self, cutoff = 0.5):
     return np.asarray(max_current)
 
 
-def find_lower_peak(self, data='prescan', threshold=-0.0001):
+def find_lower_peak(self, data='prescan', threshold=-0.0001, cutoff=0.1):
     """
     Determines the peak shift at negative voltages where we cannot scan down far enough to see the whole peak
     :param data: string, determines whether the peak should be searched in the prescan or the measurement (final CV scan)
@@ -145,6 +135,9 @@ def find_lower_peak(self, data='prescan', threshold=-0.0001):
     for i in range(self.dataFrame.shape[0]):
         current = self.dataFrame[y].values[i]
         potential = self.dataFrame[x].values[i]
+        ind_cutoff = np.argwhere(potential < cutoff)
+        current = current[np.squeeze(ind_cutoff)]
+        potential = potential[np.squeeze(ind_cutoff)]
         ind = np.argwhere(current < threshold)
         if data == 'prescan':
             peak_potential.append(potential[ind[0]])
@@ -197,7 +190,7 @@ def find_peak_shift(self, data='prescan_only_lower', threshold=-0.0001):
     return np.squeeze(np.asarray(peak_potential))
 
 
-def smoothen_data(self, column_name, window_size = 15):
+def smoothen_data(self, column_name, window_size=15):
     """
     Smoothen data. By now this is just rolling over the data and averaging each value by the surrounding x values.
     Iterates over full dataFrame.
@@ -218,13 +211,13 @@ def smoothen_data(self, column_name, window_size = 15):
     for idx, stest in self.dataFrame.iterrows():
 
         data = pd.Series(stest[column_name])
-        data_smoothen = data.rolling(window = window_size, min_periods = 1, center = True).mean().values
-        #be sure we do not lost any value. Since it must still match up with the other columns.
+        data_smoothen = data.rolling(window=window_size, min_periods=1, center=True).mean().values
+        # be sure we do not lost any value. Since it must still match up with the other columns.
         if len(data) == len(data_smoothen):
             self.dataFrame.loc[idx, column_name] = data_smoothen
 
 
-def adjust_for_local_min(self,cutoff = 0.8, non_peak_value = 0.1):
+def adjust_for_local_min(self, cutoff=0.8, non_peak_value=0.1):
     """
     shifts the measurement so all are around 0
     It finds the min and sets it to 0
@@ -236,25 +229,23 @@ def adjust_for_local_min(self,cutoff = 0.8, non_peak_value = 0.1):
     :return:
     """
 
-    self.find_peak(cutoff = cutoff)
-
+    self.find_peak(cutoff=cutoff)
 
     for i in range(self.dataFrame.shape[0]):
 
-        current = self.dataFrame.loc[i,'measurement_up_current']
-        potential = self.dataFrame.loc[i,'measurement_up_potential']
-        min= self.dataFrame.loc[i,'i_current_min_pp']
+        current = self.dataFrame.loc[i, 'measurement_up_current']
+        potential = self.dataFrame.loc[i, 'measurement_up_potential']
+        min = self.dataFrame.loc[i, 'i_current_min_pp']
 
         if min == -1:
-            current_corr = current - current[np.argmin(abs(potential-non_peak_value))]
+            current_corr = current - current[np.argmin(abs(potential - non_peak_value))]
         else:
             current_corr = current - min
-
 
         self.dataFrame['measurement_up_current'][i] = current_corr
 
 
-def find_peak(self, cutoff = 0.8):
+def find_peak(self, cutoff=0.8):
     """
         Extended find max function.
             - Identifies current local maxima (ie current peak)
@@ -268,7 +259,7 @@ def find_peak(self, cutoff = 0.8):
     """
     df = self.dataFrame
     for idx, stest in self.dataFrame.iterrows():
-        sys.stdout.write('\rExecute find_peak {}/{}'.format(idx+1, df.shape[0]))
+        sys.stdout.write('\rExecute find_peak {}/{}'.format(idx + 1, df.shape[0]))
 
         current = stest['measurement_up_current']
         potential = stest['measurement_up_potential']
@@ -276,16 +267,16 @@ def find_peak(self, cutoff = 0.8):
         stest_cutoff = cutoff
         n_adjust = 0
 
-        #Redefine stest_cutoff as long as current peak is not in range (±50mV).
+        # Redefine stest_cutoff as long as current peak is not in range (±50mV).
         while True:
             current_in_range = current[(potential > -0.2) & (potential < stest_cutoff)]
             potential_in_range = potential[(potential > -0.2) & (potential < stest_cutoff)]
 
-            if len(potential_in_range)> 10:
-                #check if max current is close the stest_cutoff
+            if len(potential_in_range) > 10:
+                # check if max current is close the stest_cutoff
                 arg_max_current = current_in_range.argmax()
                 potential_max_current = potential_in_range[current_in_range.argmax()]
-                if potential_max_current+0.05> stest_cutoff:
+                if potential_max_current + 0.05 > stest_cutoff:
 
                     stest_cutoff -= 0.05
                     n_adjust += 1
@@ -295,7 +286,7 @@ def find_peak(self, cutoff = 0.8):
                     df.loc[idx, 'v_current_max'] = potential_max_current
                     df.loc[idx, 'n_cutoff_adjusts'] = n_adjust
 
-                    #Find the minimal current post peak
+                    # Find the minimal current post peak
                     current_post_peak = current_in_range[potential_in_range > potential_max_current]
                     potential_post_peak = potential_in_range[potential_in_range > potential_max_current]
                     potential_min_current_pp = potential_post_peak[current_post_peak.argmin()]
@@ -303,10 +294,9 @@ def find_peak(self, cutoff = 0.8):
                     df.loc[idx, 'v_current_min_pp'] = potential_min_current_pp
                     df.loc[idx, 'i_current_min_pp'] = current_min_current_pp
 
-
                     break;
             else:
-                #Define what should we do if no peak is found
+                # Define what should we do if no peak is found
                 df.loc[idx, 'i_current_max'] = -1
                 df.loc[idx, 'v_current_max'] = -1
                 df.loc[idx, 'v_current_min_pp'] = -1
@@ -316,9 +306,7 @@ def find_peak(self, cutoff = 0.8):
 
                 break;
 
-
     return self.dataFrame.i_current_max.values
-
 
 
 def fit_F12(self):
@@ -332,15 +320,15 @@ def fit_F12(self):
     df = self.dataFrame
     # Go through all measurements within the df.
     for idx, stest in df.iterrows():
-        print('\rExecute fit_F12 algorithm {}/{}'.format(idx+1,df.shape[0]))
+        print('\rExecute fit_F12 algorithm {}/{}'.format(idx + 1, df.shape[0]))
         label = stest.label
-        directory  =  stest.directory
+        directory = stest.directory
 
         # Check if the peak is already detected.
         if 'v_current_max' not in df.columns:
             raise ValueError('Execute find_peak first! Thank youuuu :-)')
 
-        #Limit range of interest by using find_peak function
+        # Limit range of interest by using find_peak function
         vcmax = stest.v_current_max
         vcmin_pp = stest.v_current_min_pp
         icmax = stest.i_current_max
@@ -352,22 +340,24 @@ def fit_F12(self):
             continue
 
         # Specify the fit range (potential range of interest)
-        pot_range_min_fit = max(-0.2, vcmax - 1.5*(vcmin_pp-vcmax))
-        pot_range_max_fit = vcmax + 1.5*(vcmin_pp-vcmax)
+        pot_range_min_fit = max(-0.2, vcmax - 1.5 * (vcmin_pp - vcmax))
+        pot_range_max_fit = vcmax + 1.5 * (vcmin_pp - vcmax)
 
         current = stest.measurement_up_current
         potential = stest.measurement_up_potential
-        x_fit_range = potential[(potential>pot_range_min_fit) & (potential < pot_range_max_fit)]
-        y_fit_range = current[(potential>pot_range_min_fit) & (potential < pot_range_max_fit)]
+        x_fit_range = potential[(potential > pot_range_min_fit) & (potential < pot_range_max_fit)]
+        y_fit_range = current[(potential > pot_range_min_fit) & (potential < pot_range_max_fit)]
 
         # Provide fit with initial guess values.
         # Fit parameters are f(a,b,e,sigma, mu).
-        p0 = ( 1e-6,  1e-6, 1e-6,  (vcmin_pp-vcmax)/3, vcmax)
+        p0 = (1e-6, 1e-6, 1e-6, (vcmin_pp - vcmax) / 3, vcmax)
 
         # Run the fit algorithm
         try:
-            popt_obj, pcov = curve_fit(lambda x,a,b,e,sigma,mu: f12(x, a=a,b=b, c = 0, d = 0, e=e, sigma=sigma, mu=mu), x_fit_range, y_fit_range, maxfev=50000, p0 = p0)
-            a,b,e,sigma,mu = popt_obj
+            popt_obj, pcov = curve_fit(
+                lambda x, a, b, e, sigma, mu: f12(x, a=a, b=b, c=0, d=0, e=e, sigma=sigma, mu=mu), x_fit_range,
+                y_fit_range, maxfev=50000, p0=p0)
+            a, b, e, sigma, mu = popt_obj
             c = d = 0
         except:
             print('Fit failed for measurement {} --> parameters are set to 0'.format(label))
@@ -382,26 +372,24 @@ def fit_F12(self):
             'e': e,
             'sigma': sigma,
             'mu': mu
-            }
+        }
         print(fit_parameters)
         df.loc[idx, fit_parameters['algorithm'] + '_params'] = [fit_parameters]
 
 
-
 def find_charge_gauss(
         self,
-        bounds = ((-np.inf, -np.inf, -np.inf, -np.inf, -np.inf,   0, 0),
-                  ( np.inf,  np.inf,    1e-5,  np.inf,  np.inf, 0.2, 0.4)),
-        save_dir = None
+        bounds=((-np.inf, -np.inf, -np.inf, -np.inf, -np.inf, 0, 0),
+                (np.inf, np.inf, 1e-5, np.inf, np.inf, 0.2, 0.4)),
+        save_dir=None
 
-        ):
-
+):
     charge = []
     pot = 0
     cur = 1
 
     for i in range(self.dataFrame.shape[0]):
-        directory  = self.dataFrame['directory'].values[i]
+        directory = self.dataFrame['directory'].values[i]
         label = self.dataFrame['label'].values[i]
         current = self.dataFrame['measurement_up_current'].values[i]
         potential = self.dataFrame['measurement_up_potential'].values[i]
@@ -428,9 +416,9 @@ def find_charge_gauss(
         fig1 = plt.figure()
 
         # plt.xlim(-0.2, 0.6)
-        plt.plot(x, y*1000000, '-', label = 'data')
-        plt.plot(x_line, y_line*1000000, '--', color='red', label = 'fit')
-        plt.plot(x_line, y_gauss*1000000, '--', color='blue', label = 'gauss')
+        plt.plot(x, y * 1000000, '-', label='data')
+        plt.plot(x_line, y_line * 1000000, '--', color='red', label='fit')
+        plt.plot(x_line, y_gauss * 1000000, '--', color='blue', label='gauss')
 
         plt.grid(color='grey', linestyle=(0, (10, 20)), linewidth=0.2)
         plt.xlabel('potential [V]')
@@ -443,7 +431,7 @@ def find_charge_gauss(
         else:
             label += '_'
         fig1.savefig(save_dir + label + 'gauss_fit' + '.png', dpi=600, format='png')
-        #plt.show()
+        # plt.show()
         plt.close()
 
         tot_charge = e * 10
@@ -453,6 +441,7 @@ def find_charge_gauss(
     self.dataFrame = self.dataFrame.join(data_charge)
 
     return np.asarray(data_charge)
+
 
 def find_tot_max(self):
     """find the maximum current ant the peak potential and addds it to the dataframe"""
@@ -464,7 +453,6 @@ def find_tot_max(self):
         current = self.dataFrame['measurement_up_current'].values[i]
 
         max_current.append(np.max(current))
-
 
     data_max_current = pd.DataFrame({'tot max current': max_current})
 
@@ -483,13 +471,13 @@ def find_tot_max_prescan(self):
 
         max_current.append(np.max(current))
 
-
     data_max_current = pd.DataFrame({'tot max current prescan': max_current})
 
     self.dataFrame = self.dataFrame.join(data_max_current)
     return np.asarray(max_current)
 
-def get_charge_F12(self, smoothen_data = True, scan_speed = 0.1):
+
+def get_charge_F12(self, smoothen_data=True, scan_speed=0.1):
     """
     Calculates the charge (area) beneath the gold peak.
     Stores charge q in column 'charge_peak_F12' in df.
@@ -526,39 +514,37 @@ def get_charge_F12(self, smoothen_data = True, scan_speed = 0.1):
     # Find peak if needed.
     if 'v_current_max' not in df.columns:
         self.find_peak()
-        
+
     # Fit the data if needed.
     if 'F12_params' not in df.columns:
         self.fit_F12()
-    
+
     # Go through the whole dataframe and calculate the charge.
-    
-    
+
     for idx, stest in df.iterrows():
         try:
             fit_parameters = stest.F12_params
             e = fit_parameters['e']
             sigma = fit_parameters['sigma']
-            charge = e * 1/scan_speed
-            
+            charge = e * 1 / scan_speed
+
             # It can happen that the algorithm finds a negative charge and a negative sigma, yet the gaussian peak is 'positive'.
             if np.sign(sigma * charge) == 1:
                 charge = abs(charge)
             else:
                 raise ValueError
-            #Store charge in df
-            df.loc[idx,'charge_peak_F12'] = charge
-        
+            # Store charge in df
+            df.loc[idx, 'charge_peak_F12'] = charge
+
         except:
             print('Error for {}: No charge found -> Set charge to 0.'.format(stest.label))
-            df.loc[idx,'charge_peak_F12'] = 0
-    
+            df.loc[idx, 'charge_peak_F12'] = 0
+
     print(df[['label', 'charge_peak_F12']])
     return df[['label', 'charge_peak_F12']]
-    
 
 
-def get_charge_F12_fix_peak(self, smoothen_data = True, scan_speed = 0.1):
+def get_charge_F12_fix_peak(self, smoothen_data=True, scan_speed=0.1):
     """
     Calculates the charge (area) beneath the gold peak.
     Stores charge q in column 'charge_peak_F12' in df.
@@ -595,45 +581,38 @@ def get_charge_F12_fix_peak(self, smoothen_data = True, scan_speed = 0.1):
     # Find peak if needed.
     if 'v_current_max' not in df.columns:
         self.find_peak()
-        
+
     # Fit the data if needed.
     if 'f12_limR_iniG_fixP_params' not in df.columns:
-        self.exploration_fit(objective = 'f12', fix_peak=(True), initial_guess=(True), limit_range=(True))
-    
+        self.exploration_fit(objective='f12', fix_peak=(True), initial_guess=(True), limit_range=(True))
+
     # Go through the whole dataframe and calculate the charge.
-    
-    
+
     for idx, stest in df.iterrows():
         try:
             fit_parameters = stest.f12_limR_iniG_fixP_params
             e = fit_parameters['e']
             sigma = fit_parameters['sigma']
-            
-            charge = e * 1/scan_speed
+
+            charge = e * 1 / scan_speed
             # It can happen that the algorithm finds a negative charge and a negative sigma, yet the gaussian peak is 'positive'.
             if np.sign(sigma * charge) == 1:
                 charge = abs(charge)
             else:
                 raise ValueError
-                
-            #Store charge in df
-            df.loc[idx,'charge_peak_F12_fixP'] = charge
-        
+
+            # Store charge in df
+            df.loc[idx, 'charge_peak_F12_fixP'] = charge
+
         except:
             print('Error for {}: No charge found -> Set charge to 0.'.format(stest.label))
-            df.loc[idx,'charge_peak_F12_fixP'] = 0
-    
+            df.loc[idx, 'charge_peak_F12_fixP'] = 0
+
     print(df[['label', 'charge_peak_F12_fixP']])
     return df[['label', 'charge_peak_F12_fixP']]
-    
-    
-    
-    
-    
 
 
-
-def evaluate_r_squared(self, evaluate_in_sigma_region = True, range_sigma = 3):
+def evaluate_r_squared(self, evaluate_in_sigma_region=True, range_sigma=3):
     """
     Evaluates r2 for all fit parameters of all measurements in DF.
     r2 = sum of squared residuals in region.
@@ -654,26 +633,24 @@ def evaluate_r_squared(self, evaluate_in_sigma_region = True, range_sigma = 3):
 
     df = self.dataFrame
     for idx, stest in df.iterrows():
-        sys.stdout.write('\rExecute evaluate_r_squared {}/{}'.format(idx+1, df.shape[0]))
+        sys.stdout.write('\rExecute evaluate_r_squared {}/{}'.format(idx + 1, df.shape[0]))
         objectives = {
             'f123': f123,
             'F12': f12,
             'f23': f23
-            }
-        #Get the potential of the data points in that region
+        }
+        # Get the potential of the data points in that region
         current = stest.measurement_up_current
         potential = stest.measurement_up_potential
 
-
-        #define peak range
+        # define peak range
         vcmax = stest.v_current_max
         vcmin_pp = stest.v_current_min_pp
         icmax = stest.i_current_max
 
-
-        #Range for overview and fit
-        pot_range_min_fit = vcmax - 0.8*(vcmin_pp-vcmax)
-        pot_range_max_fit = vcmax + 0.8*(vcmin_pp-vcmax)
+        # Range for overview and fit
+        pot_range_min_fit = vcmax - 0.8 * (vcmin_pp - vcmax)
+        pot_range_max_fit = vcmax + 0.8 * (vcmin_pp - vcmax)
 
         for fit_props in filter(lambda col: 'params' in col, df.columns):
             try:
@@ -682,25 +659,24 @@ def evaluate_r_squared(self, evaluate_in_sigma_region = True, range_sigma = 3):
                 params_values = list(fit_params.values())[1:]
 
                 if not evaluate_in_sigma_region:
-                    pot_range_min_fit = fit_params['mu'] - range_sigma*fit_params['sigma']
-                    pot_range_max_fit = fit_params['mu'] + range_sigma*fit_params['sigma']
+                    pot_range_min_fit = fit_params['mu'] - range_sigma * fit_params['sigma']
+                    pot_range_max_fit = fit_params['mu'] + range_sigma * fit_params['sigma']
 
+                x_potential = potential[(potential > pot_range_min_fit) & (potential < pot_range_max_fit)]
+                y_data = current[(potential > pot_range_min_fit) & (potential < pot_range_max_fit)]
 
-                x_potential = potential[(potential>pot_range_min_fit) & (potential < pot_range_max_fit)]
-                y_data = current[(potential>pot_range_min_fit) & (potential < pot_range_max_fit)]
+                y_fit = f123(x_potential, *params_values)
+                r_squared = sum((y_data - y_fit) ** 2)
 
-                y_fit = f123(x_potential,*params_values)
-                r_squared = sum((y_data-y_fit)**2)
-
-                #Store params in df
-                df.loc[idx,fit_props.replace('params','r_squared')] = r_squared
+                # Store params in df
+                df.loc[idx, fit_props.replace('params', 'r_squared')] = r_squared
 
             except:
-                print('Error in evaluate_r_squared for {} : {}'.format(stest.label,fit_props ))
-                df.loc[idx,fit_props.replace('params','r_squared')] = None
-                
-                    
-def readoutv2_integrate(self, pot_lower_bound = -0.25, pot_upper_bound = 0):
+                print('Error in evaluate_r_squared for {} : {}'.format(stest.label, fit_props))
+                df.loc[idx, fit_props.replace('params', 'r_squared')] = None
+
+
+def readoutv2_integrate(self, pot_lower_bound=-0.25, pot_upper_bound=0):
     """
     Calculates the are beneath the curve in the given potential region.
 
@@ -710,25 +686,23 @@ def readoutv2_integrate(self, pot_lower_bound = -0.25, pot_upper_bound = 0):
 
     """
     df = self.dataFrame
-    
+
     fig, ax = plt.subplots(1)
     ax.set_xlabel('concentration')
     ax.set_ylabel('v2_integral')
     for idx, stest in df.iterrows():
-        sys.stdout.write('\rExecute exploration_readoutv2_integrate {}/{}'.format(idx+1,df.shape[0]))
+        sys.stdout.write('\rExecute exploration_readoutv2_integrate {}/{}'.format(idx + 1, df.shape[0]))
 
-        directory  =  stest.directory
+        directory = stest.directory
         label = stest.label
         concentration = stest.concentration
-        
-    
+
         current = stest.measurement_up_current
         potential = stest.measurement_up_potential
 
+        x_fit_range = potential[(potential > pot_lower_bound) & (potential < pot_upper_bound)]
+        y_fit_range = current[(potential > pot_lower_bound) & (potential < pot_upper_bound)]
 
-        x_fit_range = potential[(potential>pot_lower_bound) & (potential < pot_upper_bound)]
-        y_fit_range = current[(potential>pot_lower_bound) & (potential < pot_upper_bound)]
-        
         sum_i = (y_fit_range).sum()
         val = abs(sum_i)
         df.loc[idx, 'v2_integral'] = val
@@ -736,7 +710,7 @@ def readoutv2_integrate(self, pot_lower_bound = -0.25, pot_upper_bound = 0):
     return v2_integral_values
 
 
-def readout_integrate_zeroing(self, pot_difference=0.25, normalize=True, interval_time = 0.0244):
+def readout_integrate_zeroing(self, pot_difference=0.25, normalize=True, interval_time=0.0244):
     """
     Calculates the area between the point where the signal crosses zero current and a point which is lower by a
     specified amount
@@ -749,7 +723,7 @@ def readout_integrate_zeroing(self, pot_difference=0.25, normalize=True, interva
     """
 
     df = self.dataFrame
-    lower_peak = self.find_lower_peak(data='cv_scan', threshold=0.0)
+    lower_peak = self.find_lower_peak(data='cv_scan', threshold=0.0, cutoff=0.05)
 
     for idx, stest in df.iterrows():
         pot_upper_bound = lower_peak[idx]
@@ -760,7 +734,7 @@ def readout_integrate_zeroing(self, pot_difference=0.25, normalize=True, interva
             current = (current / current[0])
         potential = stest.measurement_up_potential
 
-        #x_fit_range = potential[(potential > pot_lower_bound) & (potential < pot_upper_bound)]
+        # x_fit_range = potential[(potential > pot_lower_bound) & (potential < pot_upper_bound)]
         y_fit_range = current[(potential > pot_lower_bound) & (potential < pot_upper_bound)]
 
         sum_i = y_fit_range.sum()
@@ -770,7 +744,7 @@ def readout_integrate_zeroing(self, pot_difference=0.25, normalize=True, interva
     return integral_values
 
 
-def readout_integrate_normalized(self,  pot_lower_bound = -0.25, pot_upper_bound = 0, interval_time = 0.0244):
+def readout_integrate_normalized(self, pot_lower_bound=-0.25, pot_upper_bound=0, interval_time=0.0244):
     """
     Calculates the area between the point where the signal crosses zero current and a point which is lower by a
     specified amount
@@ -785,12 +759,11 @@ def readout_integrate_normalized(self,  pot_lower_bound = -0.25, pot_upper_bound
     df = self.dataFrame
 
     for idx, stest in df.iterrows():
-
         current = stest.measurement_up_current
         current = (current / current[0])
         potential = stest.measurement_up_potential
 
-        #x_fit_range = potential[(potential > pot_lower_bound) & (potential < pot_upper_bound)]
+        # x_fit_range = potential[(potential > pot_lower_bound) & (potential < pot_upper_bound)]
         y_fit_range = current[(potential > pot_lower_bound) & (potential < pot_upper_bound)]
 
         sum_i = y_fit_range.sum()
@@ -822,5 +795,3 @@ def get_plating_potentials(self):
         plating_pots.append(np.max(value))
 
     return np.asarray(plating_pots)
-
-
