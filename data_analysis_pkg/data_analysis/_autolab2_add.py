@@ -576,8 +576,12 @@ def add_data_prescan_galv(self, new_directory, new_fname, label):
     potential_up = potential_segments[0]
     current_up = current_segments[0]
 
-    potential_down = potential_segments[1]
-    current_down = current_segments[1]
+    if len(potential_segments) > 1:
+        potential_down = potential_segments[1]
+        current_down = current_segments[1]
+    else:
+        potential_down = []
+        current_down = []
 
     all_data = {'directory': new_directory,
                 'label': label,
@@ -753,8 +757,8 @@ def add_data_plating_galv(self, new_directory, fname_data, fname_potential, labe
     current = data['WE(1).Current (A)'].values
 
     data_pot = pd.read_csv(new_directory + fname_potential, delimiter='\t')
-    potential = data_pot['plating potential (V)'].values
-    # potential = data_pot['Last array item'].values
+    # potential = data_pot['plating potential (V)'].values
+    potential = data_pot['Last array item'].values
 
     # normalize the time:
     time = time - time[0]
