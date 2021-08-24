@@ -75,7 +75,7 @@ def plot_all_measurements_impedance(self,x = 'impdance_frequency', y='impedance_
 
 def plot_multiple_measurements_normalized_to_plating(self, x = 'measurement_up_potential', y ='measurement_up_current',
                                                      x_axis_label = 'potential [V]', y_axis_label = 'normalized current',
-                                                     pot_region = '', save_name = '', index_list = '', color_list = '', label_list = ''):
+                                                     pot_region = '', save_name = '', index_list = '', color_list = '', label_list = '', legend = True):
     """plots multiple curves into one plot in the first directory"""
 
     fig = plt.figure()
@@ -120,7 +120,8 @@ def plot_multiple_measurements_normalized_to_plating(self, x = 'measurement_up_p
 
     plt.xlabel(x_axis_label)
     plt.ylabel(y_axis_label)
-    plt.legend()
+    if legend == True:
+        plt.legend()
 
     fig.savefig(self.dataFrame['directory'].values[0] + '_' + save_name + '.png', format = 'png', dpi = 300)
     plt.close()
@@ -129,7 +130,7 @@ def plot_multiple_measurements_normalized_to_plating(self, x = 'measurement_up_p
 def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measurement_up_current',
                                x_axis_label = 'potential [V]', y_axis_label = 'current [A]',
                                pot_region = '', save_name = '', index_list = '', color_list = '', save_dir = '',
-                               color_by_concentration = False, adapt_unit_x = 1, adapt_unit_y = 1):
+                               color_by_concentration = False, adapt_unit_x = 1, adapt_unit_y = 1, legend = True):
     """plots multiple curves into one plot in the first directory"""
 
     fig = plt.figure()
@@ -184,7 +185,8 @@ def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measure
     
     plt.xlabel(x_axis_label)
     plt.ylabel(y_axis_label)
-    plt.legend(fontsize = 'xx-small')
+    if legend == True:
+        plt.legend(fontsize = 'xx-small')
     # fig.show()
     # plt.show()
     

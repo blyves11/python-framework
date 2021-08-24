@@ -1,12 +1,12 @@
 setup.py
 data_analysis/__init__.py
-data_analysis/analize_comsol_simulation.py
-data_analysis/analize_pictures.py
-data_analysis/autolab.py
+data_analysis/_autolab2_add.py
+data_analysis/_autolab2_explorations.py
+data_analysis/_autolab2_plots.py
+data_analysis/_autolab2_process.py
 data_analysis/autolab2.py
-data_analysis/bipotentiostat.py
 data_analysis/multiplexer.py
-data_analysis/plot_cv_data.py
+data_analysis/objectives.py
 data_analysis.egg-info/PKG-INFO
 data_analysis.egg-info/SOURCES.txt
 data_analysis.egg-info/dependency_links.txt
