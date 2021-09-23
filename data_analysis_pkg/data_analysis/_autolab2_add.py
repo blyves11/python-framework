@@ -734,7 +734,8 @@ def add_data_plating(self, new_directory, new_fname, label):
 def add_data_plating_galv(self, new_directory, fname_data, fname_potential, label):
     """
     Add plating measurement data from autolab measurement.
-    Columns names are: [Time (s), WE(1).Potential (V), WE(1).Current (A)]
+    Column names for the plating measurement data are: [Time (s), WE(1).Potential (V), WE(1).Current (A)]
+    Column name for the plating potential data is: plating potential (V)
 
     Parameters
     ----------
@@ -757,8 +758,8 @@ def add_data_plating_galv(self, new_directory, fname_data, fname_potential, labe
     current = data['WE(1).Current (A)'].values
 
     data_pot = pd.read_csv(new_directory + fname_potential, delimiter='\t')
-    # potential = data_pot['plating potential (V)'].values
-    potential = data_pot['Last array item'].values
+    potential = data_pot['plating potential (V)'].values
+    # potential = data_pot['Last array item'].values
 
     # normalize the time:
     time = time - time[0]

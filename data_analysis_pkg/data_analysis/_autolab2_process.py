@@ -111,51 +111,15 @@ def find_max(self, cutoff=0.5):
     return np.asarray(max_current)
 
 
-def find_lower_peak(self, data='prescan', threshold=-0.0001, cutoff=0.1):
+def find_peak_shift(self, data='prescan_only_lower', threshold=-0.0001, cutoff=''):
     """
     Determines the peak shift at negative voltages where we cannot scan down far enough to see the whole peak
     :param data: string, determines whether the peak should be searched in the prescan or the measurement (final CV scan)
-    :param threshold: the current value which determines the location of the lower peak
+    :param threshold: the current value which determines the location of the peak
+    :param cutoff: to determine a cutoff potential value below which the peak shift should be searched
     :return: the values of the x-axis at the location where the y-axis values cross the specified threshold
-    :return: an empty list if the data string was not a valid option ('prescan' or 'cv_scan')
-    """
-    if data == 'prescan':
-        x = 'measurement_down_potential'
-        y = 'measurement_down_current'
-    elif data == 'cv_scan':
-        x = 'measurement_up_potential'
-        y = 'measurement_up_current'
-    else:
-        print('Requested data not available.')
-        return []
-
-    peak_current = []
-    peak_potential = []
-
-    for i in range(self.dataFrame.shape[0]):
-        current = self.dataFrame[y].values[i]
-        potential = self.dataFrame[x].values[i]
-        ind_cutoff = np.argwhere(potential < cutoff)
-        current = current[np.squeeze(ind_cutoff)]
-        potential = potential[np.squeeze(ind_cutoff)]
-        ind = np.argwhere(current < threshold)
-        if data == 'prescan':
-            peak_potential.append(potential[ind[0]])
-            peak_current.append(current[ind[0]])
-        elif data == 'cv_scan':
-            peak_potential.append(potential[ind[-1]])
-            peak_current.append(current[ind[-1]])
-
-    return np.squeeze(np.asarray(peak_potential))
-
-
-def find_peak_shift(self, data='prescan_only_lower', threshold=-0.0001):
-    """
-    Determines the peak shift at negative voltages where we cannot scan down far enough to see the whole peak
-    :param data: string, determines whether the peak should be searched in the prescan or the measurement (final CV scan)
-    :param threshold: the current value which determines the location of the lower peak
-    :return: the values of the x-axis at the location where the y-axis values cross the specified threshold
-    :return: an empty list if the data string was not a valid option ('prescan' or 'cv_scan')
+    :return: an empty list if the data string was not a valid option ('prescan_only_lower', 'prescan_only_upper',
+    'prescan_normal' or 'cv_scan')
     """
     if data == 'prescan_only_lower':
         x = 'measurement_down_potential'
@@ -179,6 +143,10 @@ def find_peak_shift(self, data='prescan_only_lower', threshold=-0.0001):
     for i in range(self.dataFrame.shape[0]):
         current = self.dataFrame[y].values[i]
         potential = self.dataFrame[x].values[i]
+        if cutoff != '':
+            ind_cutoff = np.argwhere(potential < cutoff)
+            current = current[np.squeeze(ind_cutoff)]
+            potential = potential[np.squeeze(ind_cutoff)]
         ind = np.argwhere(current < threshold)
         if data == 'prescan_only_lower':
             peak_potential.append(potential[ind[0]])
@@ -710,20 +678,22 @@ def readoutv2_integrate(self, pot_lower_bound=-0.25, pot_upper_bound=0):
     return v2_integral_values
 
 
-def readout_integrate_zeroing(self, pot_difference=0.25, normalize=True, interval_time=0.0244):
+def readout_integrate_zeroing(self, pot_difference=0.25, normalize=True, interval_time=0.0244, cutoff=0.1):
     """
     Calculates the area between the point where the signal crosses zero current and a point which is lower by a
-    specified amount
+    specified amount for the normalized current
 
     :param pot_difference: how much lower the lower bound for integration is than the upper bound (the upper bound is
     determined by where the signal crosses zero current)
     :param normalize: whether the normalized signal should be evaluated (otherwise, the signal as it was measured will
     be evaluated)
+    :param interval_time: the time between to sampling points (in seconds)
+    :param cutoff: the cutoff below which the zero crossing is searched
     :return: the integral values
     """
 
     df = self.dataFrame
-    lower_peak = self.find_lower_peak(data='cv_scan', threshold=0.0, cutoff=0.05)
+    lower_peak = self.find_lower_peak(data='cv_scan', threshold=0.0, cutoff=cutoff)
 
     for idx, stest in df.iterrows():
         pot_upper_bound = lower_peak[idx]
@@ -746,13 +716,13 @@ def readout_integrate_zeroing(self, pot_difference=0.25, normalize=True, interva
 
 def readout_integrate_normalized(self, pot_lower_bound=-0.25, pot_upper_bound=0, interval_time=0.0244):
     """
-    Calculates the area between the point where the signal crosses zero current and a point which is lower by a
-    specified amount
+    Calculates the area between 0 V and a specified negative potential value (default -0.25 V) for the normalized current
 
     :param pot_difference: how much lower the lower bound for integration is than the upper bound (the upper bound is
     determined by where the signal crosses zero current)
     :param normalize: whether the normalized signal should be evaluated (otherwise, the signal as it was measured will
     be evaluated)
+    :param interval_time: the time between to sampling points (in seconds)
     :return: the integral values
     """
 
@@ -774,7 +744,12 @@ def readout_integrate_normalized(self, pot_lower_bound=-0.25, pot_upper_bound=0,
 
 
 def get_OCP_values(self, mes_nr='first'):
-    """get the OCP values for all measurements"""
+    """
+    get the OCP values for all measurements
+
+    :param mes_nr: the number of the OCP measurements if more than one was conducted and added
+    :return: the OCP values for all runs
+    """
 
     OCP_values = []
 
