@@ -2,8 +2,43 @@ import os, sys
 import numpy as np
 import pandas as pd
 
-def add_data_dissolution(self):
-    pass
+def add_data_dissolution(self,new_directory, new_fname, label):
+
+    data = pd.read_csv(new_directory + new_fname, delimiter='\t', skiprows = 0)
+    if 'System' in data.columns[0]:
+        data = pd.read_csv(new_directory + new_fname, delimiter='\t', skiprows = 1)
+
+    time = data[data.filter(like='Time').columns[0]].values
+    current = data[data.filter(like='Current').columns[0]].values
+
+
+    #seperate up and down
+
+
+    all_data = {'directory':                new_directory,
+                'label':                    label,
+                'dissolution_fname':        new_fname,
+                'dissolution_time':         time,
+                'dissolution_current':      current
+                }
+
+
+
+
+    index = self.dataFrame[self.dataFrame['label'] == label].index
+
+    if len(index) == 0:
+        self.dataFrame = self.dataFrame.append(all_data, ignore_index=True)
+
+    else:
+        for key in all_data:
+
+            # if key == 'label' or 'directory':
+            #     continue
+
+            self.dataFrame[key][index[0]] = all_data[key]
+            # print(key)
+            # print(self.dataFrame[key][index[0]])
 
 
 def add_mulitple_measurements(self, path_to_measurements_folders, label_prefix = '', label_postfix = '', concentration=''):
@@ -496,6 +531,7 @@ def add_data_prescan(self,new_directory, new_fname, label):
 
     potential = data[data.filter(like='Potential').columns[0]].values 
     current = data[data.filter(like='Current').columns[0]].values
+    time = data[data.filter(like='Time').columns[0]].values
    
     #seperate up and down
     direction = np.empty(np.shape(potential))
@@ -505,14 +541,16 @@ def add_data_prescan(self,new_directory, new_fname, label):
     potential_down = potential[direction<0]
     current_up = current[direction>0]
     current_down = current[direction<0]
+    time_up = time[direction>0]
+    time_down = time[direction<0]
 
     all_data = {'directory':                new_directory,
                 'label':                    label,
                 'prescan_fname':            new_fname,
-                'prescan_up_time':          [],
+                'prescan_up_time':          time_up,
                 'prescan_up_current':       current_up,
                 'prescan_up_potential':     potential_up,
-                'prescan_down_time':        [],
+                'prescan_down_time':        time_down,
                 'prescan_down_current':     current_down,
                 'prescan_down_potential':   potential_down}
 

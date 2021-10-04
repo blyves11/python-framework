@@ -71,7 +71,7 @@ class Autolab_Measurement(): #Autolab Main Class
                                 add_plating_potential, add_data_prescan_switches)
     from ._autolab2_plots import (plot_all_measurements, plot_all_measurements_impedance, plot_multiple_measurements,plot_multiple_measurements_normalized_to_plating,
                                   plot_multiple_measurements_normalized, plot_multiple_measurements_impedance, plot_measurement_comparison, plot_fits,
-                                  plot_multiple_measurements_twoinone)
+                                  plot_multiple_measurements_twoinone, plot_multiple_measurements_normalized_to_pos)
 
     from ._autolab2_process import (substract_prescans, find_max, smoothen_data, find_peak, find_charge_gauss, find_tot_max, evaluate_r_squared, fit_F12, adjust_for_local_min,
                                     get_charge_F12, get_charge_F12_fix_peak, readoutv2_integrate, find_lower_peak, get_OCP_values, get_plating_potentials,

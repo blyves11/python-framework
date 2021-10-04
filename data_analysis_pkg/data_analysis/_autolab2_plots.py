@@ -74,8 +74,8 @@ def plot_all_measurements_impedance(self,x = 'impdance_frequency', y='impedance_
 
 
 def plot_multiple_measurements_normalized_to_plating(self, x = 'measurement_up_potential', y ='measurement_up_current',
-                                                     x_axis_label = 'potential [V]', y_axis_label = 'normalized current',
-                                                     pot_region = '', save_name = '', index_list = '', color_list = '', label_list = '', legend = True):
+                                                      x_axis_label = 'potential [V]', y_axis_label = 'normalized current',
+                                                      pot_region = '', save_name = '', index_list = '', color_list = '', label_list = '', legend = True):
     """plots multiple curves into one plot in the first directory"""
 
     fig = plt.figure()
@@ -126,11 +126,9 @@ def plot_multiple_measurements_normalized_to_plating(self, x = 'measurement_up_p
     fig.savefig(self.dataFrame['directory'].values[0] + '_' + save_name + '.png', format = 'png', dpi = 300)
     plt.close()
 
-
-def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measurement_up_current',
-                               x_axis_label = 'potential [V]', y_axis_label = 'current [A]',
-                               pot_region = '', save_name = '', index_list = '', color_list = '', save_dir = '',
-                               color_by_concentration = False, adapt_unit_x = 1, adapt_unit_y = 1, legend = True):
+def plot_multiple_measurements_normalized_to_pos(self, x = 'measurement_up_potential', y ='measurement_up_current',
+                                                      x_axis_label = 'potential [V]', y_axis_label = 'normalized current',
+                                                      pot_region = '', save_name = '', index_list = '', color_list = '', label_list = '', legend = True):
     """plots multiple curves into one plot in the first directory"""
 
     fig = plt.figure()
@@ -138,13 +136,76 @@ def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measure
     if index_list == '':
         index_list = range(self.dataFrame.shape[0])
 
+
+
+
+    for i in index_list:
+
+        if label_list == '':
+            label = self.dataFrame['label'].values[i]
+        else:
+            label = label_list[i]
+
+
+        current = self.dataFrame[y].values[i]
+        current = (current/current[len(current)-1])
+        potential = self.dataFrame[x].values[i]
+        #print(current)
+
+        if pot_region != '':
+            curve_points1 = potential>pot_region[0]
+            curve_points2 = potential<pot_region[1]
+            curve_points = np.all([curve_points1, curve_points2], axis = 0)
+
+        else:
+            curve_points = potential==potential
+
+
+
+
+
+
+        if color_list == '':
+            plt.plot(potential[curve_points], current[curve_points], label = label)
+        else:
+            plt.plot(potential[curve_points], current[curve_points], label = label, color = color_list[i])
+
+
+    plt.xlabel(x_axis_label)
+    plt.ylabel(y_axis_label)
+    if legend == True:
+        plt.legend()
+
+    fig.savefig(self.dataFrame['directory'].values[0] + '_' + save_name + '.png', format = 'png', dpi = 300)
+    plt.close()
+
+def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measurement_up_current',
+                               x_axis_label = 'potential [V]', y_axis_label = 'current [A]',
+                               pot_region = '', save_name = '', index_list = '', label_list = '', color_list = '', save_dir = '',
+                               color_by_concentration = False, adapt_unit_x = 1, adapt_unit_y = 1, legend = True, transparent = False):
+    """plots multiple curves into one plot in the first directory"""
+
+    fig = plt.figure()
+
+    if index_list == '':
+        index_list = range(self.dataFrame.shape[0])
+
+
     c_max = 0
     c_true = 0
     markers = list(Line2D.markers.keys())
     for i in index_list:
+
+        if label_list == '':
+            label = self.dataFrame['label'].values[i]
+        else:
+            label = label_list[i]
+
+
         try:
             current = self.dataFrame[y].values[i]
             potential = self.dataFrame[x].values[i]
+
     
             if pot_region != '':
                 curve_points1 = potential>pot_region[0]
@@ -172,14 +233,14 @@ def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measure
                         c_max = c_max + 1
 
                 on_point = [int(len(potential[curve_points])/4),int(2*len(potential[curve_points])/3),int(3*len(potential[curve_points])/4)]
-                plt.plot(potential[curve_points], current[curve_points], label = self.dataFrame['label'].iloc[i], color = color_list[color_index],marker= markers.pop(0) ,markevery=on_point)
+                plt.plot(potential[curve_points], current[curve_points], label = label, color = color_list[color_index],marker= markers.pop(0) ,markevery=on_point)
             elif color_list == '':
                 
-                plt.plot(potential[curve_points], current[curve_points], label = self.dataFrame['label'].iloc[i])
+                plt.plot(potential[curve_points], current[curve_points], label = label)
             else:
-                plt.plot(potential[curve_points], current[curve_points], label = self.dataFrame['label'].iloc[i], color = color_list[i])
+                plt.plot(potential[curve_points], current[curve_points], label = label, color = color_list[i])
 
-        except: 
+        except:
             print(f'Could not plot {self.dataFrame.iloc[i].label}')
 
     
@@ -192,7 +253,7 @@ def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measure
     
     if save_dir == '':
         save_dir = self.dataFrame['directory'].values[0]
-    fig.savefig(save_dir + '_' + save_name + '.png', format = 'png', dpi = 300)
+    fig.savefig(save_dir + '_' + save_name + '.png', format = 'png', dpi = 300, transparent=transparent)
     plt.close()
 
 
