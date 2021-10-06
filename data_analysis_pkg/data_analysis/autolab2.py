@@ -74,7 +74,7 @@ class Autolab_Measurement(): #Autolab Main Class
                                   plot_multiple_measurements_twoinone, plot_multiple_measurements_normalized_to_pos)
 
     from ._autolab2_process import (substract_prescans, find_max, smoothen_data, find_peak, find_charge_gauss, find_tot_max, evaluate_r_squared, fit_F12, adjust_for_local_min,
-                                    get_charge_F12, get_charge_F12_fix_peak, readoutv2_integrate, find_lower_peak, get_OCP_values, get_plating_potentials,
+                                    get_charge_F12, get_charge_F12_fix_peak, readoutv2_integrate, get_OCP_values, get_plating_potentials,
                                     integrated_normalized_signal, readout_integrate_zeroing, readout_integrate_normalized,
                                     find_peak_shift)
 
