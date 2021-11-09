@@ -73,6 +73,9 @@ def plot_all_measurements_impedance(self,x = 'impdance_frequency', y='impedance_
         plt.close()
 
 
+
+
+
 def plot_multiple_measurements_normalized_to_plating(self, x = 'measurement_up_potential', y ='measurement_up_current',
                                                       x_axis_label = 'potential [V]', y_axis_label = 'normalized current',
                                                       pot_region = '', save_name = '', index_list = '', color_list = '', label_list = '', legend = True):
@@ -178,6 +181,7 @@ def plot_multiple_measurements_normalized_to_pos(self, x = 'measurement_up_poten
 
     fig.savefig(self.dataFrame['directory'].values[0] + '_' + save_name + '.png', format = 'png', dpi = 300)
     plt.close()
+
 
 def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measurement_up_current',
                                x_axis_label = 'potential [V]', y_axis_label = 'current [A]',
@@ -289,7 +293,6 @@ def plot_multiple_measurements_normalized(self, x = 'measurement_up_potential', 
     plt.ylabel(y_axis_label)
     plt.legend()
 
-    fig.savefig(self.dataFrame['directory'].values[0] + '_' + save_name + '.png', format = 'png', dpi = 300)
     plt.close()
 
 
@@ -329,7 +332,7 @@ def plot_multiple_measurements_impedance(self, x ='impdance_frequency', y='imped
 
     if save_dir == '':
         save_dir = self.dataFrame['directory'].values[0]
-    fig.savefig(save_dir + '_' + save_name + '.png', format = 'png', dpi = 300)
+    fig.savefig(save_dir + '_' + save_name + '.png', format = 'png', dpi = 600)
     plt.close()
 
 

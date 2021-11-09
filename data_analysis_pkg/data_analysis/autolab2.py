@@ -55,6 +55,10 @@ class Autolab_Measurement(): #Autolab Main Class
                         'measurement_down_time', 'measurement_down_current', 'measurement_down_potential', # actual measurment
                         'postscan_fname',  'postscan_up_time', 'postscan_up_current', 'postscan_up_potential', # postscan measurment
                         'postscan_down_time', 'postscan_down_current', 'postscan_down_potential', # postscan measurement
+                        'reference_measurment_fname', 'reference_measurement_up_time', 'reference_measurement_up_current', 'reference_measurement_up_potential', # actual measurement
+                        'reference_measurement_down_time', 'reference_measurement_down_current', 'reference_measurement_down_potential', # actual measurement
+                        'reference_postscan_fname',  'reference_postscan_up_time', 'reference_postscan_up_current', 'reference_postscan_up_potential', # reference_postscan measurment
+                        'reference_postscan_down_time', 'reference_postscan_down_current', 'reference_postscan_down_potential', # reference_postscan measurement
                         'impedance_fname', 'impdance_frequency', 'impedance_Z_real', 'impedance_Z_negimag', 'impedance_magnitude', 'impedance_negphase', 'impedance_acceptable', #impedance measurement
                         'OCP_fname_first', 'OCP_time_first', 'OCP_potential_first', 'OCP_value_first', # first OCP measurement
                         'OCP_fname_second', 'OCP_time_second', 'OCP_potential_second', 'OCP_value_second'] # second OCP measurement
@@ -64,7 +68,7 @@ class Autolab_Measurement(): #Autolab Main Class
 
     # Import all methods from other files.
 
-    from ._autolab2_add import (add_data_dissolution, add_data_plating, add_target, add_gold_concentration,
+    from ._autolab2_add import (add_data_dissolution, add_data_plating, add_target, add_gold_concentration, add_data_reference_measurement,
                                 add_data_impedance, add_data_measurement, add_data_prescan, add_mulitple_measurements,
                                 add_mulitple_measurements_multi_concentrations, add_data_measurement_switches,
                                 add_data_measurement_sqv, add_data_prescan_galv, add_data_OCP, add_data_plating_galv,
@@ -76,7 +80,7 @@ class Autolab_Measurement(): #Autolab Main Class
     from ._autolab2_process import (substract_prescans, find_max, smoothen_data, find_peak, find_charge_gauss, find_tot_max, evaluate_r_squared, fit_F12, adjust_for_local_min,
                                     get_charge_F12, get_charge_F12_fix_peak, readoutv2_integrate, get_OCP_values, get_plating_potentials,
                                     integrated_normalized_signal, readout_integrate_zeroing, readout_integrate_normalized,
-                                    find_peak_shift)
+                                    find_peak_shift,substract_reference,find_peak_general, normalize)
 
     from ._autolab2_explorations import (exploration_prescan_measurement_overlap, exploration_find_peak, exploration_fit, exploration_readoutv2_integrate, exploration_readoutv2_linear_reg)
 

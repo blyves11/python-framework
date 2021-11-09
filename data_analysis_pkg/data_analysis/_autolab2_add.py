@@ -310,6 +310,119 @@ def add_data_measurement(self, new_directory, new_fname, label, concentration = 
             self.dataFrame[key][index[0]] = all_data[key]
 
 
+def add_data_reference_measurement(self, new_directory, new_fname, label, concentration = ''):
+    """
+
+    adds reference measurement data to the dataframe
+    not clean implementation be aware that there could be problems
+
+    :param new_directory: directory where the data is saved
+    :type new_directory: string
+    :param new_filename: name of the saved data
+    :type new_filename: string
+    :param label: label for the data
+    :type label: string
+
+    """
+    data = pd.read_csv(new_directory + new_fname, delimiter='\t')
+
+
+    try:
+        time = data['Time (s)'].values
+        current = data['WE(1).Current (A)'].values
+        potential = data['WE(1).Potential (V)'].values
+    except:
+        print('No Standard measurement. -> Columns names differ from [WE(1).Potential (V), WE(1).Current (A)]')
+        print('Try to import from add_data_measurement_sqv')
+        self.add_data_measurement_sqv(new_directory, new_fname, label, concentration)
+        return
+
+
+    # reset time bias
+    time = time - time[0]
+
+    #seperate up and down
+    direction = np.empty(np.shape(potential))
+    direction[0] = 1
+    direction[1:] = potential[1:] - potential[:-1]
+    potential_up = potential[direction>0]
+    potential_down = potential[direction<0]
+    current_up = current[direction>0]
+    current_down = current[direction<0]
+    time_up = time[direction>0]
+    time_down = time[direction<0]
+
+    #measument and post scan
+    potential_up_direction = np.empty(np.shape(potential_up))
+    potential_up_direction[0] = 0
+    potential_up_direction[1:] = potential_up[1:] - potential_up[:-1]
+    index_turn = np.argwhere(potential_up_direction < 0)[0][0]
+
+    potential_up_meas = potential_up[:index_turn]
+    potential_up_post = potential_up[index_turn:]
+    current_up_meas = current_up[:index_turn]
+    current_up_post = current_up[index_turn:]
+    time_up_meas = time_up[:index_turn]
+    time_up_post = time_up[index_turn:]
+
+    potential_down_direction = np.empty(np.shape(potential_down))
+    potential_down_direction[0] = 0
+    potential_down_direction[1:] = potential_down[1:] - potential_down[:-1]
+    try:
+        index_turn = np.argwhere(potential_down_direction > 0)[0][0]
+    except IndexError:
+        index_turn=len(potential_down)
+    # print('index', index_turn)
+    # print('len', len(potential_down))
+
+    potential_down_meas = potential_down[:index_turn]
+    potential_down_post = potential_down[index_turn:]
+    current_down_meas = current_down[:index_turn]
+    current_down_post = current_down[index_turn:]
+    time_down_meas = time_down[:index_turn]
+    time_down_post = time_down[index_turn:]
+
+
+
+    all_data = {'directory':                    new_directory,
+                'label':                        label,
+                'concentration':                concentration,
+                'reference_measurment_fname':             new_fname,
+                'reference_measurement_up_time':          time_up_meas,
+                'reference_measurement_up_current':       current_up_meas,
+                'reference_measurement_up_potential':     potential_up_meas,
+                'reference_measurement_down_time':        time_down_meas,
+                'reference_measurement_down_current':     current_down_meas,
+                'reference_measurement_down_potential':   potential_down_meas,
+                'reference_postscan_fname':               new_fname,
+                'reference_postscan_up_time':             time_up_post,
+                'reference_postscan_up_current':          current_up_post,
+                'reference_postscan_up_potential':        potential_up_post,
+                'reference_postscan_down_time':           time_down_post,
+                'reference_postscan_down_current':        current_down_post,
+                'reference_postscan_down_potential':      potential_down_post}
+
+
+    index = self.dataFrame[self.dataFrame['label'] == label].index
+
+    if len(index) == 0:
+        self.dataFrame = self.dataFrame.append(all_data, ignore_index=True)
+
+    else:
+        for key in all_data:
+            # if key == 'label' or 'directory':
+            #     continue
+            # else:
+            self.dataFrame[key][index[0]] = all_data[key]
+
+
+
+
+
+
+
+
+
 def add_data_measurement_switches(self, new_directory, new_fname, label):
     """
 

@@ -31,6 +31,65 @@ def integrated_normalized_signal(self, potential1, potential2):
     return integral
 
 
+def substract_reference(self, end_reference=0.5, normalized = ''):
+    """substracts the reference from the measuremnent and adds it to the dataframe. Its not the cleanest code
+        so it can fail under certain conditions
+
+        :param start_reference: defines the end point of the substraction
+        :type start_reference: float
+        """
+    substracted_reference_current = []
+    substracted_reference_potential = []
+
+    for i in range(self.dataFrame.shape[0]):
+        reference_pot = self.dataFrame['reference_measurement_up_potential'].values[i]
+        reference_curr = self.dataFrame[normalized + 'reference_measurement_up_current'].values[i]
+        reference_curr = reference_curr[reference_pot <= end_reference]
+        reference_pot = reference_pot[reference_pot <= end_reference]
+
+        measurement_pot = self.dataFrame['measurement_up_potential'].values[i]
+        measurement_curr = self.dataFrame[normalized + 'measurement_up_current'].values[i]
+
+        measurement_min = np.min(measurement_pot)
+        measurement_max = np.max(measurement_pot)
+
+        reference_min = np.min(reference_pot)
+        reference_max = np.max(reference_pot)
+
+        min = np.max([reference_min, measurement_min])
+        max = np.min([reference_max, measurement_max])
+
+        reference_curr = reference_curr[reference_pot >= min]
+        reference_pot = reference_pot[reference_pot >= min]
+
+        reference_curr = reference_curr[reference_pot <= max]
+        reference_pot = reference_pot[reference_pot <= max]
+
+        measurement_curr = measurement_curr[measurement_pot >= min]
+        measurement_pot = measurement_pot[measurement_pot >= min]
+
+        measurement_curr = measurement_curr[measurement_pot <= max]
+        measurement_pot = measurement_pot[measurement_pot <= max]
+
+        len_min = np.min([len(measurement_curr), len(reference_curr)])
+
+        measurement_curr = measurement_curr[:len_min]
+        measurement_pot = measurement_pot[:len_min]
+        reference_curr = reference_curr[:len_min]
+        reference_pot = reference_pot[:len_min]
+
+        substracted_reference_potential.append(measurement_pot)
+
+        substracted_reference_current.append(measurement_curr - reference_curr)
+
+    data_substracted_reference = pd.DataFrame({normalized + 'substracted_reference_current': substracted_reference_current})
+    self.dataFrame = self.dataFrame.join(data_substracted_reference)
+
+    data_substracted_reference = pd.DataFrame({normalized +'substracted_reference_potential': substracted_reference_potential})
+    self.dataFrame = self.dataFrame.join(data_substracted_reference)
+
+
+
 def substract_prescans(self, start_prescan=0):
     """substracts the prescan from the measuremnent and adds it to the dataframe. Its not the cleanest code
     so it can fail under certain conditions
@@ -89,7 +148,11 @@ def substract_prescans(self, start_prescan=0):
     self.dataFrame = self.dataFrame.join(data_substracted_prescan)
 
 
-def find_max(self, cutoff=0.5):
+
+
+
+
+def find_max(self, cutoff=0.5, lower_cutoff = -0.2):
     """find the maximum current and the peak potential below a potential cutoff and addds it to the dataframe"""
 
     max_current = []
@@ -98,9 +161,13 @@ def find_max(self, cutoff=0.5):
     for i in range(self.dataFrame.shape[0]):
         current = self.dataFrame['measurement_up_current'].values[i]
         potential = self.dataFrame['measurement_up_potential'].values[i]
+        # print(potential[np.argmax(current[potential < cutoff])],', ', np.max(current[potential < cutoff]))
+        current = current[potential > lower_cutoff]
+        potential = potential[potential > lower_cutoff]
 
         max_current.append(np.max(current[potential < cutoff]))
         peak_potential.append(potential[np.argmax(current[potential < cutoff])])
+
 
     data_max_current = pd.DataFrame({'max current': max_current})
     data_peak_potential = pd.DataFrame({'peak potential': peak_potential})
@@ -185,7 +252,7 @@ def smoothen_data(self, column_name, window_size=15):
             self.dataFrame.loc[idx, column_name] = data_smoothen
 
 
-def adjust_for_local_min(self, cutoff=0.8, non_peak_value=0.1):
+def adjust_for_local_min(self, cutoff=0.8, non_peak_value=0.1, x = 'measurement_up_potential', y = 'measurement_up_current'):
     """
     shifts the measurement so all are around 0
     It finds the min and sets it to 0
@@ -197,20 +264,98 @@ def adjust_for_local_min(self, cutoff=0.8, non_peak_value=0.1):
     :return:
     """
 
-    self.find_peak(cutoff=cutoff)
+    self.find_peak_general(cutoff=cutoff, x = x, y = y)
 
     for i in range(self.dataFrame.shape[0]):
 
-        current = self.dataFrame.loc[i, 'measurement_up_current']
-        potential = self.dataFrame.loc[i, 'measurement_up_potential']
-        min = self.dataFrame.loc[i, 'i_current_min_pp']
+        current = self.dataFrame.loc[i, y]
+        potential = self.dataFrame.loc[i, x]
+        min = self.dataFrame.loc[i, y+'_current_min_pp']
 
         if min == -1:
             current_corr = current - current[np.argmin(abs(potential - non_peak_value))]
         else:
             current_corr = current - min
 
-        self.dataFrame['measurement_up_current'][i] = current_corr
+        self.dataFrame[y][i] = current_corr
+
+
+
+def find_peak_general(self, cutoff=0.8,x = 'measurement_up_potential', y = 'measurement_up_current'):
+    """
+        Extended find max function.
+            - Identifies current local maxima (ie current peak)
+            - Identifies current local minima post peak
+
+        DataFrame storage params:
+            i_current_max: current of local maxima
+            v_current_max: voltage of local maxima
+            v_current_min_pp: voltage of local minima post peak
+            n_cutoff_adjusts: how many cutoff adjusts needed to find local maxima (maybe interesting, yet unknown)
+    """
+    df = self.dataFrame
+    for idx, stest in self.dataFrame.iterrows():
+
+        sys.stdout.write('\rExecute find_peak {}/{}'.format(idx + 1, df.shape[0]))
+
+        current = stest[y]
+        potential = stest[x]
+
+        stest_cutoff = cutoff
+        n_adjust = 0
+
+        # Redefine stest_cutoff as long as current peak is not in range (±50mV).
+        while True:
+            current_in_range = current[(potential > -0.2) & (potential < stest_cutoff)]
+            potential_in_range = potential[(potential > -0.2) & (potential < stest_cutoff)]
+
+            if len(potential_in_range) > 10:
+                # check if max current is close the stest_cutoff
+                arg_max_current = current_in_range.argmax()
+                potential_max_current = potential_in_range[current_in_range.argmax()]
+                if potential_max_current + 0.05 > stest_cutoff:
+
+                    stest_cutoff -= 0.05
+                    n_adjust += 1
+
+                else:
+                    df.loc[idx, y+'_current_max'] = current_in_range.max()
+                    df.loc[idx, x+'_current_max'] = potential_max_current
+                    df.loc[idx, y+'_cutoff_adjusts'] = n_adjust
+
+                    # Find the minimal current post peak
+                    current_post_peak = current_in_range[potential_in_range > potential_max_current]
+                    potential_post_peak = potential_in_range[potential_in_range > potential_max_current]
+                    potential_min_current_pp = potential_post_peak[current_post_peak.argmin()]
+                    current_min_current_pp = current_post_peak[current_post_peak.argmin()]
+                    df.loc[idx, x+'_current_min_pp'] = potential_min_current_pp
+                    df.loc[idx, y+'_current_min_pp'] = current_min_current_pp
+
+                    break;
+            else:
+                # Define what should we do if no peak is found
+                df.loc[idx, y+'_current_max'] = -1
+                df.loc[idx, x+'_current_max'] = -1
+                df.loc[idx, x+'_current_min_pp'] = -1
+                df.loc[idx, y+'_current_min_pp'] = -1
+                df.loc[idx, y+'_cutoff_adjusts'] = n_adjust
+                print('No peak found for {}'.format(stest.label))
+
+                break;
+
+    return
+
+def normalize(self,y = 'measurement_up_current'):
+    current_list = []
+    for i in range(self.dataFrame.shape[0]):
+        current = self.dataFrame[y].values[i]
+        current = (current/current[0])
+        current_list.append(current)
+
+    data_nomralized = pd.DataFrame({'normalized_'+y: current_list})
+    self.dataFrame = self.dataFrame.join(data_nomralized)
+
+
 
 
 def find_peak(self, cutoff=0.8):
@@ -227,6 +372,7 @@ def find_peak(self, cutoff=0.8):
     """
     df = self.dataFrame
     for idx, stest in self.dataFrame.iterrows():
+
         sys.stdout.write('\rExecute find_peak {}/{}'.format(idx + 1, df.shape[0]))
 
         current = stest['measurement_up_current']
