@@ -152,15 +152,15 @@ def substract_prescans(self, start_prescan=0):
 
 
 
-def find_max(self, cutoff=0.5, lower_cutoff = -0.2):
+def find_max(self, cutoff=0.5, lower_cutoff = -0.2,x = 'measurement_up_potential' , y = 'measurement_up_current'):
     """find the maximum current and the peak potential below a potential cutoff and addds it to the dataframe"""
 
     max_current = []
     peak_potential = []
 
     for i in range(self.dataFrame.shape[0]):
-        current = self.dataFrame['measurement_up_current'].values[i]
-        potential = self.dataFrame['measurement_up_potential'].values[i]
+        current = self.dataFrame[y].values[i]
+        potential = self.dataFrame[x].values[i]
         # print(potential[np.argmax(current[potential < cutoff])],', ', np.max(current[potential < cutoff]))
         current = current[potential > lower_cutoff]
         potential = potential[potential > lower_cutoff]
@@ -169,8 +169,8 @@ def find_max(self, cutoff=0.5, lower_cutoff = -0.2):
         peak_potential.append(potential[np.argmax(current[potential < cutoff])])
 
 
-    data_max_current = pd.DataFrame({'max current': max_current})
-    data_peak_potential = pd.DataFrame({'peak potential': peak_potential})
+    data_max_current = pd.DataFrame({y+'_max_current': max_current})
+    data_peak_potential = pd.DataFrame({x+'_peak_potential': peak_potential})
 
     self.dataFrame = self.dataFrame.join(data_max_current)
     self.dataFrame = self.dataFrame.join(data_peak_potential)
@@ -355,7 +355,15 @@ def normalize(self,y = 'measurement_up_current'):
     data_nomralized = pd.DataFrame({'normalized_'+y: current_list})
     self.dataFrame = self.dataFrame.join(data_nomralized)
 
+def normalize_by_reference_peak(self,y = 'measurement_up_current'):
+    current_list = []
+    for i in range(self.dataFrame.shape[0]):
+        current = self.dataFrame[y].values[i]
+        current = (current/self.dataFrame['reference_measurement_up_current_max_current'].values[i])
+        current_list.append(current)
 
+    data_nomralized = pd.DataFrame({'normalized_by_ref_'+y: current_list})
+    self.dataFrame = self.dataFrame.join(data_nomralized)
 
 
 def find_peak(self, cutoff=0.8):
