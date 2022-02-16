@@ -3,6 +3,7 @@ auxilliaries/SL_plotting_library.py
 auxilliaries/__init__.py
 auxilliaries/constants.py
 auxilliaries/plotting_library.py
+auxilliaries/test.py
 auxilliaries.egg-info/PKG-INFO
 auxilliaries.egg-info/SOURCES.txt
 auxilliaries.egg-info/dependency_links.txt

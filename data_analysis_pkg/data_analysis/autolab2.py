@@ -61,7 +61,11 @@ class Autolab_Measurement(): #Autolab Main Class
                         'reference_postscan_down_time', 'reference_postscan_down_current', 'reference_postscan_down_potential', # reference_postscan measurement
                         'impedance_fname', 'impdance_frequency', 'impedance_Z_real', 'impedance_Z_negimag', 'impedance_magnitude', 'impedance_negphase', 'impedance_acceptable', #impedance measurement
                         'OCP_fname_first', 'OCP_time_first', 'OCP_potential_first', 'OCP_value_first', # first OCP measurement
-                        'OCP_fname_second', 'OCP_time_second', 'OCP_potential_second', 'OCP_value_second'] # second OCP measurement
+                        'OCP_fname_second', 'OCP_time_second', 'OCP_potential_second', 'OCP_value_second',
+                        'measurement_up_current2','measurement_up_current3','measurement_up_current4','measurement_up_current5',
+                        'measurement_up_potential2','measurement_up_potential3','measurement_up_potential4','measurement_up_potential5',
+                        'reference_up_potential2','reference_up_potential3','reference_up_potential4','reference_up_potential5',
+                        'reference_up_current2','reference_up_current3','reference_up_current4','reference_up_current5'] # second OCP measurement
 
 
         self.dataFrame = pd.DataFrame(columns = self.columns)
@@ -79,7 +83,7 @@ class Autolab_Measurement(): #Autolab Main Class
 
     from ._autolab2_process import (substract_prescans, find_max, smoothen_data, find_peak, find_charge_gauss, find_tot_max, evaluate_r_squared, fit_F12, adjust_for_local_min,
                                     get_charge_F12, get_charge_F12_fix_peak, readoutv2_integrate, get_OCP_values, get_plating_potentials,
-                                    integrated_normalized_signal, readout_integrate_zeroing, readout_integrate_normalized,
+                                    integrated_signal, integrated_normalized_signal, readout_integrate_zeroing, readout_integrate_normalized,
                                     find_peak_shift,substract_reference,find_peak_general, normalize, normalize_by_reference_peak)
 
     from ._autolab2_explorations import (exploration_prescan_measurement_overlap, exploration_find_peak, exploration_fit, exploration_readoutv2_integrate, exploration_readoutv2_linear_reg)

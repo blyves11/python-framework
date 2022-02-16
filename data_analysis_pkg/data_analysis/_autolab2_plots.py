@@ -31,6 +31,7 @@ def plot_all_measurements(self,x = 'measurement_up_potential', y ='measurement_u
         plt.xlabel(x_axis_label)
         plt.ylabel(y_axis_label)
         #print(self.dataFrame['directory'].values[i] + '_' + self.dataFrame['label'].values[i] + '.png')
+        plt.title(save_name + '_' + self.dataFrame['label'].values[i])
         fig.savefig(self.dataFrame['directory'].values[i] + save_name + '_' + self.dataFrame['label'].values[i] + '.png', format = 'png', dpi = 300)
         # plt.show()
         plt.close()

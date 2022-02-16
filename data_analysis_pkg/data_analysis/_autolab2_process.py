@@ -9,6 +9,23 @@ from .objectives import f1, f2, f3, f12, f23, f123, objective, exp_only, gauss
 # =============================================================================
 # Processing functions
 # =============================================================================
+def integrated_signal(self, potential1, potential2, x ="measurement_up_potential", y="measurement_up_current"):
+
+    integral = []
+    for i in range(self.dataFrame.shape[0]):
+        current = self.dataFrame[y].values[i]
+        potential = self.dataFrame[x].values[i]
+
+
+        intrest_current = current[potential > potential1]
+        interest_potential = potential[potential > potential1]
+        intrest_current = intrest_current[interest_potential < potential2]
+        integral.append(sum(intrest_current))
+
+    data_integral = pd.DataFrame({'integrated_signal'+y: integral})
+    self.dataFrame = self.dataFrame.join(data_integral)
+
+    return integral
 
 
 def integrated_normalized_signal(self, potential1, potential2):
