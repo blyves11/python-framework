@@ -186,7 +186,7 @@ def plot_multiple_measurements_normalized_to_pos(self, x = 'measurement_up_poten
 
 def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measurement_up_current',
                                x_axis_label = 'potential [V]', y_axis_label = 'current [A]',
-                               pot_region = '', save_name = '', index_list = '', label_list = '', color_list = '', save_dir = '',
+                               pot_region = '', save_name = '', index_list = '', label_list = '', color_list = '', save_dir = '', marker_list = '',
                                color_by_concentration = False, adapt_unit_x = 1, adapt_unit_y = 1, legend = True, transparent = False):
     """plots multiple curves into one plot in the first directory"""
 
@@ -240,8 +240,8 @@ def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measure
                 on_point = [int(len(potential[curve_points])/4),int(2*len(potential[curve_points])/3),int(3*len(potential[curve_points])/4)]
                 plt.plot(potential[curve_points], current[curve_points], label = label, color = color_list[color_index],marker= markers.pop(0) ,markevery=on_point)
             elif color_list == '':
-                
                 plt.plot(potential[curve_points], current[curve_points], label = label)
+                #plt.plot(potential[curve_points], current[curve_points], label = label,color = 'k', marker = marker_list[i], markersize = 0.3)
             else:
                 plt.plot(potential[curve_points], current[curve_points], label = label, color = color_list[i])
 
@@ -258,7 +258,7 @@ def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measure
     
     if save_dir == '':
         save_dir = self.dataFrame['directory'].values[0]
-    fig.savefig(save_dir + '_' + save_name + '.png', format = 'png', dpi = 300, transparent=transparent)
+    fig.savefig(save_dir + '_' + save_name + '.png', format = 'png', dpi = 1200, transparent=transparent)
     plt.close()
 
 
