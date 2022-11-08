@@ -42,6 +42,7 @@ print(len(names1))
 ##
 full_training= np.zeros((42,1766))
 counter=0
+
 for name in names1:
 
     directory = basedir +  'Strip' + str(name)+ '\\'
@@ -113,3 +114,6 @@ def add_currents(self, new_directory, fname_potential, label):
     :param fname_potential: File name of the plating potential.
     :param label: Label of measurement.
     """
+##
+directory = basedir +  'Strip' + str(37)+ '\\'
+data3=pd.read_csv(directory+'measurement.txt', delimiter='\t',usecols={'OCP value (V)'},dtype={'OCP value (V)': np.float64})
