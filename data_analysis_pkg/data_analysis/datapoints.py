@@ -32,7 +32,7 @@ x3 = np.full(np.shape(y3),2)
 x4 = np.full(np.shape(y4),3)
 x5 = np.full(np.shape(y5),4)
 x6 = np.full(np.shape(y6),5)
-x7 = np.full(np7shape(y7),6)
+x7 = np.full(np.shape(y7),6)
 x8 = np.full(np.shape(y8),7)
 x9 = np.full(np.shape(y9),8)
 
