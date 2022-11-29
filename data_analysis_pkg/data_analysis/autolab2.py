@@ -8,8 +8,8 @@ import pandas as pd
 from pathlib import Path
 from scipy.optimize import curve_fit
 from scipy.signal import butter,filtfilt
-import auxilliaries.constants as con
-from auxilliaries.plotting_library import standard_figure_settings
+import auxilliaries_pkg.auxilliaries.constants as con
+from auxilliaries_pkg.auxilliaries.plotting_library import standard_figure_settings
 # from sven import sven_figure_settings
 from .objectives import *
 
@@ -65,7 +65,7 @@ class Autolab_Measurement(): #Autolab Main Class
                         'measurement_up_current2','measurement_up_current3','measurement_up_current4','measurement_up_current5',
                         'measurement_up_potential2','measurement_up_potential3','measurement_up_potential4','measurement_up_potential5',
                         'reference_up_potential2','reference_up_potential3','reference_up_potential4','reference_up_potential5',
-                        'reference_up_current2','reference_up_current3','reference_up_current4','reference_up_current5'] # second OCP measurement
+                        'reference_up_current2','reference_up_current3','reference_up_current4','reference_up_current5','full_current','full_time','max_prescan','cutoff_current'] # second OCP measurement
 
 
         self.dataFrame = pd.DataFrame(columns = self.columns)
@@ -76,7 +76,7 @@ class Autolab_Measurement(): #Autolab Main Class
                                 add_data_impedance, add_data_measurement, add_data_prescan, add_mulitple_measurements,
                                 add_mulitple_measurements_multi_concentrations, add_data_measurement_switches,
                                 add_data_measurement_sqv, add_data_prescan_galv, add_data_OCP, add_data_plating_galv,
-                                add_plating_potential, add_data_prescan_switches)
+                                add_plating_potential, add_data_prescan_switches,add_data_measurement_TIM)
     from ._autolab2_plots import (plot_all_measurements, plot_all_measurements_impedance, plot_multiple_measurements,plot_multiple_measurements_normalized_to_plating,
                                   plot_multiple_measurements_normalized, plot_multiple_measurements_impedance, plot_measurement_comparison, plot_fits,
                                   plot_multiple_measurements_twoinone, plot_multiple_measurements_normalized_to_pos)

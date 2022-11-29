@@ -956,3 +956,75 @@ def add_plating_potential(self, new_directory, fname_potential, label):
     else:
         for key in plating_data:
             self.dataFrame[key][index[0]] = plating_data[key]
+
+
+def add_data_measurement_TIM(self, new_directory, new_fname, label, concentration=''):
+    """
+
+    adds measurement data to the dataframe
+    not clean implementation be aware that there could be problems
+
+    :param new_directory: directory where the data is saved
+    :type new_directory: string
+    :param new_filename: name of the saved data
+    :type new_filename: string
+    :param label: label for the data
+    :type label: string
+
+    """
+    prescan="measurement(1).txt"
+    downscan="measurement(2).txt"
+    plating ="measurement(3).txt"
+    upscan="measurement(4).txt"
+    data_prescan = pd.read_csv(new_directory + prescan, delimiter='\t')
+    data_downscan = pd.read_csv(new_directory + downscan, delimiter='\t')
+    data_plating = pd.read_csv(new_directory + plating, delimiter='\t')
+    data_upscan = pd.read_csv(new_directory + upscan, delimiter='\t')
+
+
+
+    time = data_upscan['Time (s)'].values
+    current = data_upscan['WE(1).Current (A)'].values
+    potential = data_upscan['WE(1).Potential (V)'].values
+    prescan_time = data_prescan['Time (s)'].values
+    prescan_current = data_prescan['WE(1).Current (A)'].values
+    prescan_potential = data_prescan['WE(1).Potential (V)'].values
+    downscan_time = data_downscan['Time (s)'].values
+    downscan_current = data_downscan['WE(1).Current (A)'].values
+    downscan_potential = data_downscan['WE(1).Potential (V)'].values
+    plating_time = data_plating['Time (s)'].values
+    plating_current = data_plating['WE(1).Current (A)'].values
+    full_current=np.concatenate((prescan_current,downscan_current,plating_current,current))
+    full_time=np.concatenate((prescan_time,downscan_time,plating_time,time))
+    prescan_max_current=np.max(prescan_current)
+    cutoff_current=np.max(current)
+
+
+
+
+
+
+    all_data = {'directory': new_directory,
+                'label': label,
+                'concentration': concentration,
+                'measurment_fname': new_fname,
+                'measurement_up_time': time,
+                'measurement_up_current': current,
+                'measurement_up_potential': potential,
+                'full_current':full_current,
+                'full_time':full_time,
+                'max_prescan':prescan_max_current,
+                'cutoff_current':cutoff_current}
+
+
+    index = self.dataFrame[self.dataFrame['label'] == label].index
+
+    if len(index) == 0:
+        self.dataFrame = self.dataFrame.append(all_data, ignore_index=True)
+
+    else:
+        for key in all_data:
+            # if key == 'label' or 'directory':
+            #     continue
+            # else:
+            self.dataFrame[key][index[0]] = all_data[key]

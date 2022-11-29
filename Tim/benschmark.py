@@ -8,6 +8,8 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
 import pickle
 from sklearn.model_selection import KFold
+import sys
+
 am=Autolab_Measurement()
 basedir=r"/Users/timwunsch/Desktop/semester project/TW005(2.5OD)"
 basedir2=r"/Users/timwunsch/Desktop/semester project/TW006(2.0OD)"
@@ -51,10 +53,10 @@ number_misclass_25=sample_25[sample_25<decision_bound]
 number_misclass_20=sample_20[sample_20>decision_bound]
 score=(len(number_misclass_20)+len(number_misclass_25))/120
 print(score)
-x=np.linspace(0,60,60)
+x=np.linspace(1,60,60)
 ##
 
 plt.figure()
-plt.scatter(x,sample_25,c='blue')
-plt.scatter(x,sample_20,c='red')
+plt.scatter(x, sample_25, c='blue')
+plt.scatter(x, sample_20, c='red')
 plt.plot()

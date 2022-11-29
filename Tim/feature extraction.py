@@ -5,8 +5,8 @@ from sklearn.linear_model import LinearRegression
 from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import normalize
 from sklearn.decomposition import PCA
-from git_clone.auxilliaries_pkg.auxilliaries.plotting_library import standard_figure_settings, standard_figure_settings_no_lines
-from git_clone.data_analysis_pkg.data_analysis.autolab2 import Autolab_Measurement
+from auxilliaries_pkg.auxilliaries.plotting_library import standard_figure_settings, standard_figure_settings_no_lines
+from data_analysis_pkg.data_analysis.autolab2 import Autolab_Measurement
 from sklearn.ensemble import ExtraTreesClassifier
 import matplotlib.pyplot as plt
 from scipy.stats import norm

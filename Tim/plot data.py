@@ -2,7 +2,7 @@
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-from git_clone.data_analysis_pkg.data_analysis.autolab2 import Autolab_Measurement
+from data_analysis_pkg.data_analysis.autolab2 import Autolab_Measurement
 am=Autolab_Measurement()
 basedir=r"Z:\alex_yves\Experiments_confidential\Tim Wuensch\TW005(2.5OD)"
 basedir2=r"Z:\alex_yves\Experiments_confidential\Tim Wuensch\TW006(2.0OD)"
