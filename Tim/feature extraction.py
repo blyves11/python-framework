@@ -1,5 +1,6 @@
 ##
 import numpy as np
+import pandas as pd
 #import tensorflow as tf
 from sklearn.linear_model import LinearRegression
 from sklearn.linear_model import LogisticRegression
@@ -13,7 +14,7 @@ from scipy.stats import norm
 from statistics import NormalDist
 am = Autolab_Measurement()
 
-basedir=r"C:\Users\wuens\polybox\Shared\Bisherige Daten\120 s plating"
+basedir=r"/Users/timwunsch/Desktop/semester project/120 s plating"
 
 names1 = [
     76,77,78,79, #0 OD 79test
@@ -42,7 +43,7 @@ y_class=[0,0,0,0,1,1,1,1,2,2,2,2,2,3,3,3,4,4,4,4,4,5,5,5,5,5,6,6,6,7,7,7,7,7,7,7
 def add_data_points(data):
 
     for name,label  in data:
-        directory = basedir  +'\\'+'Strip'+ str(name)+ '\\'
+        directory = basedir  +'/'+'Strip'+ str(name)+ '/'
 
 
         am.add_data_measurement(directory,'measurement(3).txt',str(name),concentration=label)
@@ -127,12 +128,6 @@ plot_measurement(am,40)
 x_train,y_train=get_training_data(am,'current_val')
 TOP_FEATURES = 15
 forest = ExtraTreesClassifier(n_estimators=42, max_depth=10, random_state=1)
-
-
-
-
-
-
 forest.fit(x_train, y_class)
 importances = forest.feature_importances_
 std = np.std(
@@ -176,18 +171,18 @@ matrix=np.zeros((2,42))
 matrix[0,:]=y_combined
 matrix[1,:]=y
 ##
-y_average_result =  [np.average(y_combined[0:4]) ,
-                     np.average(y_combined[4:8]),
-                     np.average(y_combined[8:13]),
-                     np.average(y_combined[13:16]) ,
-                     np.average(y_combined[16:21]),
-                     np.average(y_combined[21:26]) ,
-                     np.average(y_combined[26:29]) ,
-                     np.average(y_combined[29:36]) ,
-                     np.average(y_combined[36:39]) ,
-                     np.average(y_combined[39:42])
+y_peak_result =  [np.average(result[0:4]) ,
+                     np.average(result[4:8]),
+                     np.average(result[8:13]),
+                     np.average(result[13:16]) ,
+                     np.average(result[16:21]),
+                     np.average(result[21:26]) ,
+                     np.average(result[26:29]) ,
+                     np.average(result[29:36]) ,
+                     np.average(result[36:39]) ,
+                     np.average(result[39:42])
                      ]
-y_predict_mean=np.asarray(y_average_result)
+#y_predict_mean=np.asarray(y_average_result)
 y_standard_dev  =   [np.std(y_combined[0:4]) ,
                      np.std(y_combined[4:8]),
                      np.std(y_combined[8:13]),
@@ -206,6 +201,7 @@ max=np.max(y_standard_dev_predict)+4*y_standard_dev_predict[9]
 t1 = np.arange(min, max, 0.01)
 ##
 y_test=[0, 0.001,0.003,0.01,0.03,0.1,0.3,1,3,10]
+##
 overlap=[]
 for i in range(0,len(y_standard_dev_predict)-1):
     min=y_predict_mean[i]-4*y_standard_dev_predict[i]
@@ -219,3 +215,62 @@ for i in range(0,len(y_standard_dev_predict)-1):
     overlap.append(NormalDist(mu=y_predict_mean[i], sigma=y_standard_dev_predict[i]).overlap(NormalDist(mu=y_predict_mean[i+1], sigma=y_standard_dev_predict[i+1])))
 
 
+##
+import seaborn as sns
+evaluation_metric_unscaled= r * np.abs(np.asarray(integral))  + (1-r) * np.asarray(result)
+evaluation_metric_scaled= r * np.abs(np.asarray(integral)) / np.max(np.abs(np.asarray(integral))) + (1-r) * np.asarray(result) / np.max(np.asarray(result))
+
+data=pd.DataFrame(zip(evaluation_metric_scaled,evaluation_metric_unscaled),columns=['evaluation_metric','unscaled'])
+data['optical_density']=pd.Series(y)
+ax = data.boxplot(column='evaluation_metric',by='optical_density', showfliers=True,positions=range(data.optical_density.unique().shape[0]))
+ax.semilogy()
+sns.pointplot(x='optical_density', y='evaluation_metric', data=data.groupby('optical_density', as_index=False).median(), ax=ax)
+
+##
+def regression_42(x_train,y_train):
+    y_pred=np.zeros((42))
+    score_pred=np.zeros((42))
+
+    for i in range(0, len(x_train)):
+
+        x_work = np.copy(x_train)
+        y_work = np.copy(y_train)
+        x_test = x_work[i, :]
+
+        x_test = x_test.reshape((1, -1))
+
+        x_work = np.delete(x_work, i, 0)
+        print(x_work.shape)
+
+        y_work = np.delete(y_work, i, 0)
+        print(y_work.shape)
+        reg = LinearRegression().fit(x_work, y_work)
+        score_pred[i] = reg.score(x_work, y_work)
+        y_pred[i] = reg.predict(x_test)
+    score = (1 - (((y_train - y_pred) ** 2).sum()) / (((y_train - y_train.mean()) ** 2).sum()))
+    return y_pred, score
+
+##
+x_train=am.dataFrame['full_current'].values
+x_train=np.stack(x_train,axis=0)
+y_train=np.stack(am.dataFrame['concentration'].values,axis=0)
+y_pred,score=regression_42(x_train,y_train)
+##
+plt.figure(figsize=(8,8))
+plt.scatter(y_train,y_pred,c='deeppink')
+plt.yscale('log')
+plt.xscale('log')
+
+plt.plot(y_train,y_train, )
+plt.xlabel('True Values', fontsize=15)
+plt.ylabel('Predictions', fontsize=15)
+plt.axis('equal')
+plt.title('linear regression f1score: '+str(score))
+plt.show()
+##
+both=list(zip(y,y_combined))
+both =np.asarray(both)
+##
+plt.scatter(y_test,y_peak_result)
+plt.
+plt.show()
