@@ -266,7 +266,7 @@ def smoothen_data(self, column_name, window_size=15):
         data_smoothen = data.rolling(window=window_size, min_periods=1, center=True).mean().values
         # be sure we do not lost any value. Since it must still match up with the other columns.
         if len(data) == len(data_smoothen):
-            self.dataFrame.loc[idx, column_name] = data_smoothen
+            self.dataFrame[column_name][idx] = data_smoothen
 
 
 def adjust_for_local_min(self, cutoff=0.8, non_peak_value=0.1, x = 'measurement_up_potential', y = 'measurement_up_current'):
@@ -941,3 +941,5 @@ def get_plating_potentials(self):
         plating_pots.append(np.max(value))
 
     return np.asarray(plating_pots)
+
+#%%

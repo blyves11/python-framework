@@ -993,9 +993,12 @@ def add_data_measurement_TIM(self, new_directory, new_fname, label, concentratio
     downscan_current = data_downscan['WE(1).Current (A)'].values
     downscan_potential = data_downscan['WE(1).Potential (V)'].values
     plating_time = data_plating['Time (s)'].values
+    plating_potential=np.full(plating_time.shape,-1.2)
     plating_current = data_plating['WE(1).Current (A)'].values
     full_current=np.concatenate((prescan_current,downscan_current,plating_current,current))
     full_time=np.concatenate((prescan_time,downscan_time,plating_time,time))
+    full_potential=np.concatenate((prescan_potential,downscan_potential,plating_potential,potential))
+
     prescan_max_current=np.max(prescan_current)
     cutoff_current=np.max(current)
 
@@ -1013,6 +1016,7 @@ def add_data_measurement_TIM(self, new_directory, new_fname, label, concentratio
                 'measurement_up_potential': potential,
                 'full_current':full_current,
                 'full_time':full_time,
+                'full_potential':full_potential,
                 'max_prescan':prescan_max_current,
                 'cutoff_current':cutoff_current}
 
@@ -1028,3 +1032,132 @@ def add_data_measurement_TIM(self, new_directory, new_fname, label, concentratio
             #     continue
             # else:
             self.dataFrame[key][index[0]] = all_data[key]
+
+def add_data_measurement_full_current(self, new_directory, new_fname, label, concentration = ''):
+    """
+
+    adds measurement data to the dataframe
+    not clean implementation be aware that there could be problems
+
+    :param new_directory: directory where the data is saved
+    :type new_directory: string
+    :param new_filename: name of the saved data
+    :type new_filename: string
+    :param label: label for the data
+    :type label: string
+
+    """
+    up_data = pd.read_csv(new_directory +'measurement(3).txt', delimiter='\t')
+    plating_data = pd.read_csv(new_directory + 'measurement(2).txt', delimiter='\t')
+    prescan_data = pd.read_csv(new_directory + 'measurement(1).txt', delimiter='\t')
+
+
+
+
+
+    try:
+        time = up_data['Time (s)'].values
+        current = up_data['WE(1).Current (A)'].values
+        potential = up_data['WE(1).Potential (V)'].values
+        prescan_time=prescan_data['Time (s)'].values
+        prescan_current=prescan_data['WE(1).Current (A)'].values
+        prescan_potential=prescan_data['WE(1).Potential (V)'].values
+        plating_current=plating_data['WE(1).Current (A)'].values
+        plating_time=plating_data['Time (s)'].values
+        full_current = np.concatenate((prescan_current, plating_current, current))
+        full_time = np.concatenate((prescan_time, plating_time, time))
+    except:
+        print('No Standard measurement. -> Columns names differ from [WE(1).Potential (V), WE(1).Current (A)]')
+        print('Try to import from add_data_measurement_sqv')
+        self.add_data_measurement_sqv(new_directory, new_fname, label, concentration)
+        return
+
+
+    # reset time bias
+    time = time - time[0]
+
+    #seperate up and down
+    direction = np.empty(np.shape(potential))
+    direction[0] = 1
+    direction[1:] = potential[1:] - potential[:-1]
+    potential_up = potential[direction>0]
+    potential_down = potential[direction<0]
+    current_up = current[direction>0]
+    current_down = current[direction<0]
+    time_up = time[direction>0]
+    time_down = time[direction<0]
+
+    #measument and post scan
+    potential_up_direction = np.empty(np.shape(potential_up))
+    potential_up_direction[0] = 0
+    potential_up_direction[1:] = potential_up[1:] - potential_up[:-1]
+    index_turn = np.argwhere(potential_up_direction < 0)[0][0]
+
+    potential_up_meas = potential_up[:index_turn]
+    potential_up_post = potential_up[index_turn:]
+    current_up_meas = current_up[:index_turn]
+    current_up_post = current_up[index_turn:]
+    time_up_meas = time_up[:index_turn]
+    time_up_post = time_up[index_turn:]
+
+    potential_down_direction = np.empty(np.shape(potential_down))
+    potential_down_direction[0] = 0
+    potential_down_direction[1:] = potential_down[1:] - potential_down[:-1]
+    try:
+        index_turn = np.argwhere(potential_down_direction > 0)[0][0]
+    except IndexError:
+        index_turn=len(potential_down)
+    # print('index', index_turn)
+    # print('len', len(potential_down))
+
+    potential_down_meas = potential_down[:index_turn]
+    potential_down_post = potential_down[index_turn:]
+    current_down_meas = current_down[:index_turn]
+    current_down_post = current_down[index_turn:]
+    time_down_meas = time_down[:index_turn]
+    time_down_post = time_down[index_turn:]
+
+
+
+    all_data = {'directory':                    new_directory,
+                'label':                        label,
+                'concentration':                concentration,
+                'measurment_fname':             new_fname,
+                'measurement_up_time':          time_up_meas,
+                'measurement_up_current':       current_up_meas,
+                'measurement_up_potential':     potential_up_meas,
+                'measurement_down_time':        time_down_meas,
+                'measurement_down_current':     current_down_meas,
+                'measurement_down_potential':   potential_down_meas,
+                'postscan_fname':               new_fname,
+                'postscan_up_time':             time_up_post,
+                'postscan_up_current':          current_up_post,
+                'postscan_up_potential':        potential_up_post,
+                'postscan_down_time':           time_down_post,
+                'postscan_down_current':        current_down_post,
+                'postscan_down_potential':      potential_down_post,
+                'full_current': full_current,
+                'full_time': full_time,
+
+
+                'prescan_potential': prescan_potential,
+                'prescan_current': prescan_current,
+                'prescan_time':prescan_time
+                }
+
+
+
+    index = self.dataFrame[self.dataFrame['label'] == label].index
+
+    if len(index) == 0:
+        self.dataFrame = self.dataFrame.append(all_data, ignore_index=True)
+
+    else:
+        for key in all_data:
+            # if key == 'label' or 'directory':
+            #     continue
+            # else:
+            self.dataFrame[key][index[0]] = all_data[key]
+
+
+#%%
