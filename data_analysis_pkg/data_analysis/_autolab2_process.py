@@ -188,7 +188,8 @@ def find_max(self, cutoff=0.5, lower_cutoff = -0.2,x = 'measurement_up_potential
 
     data_max_current = pd.DataFrame({y+'_max_current': max_current})
     data_peak_potential = pd.DataFrame({x+'_peak_potential': peak_potential})
-
+    # print("peak potential",data_peak_potential )
+    # print("max current",data_max_current )
     self.dataFrame = self.dataFrame.join(data_max_current)
     self.dataFrame = self.dataFrame.join(data_peak_potential)
 
@@ -278,7 +279,7 @@ def adjust_for_local_min(self, cutoff=0.8, non_peak_value=0.1, x = 'measurement_
 
 
     :param self:
-    :return:
+    :return:1
     """
 
     self.find_peak_general(cutoff=cutoff, x = x, y = y)
@@ -366,7 +367,7 @@ def normalize(self,y = 'measurement_up_current'):
     current_list = []
     for i in range(self.dataFrame.shape[0]):
         current = self.dataFrame[y].values[i]
-        current = (current/current[0])
+        current = (current/current[1])
         current_list.append(current)
 
     data_nomralized = pd.DataFrame({'normalized_'+y: current_list})

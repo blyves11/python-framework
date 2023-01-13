@@ -1,6 +1,10 @@
 import matplotlib as mpl
 import matplotlib.pylab as plt
 
+def standard_figure_settings2(figsize_x = 8.5, figsize_y = 8.5, markersize = 0.5):
+    standard_figure_settings_no_lines(figsize_x = figsize_x, figsize_y = figsize_y , markersize = markersize)
+    mpl.rcParams['lines.markeredgecolor']='auto'
+
 
 def standard_figure_settings(figsize_x = 8.5, figsize_y = 8.5, markersize = 0.5):
     """
@@ -14,9 +18,9 @@ def standard_figure_settings(figsize_x = 8.5, figsize_y = 8.5, markersize = 0.5)
 
 
     mpl.rcParams['legend.frameon'] = False
-    mpl.rcParams['lines.linewidth'] = 1
-    mpl.rcParams['lines.marker'] = '.'
-    mpl.rcParams['lines.markersize'] = markersize
+    mpl.rcParams['lines.linewidth'] = 0.3
+    # mpl.rcParams['lines.marker'] = '.'
+    # mpl.rcParams['lines.markersize'] = markersize
     mpl.rcParams['font.sans-serif'] = 'Arial'
     mpl.rcParams['font.size'] = 8
     mpl.rcParams['figure.figsize'] = figsize_x_inch, figsize_y_inch
@@ -31,14 +35,15 @@ def standard_figure_settings(figsize_x = 8.5, figsize_y = 8.5, markersize = 0.5)
     #                                     '#8E7C28', '#8D8724', '#8D9121', '#899B23', '#84A525',
     #                                     '#80AE29', '#75B83C', '#6BC14E', '#60C961', '#4FD07C',
     #                                     '#3ED797', '#31DDB0', '#2DE0CB', '#28E4EA', '#25E7FD'])
-    mpl.rcParams['axes.prop_cycle'] = mpl.cycler('color', ['#0066cc', '#009999', '#9999ff', '#CC6677', '#DDCC77', '#882255', '#AA4499', '#A9FF33', '#FF33FB', '#FF9C33', '#33F4FF', '#0A0A0A'])
+    mpl.rcParams['axes.prop_cycle'] = mpl.cycler('color', ['#0066cc', '#009999', '#9999ff', '#CC6677', '#DDCC77', '#882255', '#71CCD4', '#F4A15D', '#BF59A2', '#77C36D','#000089','#BF5425','#0A0A0A'])
+
     mpl.rcParams['xtick.color'] = 'grey'
     mpl.rcParams['ytick.color'] = 'grey'
     mpl.rcParams['xtick.color'] = 'grey'
     mpl.rcParams['axes.edgecolor'] = 'grey'
     mpl.rcParams['axes.labelcolor'] = 'grey'
 
-    # mpl.rcParams['lines.linestyle'] = ''
+    mpl.rcParams['lines.linestyle'] = '-'
     # mpl.rcParams['lines.markersize'] ='15'
 
 
@@ -59,6 +64,7 @@ def standard_figure_settings_no_lines(figsize_x = 8.5, figsize_y = 8.5, markersi
     mpl.rcParams['lines.linewidth'] = 1
     mpl.rcParams['lines.marker'] = '.'
     mpl.rcParams['lines.markersize'] = markersize
+    mpl.rcParams['lines.markeredgecolor']='none'
     mpl.rcParams['font.sans-serif'] = 'Arial'
     mpl.rcParams['font.size'] = 8
     mpl.rcParams['figure.figsize'] = figsize_x_inch, figsize_y_inch
@@ -73,7 +79,7 @@ def standard_figure_settings_no_lines(figsize_x = 8.5, figsize_y = 8.5, markersi
     #                                     '#8E7C28', '#8D8724', '#8D9121', '#899B23', '#84A525',
     #                                     '#80AE29', '#75B83C', '#6BC14E', '#60C961', '#4FD07C',
     #                                     '#3ED797', '#31DDB0', '#2DE0CB', '#28E4EA', '#25E7FD'])
-    mpl.rcParams['axes.prop_cycle'] = mpl.cycler('color', ['#0066cc', '#009999', '#9999ff', '#CC6677', '#DDCC77', '#882255', '#AA4499', '#A9FF33', '#FF33FB', '#FF9C33', '#33F4FF', '#0A0A0A'])
+    mpl.rcParams['axes.prop_cycle'] = mpl.cycler('color', ['#0066cc', '#009999', '#9999ff', '#CC6677', '#DDCC77', '#882255', '#71CCD4', '#F4A15D', '#BF59A2', '#77C36D','#000089','#BF5425','#0A0A0A'])
     mpl.rcParams['xtick.color'] = 'grey'
     mpl.rcParams['ytick.color'] = 'grey'
     mpl.rcParams['xtick.color'] = 'grey'
@@ -81,6 +87,7 @@ def standard_figure_settings_no_lines(figsize_x = 8.5, figsize_y = 8.5, markersi
     mpl.rcParams['axes.labelcolor'] = 'grey'
 
     mpl.rcParams['lines.linestyle'] = ''
+    mpl.rcParams["errorbar.capsize"] = 10
 
 
 
