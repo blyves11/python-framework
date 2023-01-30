@@ -28,6 +28,25 @@ def integrated_signal(self, potential1, potential2, x ="measurement_up_potential
     return integral
 
 
+def integrated_signal_absolute(self, potential1, potential2, x ="measurement_up_potential", y="measurement_up_current"):
+
+    integral = []
+    for i in range(self.dataFrame.shape[0]):
+        current = self.dataFrame[y].values[i]
+        potential = self.dataFrame[x].values[i]
+
+
+        intrest_current = current[potential > potential1]
+        interest_potential = potential[potential > potential1]
+        intrest_current = intrest_current[interest_potential < potential2]
+        integral.append(sum(abs(intrest_current)))
+
+    data_integral = pd.DataFrame({'integrated_signal'+y: integral})
+    self.dataFrame = self.dataFrame.join(data_integral)
+
+    return integral
+
+
 def integrated_normalized_signal(self, potential1, potential2):
     integral = []
     for i in range(self.dataFrame.shape[0]):
@@ -46,6 +65,10 @@ def integrated_normalized_signal(self, potential1, potential2):
     self.dataFrame = self.dataFrame.join(data_integral)
 
     return integral
+
+
+
+
 
 
 def substract_reference(self, end_reference=0.5, normalized = ''):
@@ -164,6 +187,11 @@ def substract_prescans(self, start_prescan=0):
     data_substracted_prescan = pd.DataFrame({'substracted_prescan_potential': substracted_prescan_potential})
     self.dataFrame = self.dataFrame.join(data_substracted_prescan)
 
+
+
+def data_analysis(self):
+    label = self.dataFrame['label'].values[i]
+    index_color = index_color + 1
 
 
 

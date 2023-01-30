@@ -184,6 +184,9 @@ def plot_multiple_measurements_normalized_to_pos(self, x = 'measurement_up_poten
     plt.close()
 
 
+
+
+
 def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measurement_up_current',
                                x_axis_label = 'potential [V]', y_axis_label = 'current [A]',
                                pot_region = '', save_name = '', index_list = '', label_list = '', color_list = '', save_dir = '', marker_list = '',
@@ -199,12 +202,20 @@ def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measure
     c_max = 0
     c_true = 0
     markers = list(Line2D.markers.keys())
+    label_memory = []
+    index_color = 0
     for i in index_list:
-
         if label_list == '':
             label = self.dataFrame['label'].values[i]
         else:
-            label = label_list[i]
+            if label_list[i] in label_memory:
+                label = ''
+            else:
+                label = label_list[i]
+                index_color = index_color + 1
+
+            label_memory.append(label)
+
 
 
         try:
@@ -240,8 +251,10 @@ def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measure
                 on_point = [int(len(potential[curve_points])/4),int(2*len(potential[curve_points])/3),int(3*len(potential[curve_points])/4)]
                 plt.plot(potential[curve_points], current[curve_points], label = label, color = color_list[color_index],marker= markers.pop(0) ,markevery=on_point)
             elif color_list == '':
-                plt.plot(potential[curve_points], current[curve_points], label = label)
+                plt.plot(potential[curve_points], current[curve_points], label = label, color = 'C'+str(index_color))
+            elif color_list == 'black and white':
                 #plt.plot(potential[curve_points], current[curve_points], label = label,color = 'k', marker = marker_list[i], markersize = 0.3)
+                plt.plot(potential[curve_points], current[curve_points], label = label, color = 'k', marker=" ",linestyle = marker_list[i], linewidth = 1)
             else:
                 plt.plot(potential[curve_points], current[curve_points], label = label, color = color_list[i])
 
