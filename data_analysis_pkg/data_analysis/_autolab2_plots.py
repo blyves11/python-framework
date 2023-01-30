@@ -189,7 +189,7 @@ def plot_multiple_measurements_normalized_to_pos(self, x = 'measurement_up_poten
 
 def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measurement_up_current',
                                x_axis_label = 'potential [V]', y_axis_label = 'current [A]',
-                               pot_region = '', save_name = '', index_list = '', label_list = '', color_list = '', save_dir = '', marker_list = '',
+                               pot_region = '', save_name = '', index_list = '', label_list = '', color_list = '', save_dir = '', marker_list = '', group_by_condition = True,
                                color_by_concentration = False, adapt_unit_x = 1, adapt_unit_y = 1, legend = True, transparent = False):
     """plots multiple curves into one plot in the first directory"""
 
@@ -204,25 +204,84 @@ def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measure
     markers = list(Line2D.markers.keys())
     label_memory = []
     index_color = 0
-    for i in index_list:
-        if label_list == '':
-            label = self.dataFrame['label'].values[i]
-        else:
-            if label_list[i] in label_memory:
+    #define colors according to color list or label list (or even concentration but the concentration part is rather old)
+    if group_by_condition == False:
+        for i in index_list:
+            if label_list == '':
+                label = self.dataFrame['label'].values[i]
+            else:
+                if label_list[i] in label_memory:
+                    label = ''
+                else:
+                    label = label_list[i]
+                    index_color = index_color + 1
+
+                label_memory.append(label)
+
+
+
+            try:
+                current = self.dataFrame[y].values[i]
+                potential = self.dataFrame[x].values[i]
+
+
+                if pot_region != '':
+                    curve_points1 = potential>pot_region[0]
+                    curve_points2 = potential<pot_region[1]
+                    curve_points = np.all([curve_points1, curve_points2], axis = 0)
+
+                else:
+                    curve_points = potential==potential
+
+                current = [x * adapt_unit_y for x in current]
+                current = np.array(current)
+                potential = [x * adapt_unit_x for x in potential]
+                potential = np.array(potential)
+
+
+                if color_by_concentration:
+                    color_list = mpl.rcParams['axes.prop_cycle'].by_key()['color']
+                    color_index = self.dataFrame[(self.dataFrame.concentration == self.dataFrame.iloc[i].concentration)].index.min()
+                    if color_index > c_max:
+                        if color_index == c_true:
+                            color_index = c_max
+                        else:
+                            c_true = color_index
+                            color_index = c_max + 1
+                            c_max = c_max + 1
+
+                    on_point = [int(len(potential[curve_points])/4),int(2*len(potential[curve_points])/3),int(3*len(potential[curve_points])/4)]
+                    plt.plot(potential[curve_points], current[curve_points], label = label, color = color_list[color_index],marker= markers.pop(0) ,markevery=on_point)
+                elif color_list == '':
+                    plt.plot(potential[curve_points], current[curve_points], label = label, color = 'C'+str(index_color))
+                elif color_list == 'black and white':
+                    #plt.plot(potential[curve_points], current[curve_points], label = label,color = 'k', marker = marker_list[i], markersize = 0.3)
+                    plt.plot(potential[curve_points], current[curve_points], label = label, color = 'k', marker=" ",linestyle = marker_list[i], linewidth = 1)
+                else:
+                    plt.plot(potential[curve_points], current[curve_points], label = label, color = color_list[i])
+
+            except:
+                print(f'Could not plot {self.dataFrame.iloc[i].label}')
+
+
+
+    else:
+
+        for i in index_list:
+            if self.dataFrame['condition'].values[i] in label_memory:
                 label = ''
             else:
-                label = label_list[i]
+                label = self.dataFrame['condition'].values[i]
                 index_color = index_color + 1
 
-            label_memory.append(label)
+                label_memory.append(label)
 
 
 
-        try:
             current = self.dataFrame[y].values[i]
             potential = self.dataFrame[x].values[i]
 
-    
+
             if pot_region != '':
                 curve_points1 = potential>pot_region[0]
                 curve_points2 = potential<pot_region[1]
@@ -235,11 +294,11 @@ def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measure
             current = np.array(current)
             potential = [x * adapt_unit_x for x in potential]
             potential = np.array(potential)
-    
+
 
             if color_by_concentration:
                 color_list = mpl.rcParams['axes.prop_cycle'].by_key()['color']
-                color_index = self.dataFrame[(self.dataFrame.concentration == self.dataFrame.iloc[i].concentration)].index.min() 
+                color_index = self.dataFrame[(self.dataFrame.concentration == self.dataFrame.iloc[i].concentration)].index.min()
                 if color_index > c_max:
                     if color_index == c_true:
                         color_index = c_max
@@ -258,10 +317,10 @@ def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measure
             else:
                 plt.plot(potential[curve_points], current[curve_points], label = label, color = color_list[i])
 
-        except:
-            print(f'Could not plot {self.dataFrame.iloc[i].label}')
 
-    
+
+
+
     plt.xlabel(x_axis_label)
     plt.ylabel(y_axis_label)
     if legend == True:

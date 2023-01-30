@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 
 
-def add_data_dissolution(self,new_directory, new_fname, label):
+def add_data_dissolution(self,new_directory, new_fname, label, condition = ''):
 
     data = pd.read_csv(new_directory + new_fname, delimiter='\t', skiprows = 0)
     if 'System' in data.columns[0]:
@@ -18,6 +18,7 @@ def add_data_dissolution(self,new_directory, new_fname, label):
 
     all_data = {'directory':                new_directory,
                 'label':                    label,
+                'condition':                condition,
                 'dissolution_fname':        new_fname,
                 'dissolution_time':         time,
                 'dissolution_current':      current
@@ -204,7 +205,7 @@ def add_data_impedance(self, new_directory, new_fname, label, impedance_cutoff =
             self.dataFrame[key][index[0]] = all_data[key]
 
 
-def add_data_measurement(self, new_directory, new_fname, label, concentration = ''):
+def add_data_measurement(self, new_directory, new_fname, label, concentration = '', condition = ''):
     """
 
     adds measurement data to the dataframe
@@ -214,9 +215,10 @@ def add_data_measurement(self, new_directory, new_fname, label, concentration = 
     :type new_directory: string
     :param new_filename: name of the saved data
     :type new_filename: string
-    :param label: label for the data
+    :param label: label for the data this is specific for each measurement. But the same for different parts of a measurement (dissultion, plating, measurment)
     :type label: string
-
+    :param condition: A codition of this data can be a concentration of a taget or anothe specific condition. It can be used liek a label for a group (what is displayed in the plot data).
+    :type condition: string
     """
     data = pd.read_csv(new_directory + new_fname, delimiter='\t')
     
@@ -281,6 +283,7 @@ def add_data_measurement(self, new_directory, new_fname, label, concentration = 
     all_data = {'directory':                    new_directory,
                 'label':                        label,
                 'concentration':                concentration,
+                'condition':                    condition,
                 'measurment_fname':             new_fname,
                 'measurement_up_time':          time_up_meas,
                 'measurement_up_current':       current_up_meas,
@@ -311,7 +314,7 @@ def add_data_measurement(self, new_directory, new_fname, label, concentration = 
             self.dataFrame[key][index[0]] = all_data[key]
 
 
-def add_data_reference_measurement(self, new_directory, new_fname, label, concentration = ''):
+def add_data_reference_measurement(self, new_directory, new_fname, label, concentration = '', condition = ''):
     """
 
     adds reference measurement data to the dataframe
@@ -321,8 +324,10 @@ def add_data_reference_measurement(self, new_directory, new_fname, label, concen
     :type new_directory: string
     :param new_filename: name of the saved data
     :type new_filename: string
-    :param label: label for the data
+    :param label: label for the data this is specific for each measurement. But the same for different parts of a measurement (dissultion, plating, measurment)
     :type label: string
+    :param condition: A codition of this data can be a concentration of a taget or anothe specific condition. It can be used liek a label for a group (what is displayed in the plot data).
+    :type condition: string
 
     """
     data = pd.read_csv(new_directory + new_fname, delimiter='\t')
@@ -388,6 +393,7 @@ def add_data_reference_measurement(self, new_directory, new_fname, label, concen
     all_data = {'directory':                    new_directory,
                 'label':                        label,
                 'concentration':                concentration,
+                'condition':                    condition,
                 'reference_measurment_fname':             new_fname,
                 'reference_measurement_up_time':          time_up_meas,
                 'reference_measurement_up_current':       current_up_meas,
@@ -436,8 +442,10 @@ def add_data_measurement_switches(self, new_directory, new_fname, label):
     :type new_directory: string
     :param new_fname: name of the saved data
     :type new_fname: string
-    :param label: label for the data
+    :param label: label for the data this is specific for each measurement. But the same for different parts of a measurement (dissultion, plating, measurment)
     :type label: string
+    :param condition: A codition of this data can be a concentration of a taget or anothe specific condition. It can be used liek a label for a group (what is displayed in the plot data).
+    :type condition: string
 
     """
     data = pd.read_csv(new_directory + new_fname, delimiter='\t')
@@ -521,7 +529,7 @@ def add_data_measurement_switches(self, new_directory, new_fname, label):
             self.dataFrame[key][index[0]] = all_data[key]
 
 
-def add_data_measurement_sqv(self, new_directory, new_fname, label, concentration = ''):
+def add_data_measurement_sqv(self, new_directory, new_fname, label, concentration = '', condition = ''):
     """
 
     adds measurement data to the dataframe
@@ -531,8 +539,10 @@ def add_data_measurement_sqv(self, new_directory, new_fname, label, concentratio
     :type new_directory: string
     :param new_filename: name of the saved data
     :type new_filename: string
-    :param label: label for the data
+    :param label: label for the data this is specific for each measurement. But the same for different parts of a measurement (dissultion, plating, measurment)
     :type label: string
+    :param condition: A codition of this data can be a concentration of a taget or anothe specific condition. It can be used liek a label for a group (what is displayed in the plot data).
+    :type condition: string
 
     """
 
@@ -548,6 +558,7 @@ def add_data_measurement_sqv(self, new_directory, new_fname, label, concentratio
         'directory':                    new_directory,
         'label':                        label,
         'concentration':                concentration,
+        'condition':                    condition,
         'measurment_fname':             new_fname,
         'measurement_up_time':          time,
         'measurement_up_current':       current,
@@ -634,8 +645,10 @@ def add_data_prescan(self,new_directory, new_fname, label):
     :type new_directory: string
     :param new_filename: name of the saved data
     :type new_filename: string
-    :param label: label for the data
+    :param label: label for the data this is specific for each measurement. But the same for different parts of a measurement (dissultion, plating, measurment)
     :type label: string
+    :param condition: A codition of this data can be a concentration of a taget or anothe specific condition. It can be used liek a label for a group (what is displayed in the plot data).
+    :type condition: string
 
     """
 
@@ -838,7 +851,7 @@ def add_data_prescan_switches(self, new_directory, new_fname, label):
             # print(self.dataFrame[key][index[0]])
 
 
-def add_data_plating(self, new_directory, new_fname, label):
+def add_data_plating(self, new_directory, new_fname, label,condition = ''):
     """
     Add plating measurement dataa from autlab measurement. 
     Columns names are: [Time (s), WE(1).Potential (V), WE(1).Current (A)]
@@ -877,6 +890,7 @@ def add_data_plating(self, new_directory, new_fname, label):
     if len(index) == 0:
         plating_data['directory'] = new_directory
         plating_data['label'] = label
+        plating_data['condition'] = condition
         self.dataFrame = self.dataFrame.append(plating_data, ignore_index=True)
     else:
         for key in plating_data:
@@ -969,8 +983,9 @@ def add_data_measurement_TIM(self, new_directory, new_fname, label, concentratio
     :type new_directory: string
     :param new_filename: name of the saved data
     :type new_filename: string
-    :param label: label for the data
+    :param label: label for the data this is specific for each measurement. But the same for different parts of a measurement (dissultion, plating, measurment)
     :type label: string
+
 
     """
     prescan="measurement(1).txt"
@@ -1034,7 +1049,7 @@ def add_data_measurement_TIM(self, new_directory, new_fname, label, concentratio
             # else:
             self.dataFrame[key][index[0]] = all_data[key]
 
-def add_data_measurement_full_current(self, new_directory, new_fname, label, concentration = ''):
+def add_data_measurement_full_current(self, new_directory, new_fname, label, concentration = '', condition = ''):
     """
 
     adds measurement data to the dataframe
@@ -1044,8 +1059,10 @@ def add_data_measurement_full_current(self, new_directory, new_fname, label, con
     :type new_directory: string
     :param new_filename: name of the saved data
     :type new_filename: string
-    :param label: label for the data
+    :param label: label for the data this is specific for each measurement. But the same for different parts of a measurement (dissultion, plating, measurment)
     :type label: string
+    :param condition: A codition of this data can be a concentration of a taget or anothe specific condition. It can be used liek a label for a group (what is displayed in the plot data).
+    :type condition: string
 
     """
     up_data = pd.read_csv(new_directory +'measurement(3).txt', delimiter='\t')
@@ -1123,6 +1140,7 @@ def add_data_measurement_full_current(self, new_directory, new_fname, label, con
     all_data = {'directory':                    new_directory,
                 'label':                        label,
                 'concentration':                concentration,
+                'condition':                    condition,
                 'measurment_fname':             new_fname,
                 'measurement_up_time':          time_up_meas,
                 'measurement_up_current':       current_up_meas,

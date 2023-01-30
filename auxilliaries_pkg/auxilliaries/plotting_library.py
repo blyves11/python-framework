@@ -1,6 +1,64 @@
 import matplotlib as mpl
 import matplotlib.pylab as plt
 
+
+
+
+def figure_settings_documentation(figsize_x = 8.5, figsize_y = 8.5, colorscheme = 'individual'):
+
+    """
+    :param figsize_x: size of the figure in cm (default 8.5 cm)
+    :param figsize_y: size of the figure in cm (default 8.5 cm)
+    :param colorscheme: which colorscheme to use: indidual (easy to distinguish), hemetron (hemetron colors)
+    """
+
+    figsize_x_inch = figsize_x /2.54
+    figsize_y_inch = figsize_y /2.54
+    # print(mpl.rcParams.keys())
+
+
+    mpl.rcParams['legend.frameon'] = False
+    mpl.rcParams['lines.linewidth'] = 0.3
+    mpl.rcParams['lines.linestyle'] = ''
+    mpl.rcParams['lines.marker'] = '.'
+    mpl.rcParams['lines.markersize'] = 3
+    mpl.rcParams['font.sans-serif'] = 'Arial'
+    mpl.rcParams['font.size'] = 16
+    mpl.rcParams['figure.figsize'] = figsize_x_inch, figsize_y_inch
+    mpl.rcParams['axes.spines.right'] = False
+    mpl.rcParams['axes.spines.top'] = False
+    mpl.rcParams['axes.labelpad'] = 0
+    mpl.rcParams['figure.dpi'] = 600
+    mpl.rcParams['figure.autolayout'] = True
+    mpl.rcParams['legend.markerscale'] = 3
+    # mpl.rcParams['legend.labelcolor'] = 'grey'
+    # mpl.rcParams['legend.fontsize'] = 16
+
+    if colorscheme == 'individual':
+        mpl.rcParams['axes.prop_cycle'] = mpl.cycler('color', ['#0066cc', '#009999', '#9999ff', '#CC6677', '#DDCC77', '#882255', '#71CCD4', '#F4A15D', '#BF59A2', '#77C36D','#000089','#BF5425','#0A0A0A'])
+    if colorscheme == 'hemetron':
+        mpl.rcParams['axes.prop_cycle'] = mpl.cycler(color = ['#861021', '#A0534E', '#AE6B62', '#D0A194', '#EED7D2', '#E8DFDF', '#CFC3C3', '#B4A7A7', '#9A8C8C', '#887878'])
+
+
+
+    mpl.rcParams['xtick.color'] = 'grey'
+    mpl.rcParams['ytick.color'] = 'grey'
+    mpl.rcParams['xtick.color'] = 'grey'
+    mpl.rcParams['axes.edgecolor'] = 'grey'
+    mpl.rcParams['axes.labelcolor'] = 'grey'
+
+
+
+
+
+
+
+
+
+
+
+
+
 def standard_figure_settings2(figsize_x = 8.5, figsize_y = 8.5, markersize = 0.5):
     standard_figure_settings_no_lines(figsize_x = figsize_x, figsize_y = figsize_y , markersize = markersize)
     mpl.rcParams['lines.markeredgecolor']='auto'
@@ -189,7 +247,7 @@ if __name__ == '__main__':
 
     import numpy as np
 
-    standard_figure_settings()
+    figure_settings_documentation(colorscheme = 'hemetron')
 
     y_1 = np.linspace(1,1,5)
     y_2 = np.linspace(1,2,5)
@@ -198,6 +256,13 @@ if __name__ == '__main__':
     y_5 = np.linspace(1,5,5)
     y_6 = np.linspace(1, 6, 5)
     y_7 = np.linspace(1, 7, 5)
+    y_8 = np.linspace(1, 8, 5)
+    y_9 = np.linspace(1, 9, 5)
+    y_10 = np.linspace(1, 10, 5)
+    y_11 = np.linspace(1, 11, 5)
+    y_12 = np.linspace(1, 12, 5)
+    y_13 = np.linspace(1, 13, 5)
+
 
     plt.plot(y_1)
     plt.plot(y_2)
@@ -206,6 +271,12 @@ if __name__ == '__main__':
     plt.plot(y_5)
     plt.plot(y_6)
     plt.plot(y_7)
+    plt.plot(y_8)
+    plt.plot(y_9)
+    plt.plot(y_10)
+    plt.plot(y_11)
+    plt.plot(y_12)
+    plt.plot(y_13)
 
     plt.xlabel('x axis')
     plt.xlabel('y axis')

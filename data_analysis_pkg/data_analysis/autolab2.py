@@ -45,7 +45,7 @@ class Autolab_Measurement(): #Autolab Main Class
     def __init__(self):
         "sets up and empty pandas dataframe where the data can be loaded"
 
-        self.columns = ['directory', 'label', 'concentration',
+        self.columns = ['directory', 'label', 'concentration','condition',
                         'target_fname', 'target_quantity', 'target_unit',
                         'prescan_fname', 'prescan_up_time', 'prescan_up_current', 'prescan_up_potential', #prescan
                         'prescan_down_time', 'prescan_down_current', 'prescan_down_potential', 'prescan_current', 'prescan_potential', #prescan
