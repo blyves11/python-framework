@@ -298,7 +298,7 @@ def smoothen_data(self, column_name, window_size=15):
             self.dataFrame[column_name][idx] = data_smoothen
 
 
-def adjust_for_local_min(self, cutoff=0.8, non_peak_value=0.1, x = 'measurement_up_potential', y = 'measurement_up_current'):
+def adjust_for_local_min(self, cutoff=0.8, non_peak_value=0, x = 'measurement_up_potential', y = 'measurement_up_current'):
     """
     shifts the measurement so all are around 0
     It finds the min and sets it to 0
