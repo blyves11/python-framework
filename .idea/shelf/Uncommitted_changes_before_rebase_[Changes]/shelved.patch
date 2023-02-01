@@ -1,0 +1,64 @@
+Index: .idea/Python Framework.iml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+><?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<module type=\"PYTHON_MODULE\" version=\"4\">\n  <component name=\"NewModuleRootManager\">\n    <content url=\"file://$MODULE_DIR$\">\n      <excludeFolder url=\"file://$MODULE_DIR$/venv\" />\n    </content>\n    <orderEntry type=\"jdk\" jdkName=\"Python 3.8 (gitPythonFramework)\" jdkType=\"Python SDK\" />\n    <orderEntry type=\"sourceFolder\" forTests=\"false\" />\n  </component>\n  <component name=\"PyDocumentationSettings\">\n    <option name=\"renderExternalDocumentation\" value=\"true\" />\n  </component>\n</module>
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/.idea/Python Framework.iml b/.idea/Python Framework.iml
+--- a/.idea/Python Framework.iml	(revision 0fa60e60ffc9af09fad0b7303e2f44709e998eae)
++++ b/.idea/Python Framework.iml	(date 1675155991624)
+@@ -4,7 +4,7 @@
+     <content url="file://$MODULE_DIR$">
+       <excludeFolder url="file://$MODULE_DIR$/venv" />
+     </content>
+-    <orderEntry type="jdk" jdkName="Python 3.8 (gitPythonFramework)" jdkType="Python SDK" />
++    <orderEntry type="jdk" jdkName="Python 3.6 (lbb)" jdkType="Python SDK" />
+     <orderEntry type="sourceFolder" forTests="false" />
+   </component>
+   <component name="PyDocumentationSettings">
+Index: .idea/misc.xml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+><?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<project version=\"4\">\n  <component name=\"ProjectRootManager\" version=\"2\" project-jdk-name=\"Python 3.8 (gitPythonFramework)\" project-jdk-type=\"Python SDK\" />\n  <component name=\"PyCharmProfessionalAdvertiser\">\n    <option name=\"shown\" value=\"true\" />\n  </component>\n</project>
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/.idea/misc.xml b/.idea/misc.xml
+--- a/.idea/misc.xml	(revision 0fa60e60ffc9af09fad0b7303e2f44709e998eae)
++++ b/.idea/misc.xml	(date 1675155991626)
+@@ -1,6 +1,6 @@
+ <?xml version="1.0" encoding="UTF-8"?>
+ <project version="4">
+-  <component name="ProjectRootManager" version="2" project-jdk-name="Python 3.8 (gitPythonFramework)" project-jdk-type="Python SDK" />
++  <component name="ProjectRootManager" version="2" project-jdk-name="Python 3.6 (lbb)" project-jdk-type="Python SDK" />
+   <component name="PyCharmProfessionalAdvertiser">
+     <option name="shown" value="true" />
+   </component>
+Index: data_analysis_pkg/data_analysis.egg-info/SOURCES.txt
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>setup.py\ndata_analysis/LOD_calculator.py\ndata_analysis/__init__.py\ndata_analysis/_autolab2_add.py\ndata_analysis/_autolab2_explorations.py\ndata_analysis/_autolab2_plots.py\ndata_analysis/_autolab2_process.py\ndata_analysis/autolab2.py\ndata_analysis/datapoints.py\ndata_analysis/different people.py\ndata_analysis/multiplexer.py\ndata_analysis/objectives.py\ndata_analysis/yves.py\ndata_analysis.egg-info/PKG-INFO\ndata_analysis.egg-info/SOURCES.txt\ndata_analysis.egg-info/dependency_links.txt\ndata_analysis.egg-info/requires.txt\ndata_analysis.egg-info/top_level.txt
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/data_analysis_pkg/data_analysis.egg-info/SOURCES.txt b/data_analysis_pkg/data_analysis.egg-info/SOURCES.txt
+--- a/data_analysis_pkg/data_analysis.egg-info/SOURCES.txt	(revision 0fa60e60ffc9af09fad0b7303e2f44709e998eae)
++++ b/data_analysis_pkg/data_analysis.egg-info/SOURCES.txt	(date 1675155851864)
+@@ -1,5 +1,4 @@
+ setup.py
+-data_analysis/LOD_calculator.py
+ data_analysis/__init__.py
+ data_analysis/_autolab2_add.py
+ data_analysis/_autolab2_explorations.py
+@@ -7,9 +6,9 @@
+ data_analysis/_autolab2_process.py
+ data_analysis/autolab2.py
+ data_analysis/datapoints.py
+-data_analysis/different people.py
+ data_analysis/multiplexer.py
+ data_analysis/objectives.py
++data_analysis/optical_analysis.py
+ data_analysis/yves.py
+ data_analysis.egg-info/PKG-INFO
+ data_analysis.egg-info/SOURCES.txt

@@ -84,7 +84,7 @@ class Autolab_Measurement(): #Autolab Main Class
     from ._autolab2_process import (substract_prescans, find_max, smoothen_data, find_peak, find_charge_gauss, find_tot_max, evaluate_r_squared, fit_F12, adjust_for_local_min,
                                     get_charge_F12, get_charge_F12_fix_peak, readoutv2_integrate, get_OCP_values, get_plating_potentials,
                                     integrated_signal,integrated_signal_absolute, integrated_normalized_signal, readout_integrate_zeroing, readout_integrate_normalized,
-                                    find_peak_shift,substract_reference,find_peak_general, normalize, normalize_by_reference_peak)
+                                    find_peak_shift,substract_reference,find_peak_general, normalize, normalize_by_reference_peak, data_analysis, cathodic_signal)
 
     from ._autolab2_explorations import (exploration_prescan_measurement_overlap, exploration_find_peak, exploration_fit, exploration_readoutv2_integrate, exploration_readoutv2_linear_reg)
 

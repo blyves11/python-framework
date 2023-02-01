@@ -56,10 +56,10 @@ def integrated_normalized_signal(self, potential1, potential2):
         # normalize
         current = (current / current[0])
 
-        intrest_current = current[potential > potential1]
+        interest_current = current[potential > potential1]
         interest_potential = potential[potential > potential1]
-        intrest_current = intrest_current[interest_potential < potential2]
-        integral.append(sum(intrest_current))
+        interest_current = interest_current[interest_potential < potential2]
+        integral.append(sum(interest_current))
 
     data_integral = pd.DataFrame({'integrated_signal': integral})
     self.dataFrame = self.dataFrame.join(data_integral)
@@ -189,11 +189,74 @@ def substract_prescans(self, start_prescan=0):
 
 
 
-def data_analysis(self):
-    label = self.dataFrame['label'].values[i]
-    index_color = index_color + 1
+def data_analysis(self, cutoff=0.3, r=0.1):
+    # label = self.dataFrame['label'].values[i]
+    # index_color = index_color + 1
+    self.find_peak(cutoff=cutoff)
+    self.cathodic_signal()
+    df = self.dataFrame
 
+    # if no peaks or negative peaks, set to NaN as equivalent to no peak
+    df.measurement_up_current_current_max = df["measurement_up_current_current_max"].apply(lambda x: np.nan if x <= 0 else x)
 
+    conditions = df.condition.unique()
+    print(conditions)
+    for cond in conditions:
+        print(df[df.condition == cond][["measurement_up_current_current_max","integrated_norm_signal"]])
+        peak_list = df[df.condition == cond][["measurement_up_current_current_max"]]
+
+        print(f'\n\nFor anodic signals of label: {cond}')
+        print(f'Mean: {np.nanmean(peak_list):.2e}')
+        print(f'Median: {np.nanmedian(peak_list):.2e}')
+        print(f'Standard Deviation: {np.nanstd(peak_list):.2e}')
+        print(f'CV: {np.abs(np.nanstd(peak_list) / np.nanmean(peak_list) * 100):.1f}%\n')
+
+        integral_list = df[df.condition == cond][["integrated_norm_signal"]]
+        print(f'For cathodic signals of label: {cond}')
+        print(f'Mean: {np.nanmean(integral_list):.2e}')
+        print(f'Median: {np.nanmedian(integral_list):.2e}')
+        print(f'Standard Deviation: {np.nanstd(integral_list):.2e}')
+        print(f'CV: {np.nanstd(integral_list) / np.nanmean(integral_list) * 100:.1f}%\n')
+
+        anodic_combined_list = np.zeros(len(peak_list))
+        for i, signal in enumerate(peak_list):
+            print(signal, type(signal))
+            if np.isnan(signal):
+                anodic_combined_list[i] = 0
+            else:
+                anodic_combined_list[i] = signal
+        if np.isnan(np.nanmax(peak_list)):
+            combined_list = r * np.abs(np.asarray(integral_list)) / np.max(np.abs(np.asarray(integral_list)))
+        else:
+            combined_list = r * np.abs(np.asarray(integral_list)) / np.max(np.abs(np.asarray(integral_list))) + \
+                            (1 - r) * np.asarray(anodic_combined_list) / np.nanmax(np.asarray(anodic_combined_list))
+
+def cathodic_signal(self, lower_pot = -0.3, interval_time = 0.0244):
+    """
+    Integrates the normalized cathodic signal from lower pot to where the current crosses zero
+    adjust_for_local_min must be called before calling this function,
+    thus in the absence of an anodic peak, current reaches zero at V=0
+    Also adds an 'integrated_norm_signal' column in the dataframe with the corresponding values
+    :param self:
+    :param lower_pot: default set to -0.3, can be adjusted if desired
+    :param interval_time: fixed to 0.0244 unless Autolab protocol is changed
+    :return:
+    """
+    integral = []
+    for i in range(self.dataFrame.shape[0]):
+        current = self.dataFrame['measurement_up_current'].values[i]
+        potential = self.dataFrame['measurement_up_potential'].values[i]
+
+        # normalize
+        current = (current / current[0])
+
+        signal = current[(potential > lower_pot) & (current > 0)].sum() * interval_time
+        integral.append(signal)
+
+    data_integral = pd.DataFrame({'integrated_norm_signal': integral})
+    self.dataFrame = self.dataFrame.join(data_integral)
+
+    return integral
 
 
 

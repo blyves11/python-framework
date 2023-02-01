@@ -1,6 +1,7 @@
 import matplotlib as mpl
 import matplotlib.pylab as plt
-
+import matplotlib.font_manager as font_manager
+import glob,os
 
 
 
@@ -16,13 +17,19 @@ def figure_settings_documentation(figsize_x = 8.5, figsize_y = 8.5, colorscheme 
     figsize_y_inch = figsize_y /2.54
     # print(mpl.rcParams.keys())
 
+    wd = os.path.abspath(os.path.dirname(__file__))
+    font_dir = os.path.join(wd, 'Poppins')
+
+    for font in font_manager.findSystemFonts(font_dir):
+        font_manager.fontManager.addfont(font)
 
     mpl.rcParams['legend.frameon'] = False
     mpl.rcParams['lines.linewidth'] = 0.3
     mpl.rcParams['lines.linestyle'] = ''
     mpl.rcParams['lines.marker'] = '.'
     mpl.rcParams['lines.markersize'] = 3
-    mpl.rcParams['font.sans-serif'] = 'Arial'
+    # mpl.rcParams['font.sans-serif'] = 'Arial'
+    mpl.rcParams['font.family'] = 'Poppins'
     mpl.rcParams['font.size'] = 16
     mpl.rcParams['figure.figsize'] = figsize_x_inch, figsize_y_inch
     mpl.rcParams['axes.spines.right'] = False
