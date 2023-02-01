@@ -30,7 +30,9 @@ def figure_settings_documentation(figsize_x = 8.5, figsize_y = 8.5, colorscheme 
     mpl.rcParams['lines.markersize'] = 3
     # mpl.rcParams['font.sans-serif'] = 'Arial'
     mpl.rcParams['font.family'] = 'Poppins'
-    mpl.rcParams['font.size'] = 16
+    mpl.rcParams['axes.labelsize'] = 16
+    mpl.rcParams['xtick.labelsize'] = 16
+    mpl.rcParams['ytick.labelsize'] = 16
     mpl.rcParams['figure.figsize'] = figsize_x_inch, figsize_y_inch
     mpl.rcParams['axes.spines.right'] = False
     mpl.rcParams['axes.spines.top'] = False
@@ -38,17 +40,15 @@ def figure_settings_documentation(figsize_x = 8.5, figsize_y = 8.5, colorscheme 
     mpl.rcParams['figure.dpi'] = 600
     mpl.rcParams['figure.autolayout'] = True
     mpl.rcParams['legend.markerscale'] = 3
-    # mpl.rcParams['legend.labelcolor'] = 'grey'
-    # mpl.rcParams['legend.fontsize'] = 16
+    # print(mpl.rcParams.keys())
+    mpl.rcParams['text.color'] = 'grey'
+    mpl.rcParams['legend.fontsize'] = 16
 
     if colorscheme == 'individual':
         mpl.rcParams['axes.prop_cycle'] = mpl.cycler('color', ['#0066cc', '#009999', '#9999ff', '#CC6677', '#DDCC77', '#882255', '#71CCD4', '#F4A15D', '#BF59A2', '#77C36D','#000089','#BF5425','#0A0A0A'])
     if colorscheme == 'hemetron':
         mpl.rcParams['axes.prop_cycle'] = mpl.cycler(color = ['#861021', '#A0534E', '#AE6B62', '#D0A194', '#EED7D2', '#E8DFDF', '#CFC3C3', '#B4A7A7', '#9A8C8C', '#887878'])
 
-
-
-    mpl.rcParams['xtick.color'] = 'grey'
     mpl.rcParams['ytick.color'] = 'grey'
     mpl.rcParams['xtick.color'] = 'grey'
     mpl.rcParams['axes.edgecolor'] = 'grey'

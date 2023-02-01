@@ -187,49 +187,83 @@ def substract_prescans(self, start_prescan=0):
     data_substracted_prescan = pd.DataFrame({'substracted_prescan_potential': substracted_prescan_potential})
     self.dataFrame = self.dataFrame.join(data_substracted_prescan)
 
+def save_raw_data(self, columns=None, header=None):
+    if columns == None:
+        columns = ['label', 'measurement_up_current_current_max', 'integrated_norm_signal', 'weighted_signal',
+                   'condition']
 
+    if header == None:
+        self.dataFrame.to_csv(self.dataFrame['directory'].values[0] + 'data.csv', columns=columns)
+    else:
+        self.dataFrame.to_csv(self.dataFrame['directory'].values[0] + 'data.csv', columns=columns, header=header)
 
-def data_analysis(self, cutoff=0.3, r=0.1):
-    # label = self.dataFrame['label'].values[i]
-    # index_color = index_color + 1
-    self.find_peak(cutoff=cutoff)
+def data_processing(self, cutoff=0.3, r=0.1):
+    # preprocessing data
+    self.smoothen_data('measurement_up_current', window_size=15)
+    self.adjust_for_local_min(cutoff=cutoff)
+    self.normalize('measurement_up_current')
+
+    # computing anodic and cathodic signals
+    self.find_peak_general(cutoff=cutoff)
     self.cathodic_signal()
     df = self.dataFrame
 
-    # if no peaks or negative peaks, set to NaN as equivalent to no peak
-    df.measurement_up_current_current_max = df["measurement_up_current_current_max"].apply(lambda x: np.nan if x <= 0 else x)
+    # if no peaks or negative peaks, set to 0 and overwrite dataframe
+    self.dataFrame.measurement_up_current_current_max = df["measurement_up_current_current_max"].apply(lambda x: 0 if x <= 0 else x)
+
+    # compute weighted signal
+    df = self.dataFrame
+    all_peak_list = np.array(df[["measurement_up_current_current_max"]]).squeeze()
+    all_integral_list = np.array(df[["integrated_norm_signal"]]).squeeze()
+
+    if np.max(all_peak_list) == 0:
+        combined_list = r * np.divide(all_integral_list, np.max(all_integral_list))
+    else:
+        combined_list = r * np.divide(all_integral_list, np.max(all_integral_list)) + \
+                        (1 - r) * np.divide(all_peak_list,np.max(all_peak_list))
+
+    # print(combined_list)
+    data_weighted = pd.DataFrame({'weighted_signal': combined_list})
+    self.dataFrame = self.dataFrame.join(data_weighted)
+
+    # recopy new dataframe
+    df = self.dataFrame
 
     conditions = df.condition.unique()
-    print(conditions)
+    # print(conditions)
+    print(f'Data analysis summary\n')
+    print(u'\u2500' * 50)
     for cond in conditions:
-        print(df[df.condition == cond][["measurement_up_current_current_max","integrated_norm_signal"]])
-        peak_list = df[df.condition == cond][["measurement_up_current_current_max"]]
 
-        print(f'\n\nFor anodic signals of label: {cond}')
-        print(f'Mean: {np.nanmean(peak_list):.2e}')
-        print(f'Median: {np.nanmedian(peak_list):.2e}')
-        print(f'Standard Deviation: {np.nanstd(peak_list):.2e}')
-        print(f'CV: {np.abs(np.nanstd(peak_list) / np.nanmean(peak_list) * 100):.1f}%\n')
-
-        integral_list = df[df.condition == cond][["integrated_norm_signal"]]
-        print(f'For cathodic signals of label: {cond}')
-        print(f'Mean: {np.nanmean(integral_list):.2e}')
-        print(f'Median: {np.nanmedian(integral_list):.2e}')
-        print(f'Standard Deviation: {np.nanstd(integral_list):.2e}')
-        print(f'CV: {np.nanstd(integral_list) / np.nanmean(integral_list) * 100:.1f}%\n')
-
-        anodic_combined_list = np.zeros(len(peak_list))
-        for i, signal in enumerate(peak_list):
-            print(signal, type(signal))
-            if np.isnan(signal):
-                anodic_combined_list[i] = 0
-            else:
-                anodic_combined_list[i] = signal
-        if np.isnan(np.nanmax(peak_list)):
-            combined_list = r * np.abs(np.asarray(integral_list)) / np.max(np.abs(np.asarray(integral_list)))
+        peak_list = np.array(df[df.condition == cond][["measurement_up_current_current_max"]])
+        print(f'Data for condition: {cond}\n')
+        num_peak = int((peak_list>0).sum())
+        print(f'Anodic signal:')
+        print(f'There are {num_peak} peaks')
+        print(f'Mean: {np.mean(peak_list):.2e}')
+        print(f'Median: {np.median(peak_list):.2e}')
+        print(f'Standard Deviation: {np.std(peak_list):.2e}')
+        if np.mean(peak_list) == 0:
+            print(f'CV cannot be computed because mean is zero\n')
         else:
-            combined_list = r * np.abs(np.asarray(integral_list)) / np.max(np.abs(np.asarray(integral_list))) + \
-                            (1 - r) * np.asarray(anodic_combined_list) / np.nanmax(np.asarray(anodic_combined_list))
+            print(f'CV: {np.abs(np.std(peak_list) / np.mean(peak_list) * 100):.1f}%\n')
+
+        integral_list = np.array(df[df.condition == cond][["integrated_norm_signal"]])
+        print(f'Cathodic signal:')
+        print(f'Mean: {np.mean(integral_list):.2e}')
+        print(f'Median: {np.median(integral_list):.2e}')
+        print(f'Standard Deviation: {np.std(integral_list):.2e}')
+        print(f'CV: {np.std(integral_list) / np.mean(integral_list) * 100:.1f}%\n')
+
+        weighted_list = np.array(df[df.condition == cond][["weighted_signal"]])
+        print(f'Weighted signal:')
+        print(f'Mean: {np.mean(weighted_list):.2e}')
+        print(f'Median: {np.median(weighted_list):.2e}')
+        print(f'Standard Deviation: {np.std(weighted_list):.2e}')
+        print(f'CV: {np.std(weighted_list) / np.mean(weighted_list) * 100:.1f}%')
+        print(u'\u2500' * 50)
+
+
 
 def cathodic_signal(self, lower_pot = -0.3, interval_time = 0.0244):
     """
@@ -244,18 +278,15 @@ def cathodic_signal(self, lower_pot = -0.3, interval_time = 0.0244):
     """
     integral = []
     for i in range(self.dataFrame.shape[0]):
-        current = self.dataFrame['measurement_up_current'].values[i]
+        current = self.dataFrame['normalized_measurement_up_current'].values[i]
         potential = self.dataFrame['measurement_up_potential'].values[i]
-
-        # normalize
-        current = (current / current[0])
 
         signal = current[(potential > lower_pot) & (current > 0)].sum() * interval_time
         integral.append(signal)
 
     data_integral = pd.DataFrame({'integrated_norm_signal': integral})
     self.dataFrame = self.dataFrame.join(data_integral)
-
+    # print(self.dataFrame.integrated_norm_signal)
     return integral
 
 
@@ -405,7 +436,7 @@ def find_peak_general(self, cutoff=0.8,x = 'measurement_up_potential', y = 'meas
     df = self.dataFrame
     for idx, stest in self.dataFrame.iterrows():
 
-        sys.stdout.write('\rExecute find_peak {}/{}'.format(idx + 1, df.shape[0]))
+        # sys.stdout.write('\rExecute find_peak {}/{}'.format(idx + 1, df.shape[0]))
 
         current = stest[y]
         potential = stest[x]
@@ -448,7 +479,7 @@ def find_peak_general(self, cutoff=0.8,x = 'measurement_up_potential', y = 'meas
                 df.loc[idx, x+'_current_min_pp'] = -1
                 df.loc[idx, y+'_current_min_pp'] = -1
                 df.loc[idx, y+'_cutoff_adjusts'] = n_adjust
-                print('No peak found for {}'.format(stest.label))
+                # print('No peak found for {}'.format(stest.label))
 
                 break;
 
@@ -458,7 +489,7 @@ def normalize(self,y = 'measurement_up_current'):
     current_list = []
     for i in range(self.dataFrame.shape[0]):
         current = self.dataFrame[y].values[i]
-        current = (current/current[1])
+        current = (current/current[0])
         current_list.append(current)
 
     data_nomralized = pd.DataFrame({'normalized_'+y: current_list})
@@ -490,7 +521,7 @@ def find_peak(self, cutoff=0.8):
     df = self.dataFrame
     for idx, stest in self.dataFrame.iterrows():
 
-        sys.stdout.write('\rExecute find_peak {}/{}'.format(idx + 1, df.shape[0]))
+        # sys.stdout.write('\rExecute find_peak {}/{}'.format(idx + 1, df.shape[0]))
 
         current = stest['measurement_up_current']
         potential = stest['measurement_up_potential']
@@ -533,7 +564,7 @@ def find_peak(self, cutoff=0.8):
                 df.loc[idx, 'v_current_min_pp'] = -1
                 df.loc[idx, 'i_current_min_pp'] = -1
                 df.loc[idx, 'n_cutoff_adjusts'] = n_adjust
-                print('No peak found for {}'.format(stest.label))
+                # print('No peak found for {}'.format(stest.label))
 
                 break;
 
