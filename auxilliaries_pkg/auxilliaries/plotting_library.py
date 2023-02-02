@@ -5,7 +5,7 @@ import glob,os
 
 
 
-def figure_settings_documentation(figsize_x = 8.5, figsize_y = 8.5, colorscheme = 'individual'):
+def figure_settings_documentation(figsize_x = 13, figsize_y = 8, colorscheme = 'individual'):
 
     """
     :param figsize_x: size of the figure in cm (default 8.5 cm)
