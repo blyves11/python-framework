@@ -252,7 +252,7 @@ def data_processing(self, window_size=15, cutoff=0.3, r=0.1, lower_pot = -0.3, i
     conditions = df.condition.unique()
     # prints summary of processed/analyzed data
     print(f'Data analysis summary\n')
-    print(u'\u2500' * 50)
+    print('_' * 50)
     for cond in conditions:
 
         peak_list = np.array(df[df.condition == cond][["measurement_up_current_current_max"]])
@@ -281,7 +281,7 @@ def data_processing(self, window_size=15, cutoff=0.3, r=0.1, lower_pot = -0.3, i
         print(f'Median: {np.median(weighted_list):.2e}')
         print(f'Standard Deviation: {np.std(weighted_list):.2e}')
         print(f'CV: {np.std(weighted_list) / np.mean(weighted_list) * 100:.1f}%')
-        print(u'\u2500' * 50)
+        print(u'_' * 50)
 
 
 
