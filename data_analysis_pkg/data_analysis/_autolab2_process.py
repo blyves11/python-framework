@@ -188,6 +188,13 @@ def substract_prescans(self, start_prescan=0):
     self.dataFrame = self.dataFrame.join(data_substracted_prescan)
 
 def save_raw_data(self, columns=None, header=None):
+    """
+    method to save desired columns (with desired header names) from the dataframe into a csv file
+    :param self:
+    :param columns: columns to extract
+    :param header: (optional) new header names for extracted columns, order matters
+    :return:
+    """
     if columns == None:
         columns = ['label', 'measurement_up_current_current_max', 'integrated_norm_signal', 'weighted_signal',
                    'condition']
@@ -197,15 +204,28 @@ def save_raw_data(self, columns=None, header=None):
     else:
         self.dataFrame.to_csv(self.dataFrame['directory'].values[0] + 'data.csv', columns=columns, header=header)
 
-def data_processing(self, cutoff=0.3, r=0.1):
+def data_processing(self, window_size=15, cutoff=0.3, r=0.1, lower_pot = -0.3, interval_time = 0.0244):
+    """
+    Preprocesses data by calling smoothen_data, adjust_for_local_min, and normalize, sequentially.
+    Then computes the anodic, cathodic, and weighted signal for all data.
+    Note that all non-peak values are set to zero.
+    The mean, median, std, and CV for anodic, cathodic, and weighted signal are summarized by condition
+    :param self:
+    :param window_size: window size for smoothen_data function
+    :param cutoff: cutoff potential for finding anodic peak
+    :param r: weight factor when computing weighted signal, r is the weight of the cathodic signal
+    :param lower_pot: lower potential boundary when integrating for cathodic signal
+    :param interval_time: interval time constant to take into account autolab protocol, to be adjusted if parameters of CV scan are changed.
+    :return:
+    """
     # preprocessing data
-    self.smoothen_data('measurement_up_current', window_size=15)
+    self.smoothen_data('measurement_up_current', window_size=window_size)
     self.adjust_for_local_min(cutoff=cutoff)
     self.normalize('measurement_up_current')
 
     # computing anodic and cathodic signals
     self.find_peak_general(cutoff=cutoff)
-    self.cathodic_signal()
+    self.cathodic_signal(lower_pot=lower_pot, interval_time=interval_time)
     df = self.dataFrame
 
     # if no peaks or negative peaks, set to 0 and overwrite dataframe
@@ -230,7 +250,7 @@ def data_processing(self, cutoff=0.3, r=0.1):
     df = self.dataFrame
 
     conditions = df.condition.unique()
-    # print(conditions)
+    # prints summary of processed/analyzed data
     print(f'Data analysis summary\n')
     print(u'\u2500' * 50)
     for cond in conditions:
