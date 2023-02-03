@@ -245,6 +245,7 @@ def data_processing(self, window_size=15, cutoff=0.3, r=0.1, lower_pot = -0.3, i
     # print(combined_list)
     data_weighted = pd.DataFrame({'weighted_signal': combined_list})
     self.dataFrame = self.dataFrame.join(data_weighted)
+    self.dataFrame = self.dataFrame.reindex(columns=[*self.dataFrame.columns.tolist(),'anodic_mean', 'anodic_std','cathodic_mean','cathodic_std','weighted_mean', 'weighted_std'])
 
     # recopy new dataframe
     df = self.dataFrame
@@ -256,31 +257,43 @@ def data_processing(self, window_size=15, cutoff=0.3, r=0.1, lower_pot = -0.3, i
     for cond in conditions:
 
         peak_list = np.array(df[df.condition == cond][["measurement_up_current_current_max"]])
+        anodic_mean = np.mean(peak_list)
+        anodic_std = np.std(peak_list)
+        self.dataFrame.loc[self.dataFrame['condition'] == cond, 'anodic_mean'] = anodic_mean
+        self.dataFrame.loc[self.dataFrame['condition'] == cond, 'anodic_std'] = anodic_std
         print(f'Data for condition: {cond}\n')
         num_peak = int((peak_list>0).sum())
         print(f'Anodic signal:')
         print(f'There are {num_peak} peaks')
-        print(f'Mean: {np.mean(peak_list):.2e}')
+        print(f'Mean: {anodic_mean:.2e}')
         print(f'Median: {np.median(peak_list):.2e}')
-        print(f'Standard Deviation: {np.std(peak_list):.2e}')
+        print(f'Standard Deviation: {anodic_std:.2e}')
         if np.mean(peak_list) == 0:
             print(f'CV cannot be computed because mean is zero\n')
         else:
-            print(f'CV: {np.abs(np.std(peak_list) / np.mean(peak_list) * 100):.1f}%\n')
+            print(f'CV: {anodic_std / anodic_mean * 100:.1f}%\n')
 
         integral_list = np.array(df[df.condition == cond][["integrated_norm_signal"]])
+        cathodic_mean = np.mean(integral_list)
+        cathodic_std = np.std(integral_list)
+        self.dataFrame.loc[self.dataFrame['condition'] == cond, 'cathodic_mean'] = cathodic_mean
+        self.dataFrame.loc[self.dataFrame['condition'] == cond, 'cathodic_std'] = cathodic_std
         print(f'Cathodic signal:')
-        print(f'Mean: {np.mean(integral_list):.2e}')
+        print(f'Mean: {cathodic_mean:.2e}')
         print(f'Median: {np.median(integral_list):.2e}')
-        print(f'Standard Deviation: {np.std(integral_list):.2e}')
-        print(f'CV: {np.std(integral_list) / np.mean(integral_list) * 100:.1f}%\n')
+        print(f'Standard Deviation: {cathodic_std:.2e}')
+        print(f'CV: {cathodic_std / cathodic_mean * 100:.1f}%\n')
 
         weighted_list = np.array(df[df.condition == cond][["weighted_signal"]])
+        weighted_mean = np.mean(weighted_list)
+        weighted_std = np.std(weighted_list)
+        self.dataFrame.loc[self.dataFrame['condition'] == cond, 'weighted_mean'] = weighted_mean
+        self.dataFrame.loc[self.dataFrame['condition'] == cond, 'weighted_std'] = weighted_std
         print(f'Weighted signal:')
-        print(f'Mean: {np.mean(weighted_list):.2e}')
+        print(f'Mean: {weighted_mean:.2e}')
         print(f'Median: {np.median(weighted_list):.2e}')
-        print(f'Standard Deviation: {np.std(weighted_list):.2e}')
-        print(f'CV: {np.std(weighted_list) / np.mean(weighted_list) * 100:.1f}%')
+        print(f'Standard Deviation: {weighted_std:.2e}')
+        print(f'CV: {weighted_std / weighted_mean * 100:.1f}%')
         print(u'_' * 50)
 
 
