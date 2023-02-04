@@ -204,7 +204,7 @@ def save_raw_data(self, columns=None, header=None):
     else:
         self.dataFrame.to_csv(self.dataFrame['directory'].values[0] + 'data.csv', columns=columns, header=header)
 
-def data_processing(self, window_size=15, cutoff=0.3, r=0.1, lower_pot = -0.3, interval_time = 0.0244):
+def data_processing(self, window_size=15, cutoff=0.3, r=0.1, lower_pot = -0.4, interval_time = 0.0244):
     """
     Preprocesses data by calling smoothen_data, adjust_for_local_min, and normalize, sequentially.
     Then computes the anodic, cathodic, and weighted signal for all data.
@@ -278,7 +278,7 @@ def data_processing(self, window_size=15, cutoff=0.3, r=0.1, lower_pot = -0.3, i
         cathodic_std = np.std(integral_list)
         self.dataFrame.loc[self.dataFrame['condition'] == cond, 'cathodic_mean'] = cathodic_mean
         self.dataFrame.loc[self.dataFrame['condition'] == cond, 'cathodic_std'] = cathodic_std
-        print(f'Cathodic signal:')
+        print(f'Cathodic signal (integrated from {lower_pot}V):')
         print(f'Mean: {cathodic_mean:.2e}')
         print(f'Median: {np.median(integral_list):.2e}')
         print(f'Standard Deviation: {cathodic_std:.2e}')
@@ -298,14 +298,14 @@ def data_processing(self, window_size=15, cutoff=0.3, r=0.1, lower_pot = -0.3, i
 
 
 
-def cathodic_signal(self, lower_pot = -0.3, interval_time = 0.0244):
+def cathodic_signal(self, lower_pot = -0.4, interval_time = 0.0244):
     """
     Integrates the normalized cathodic signal from lower pot to where the current crosses zero
     adjust_for_local_min must be called before calling this function,
     thus in the absence of an anodic peak, current reaches zero at V=0
     Also adds an 'integrated_norm_signal' column in the dataframe with the corresponding values
     :param self:
-    :param lower_pot: default set to -0.3, can be adjusted if desired
+    :param lower_pot: default set to -0.4V, can be adjusted if desired
     :param interval_time: fixed to 0.0244 unless Autolab protocol is changed
     :return:
     """
