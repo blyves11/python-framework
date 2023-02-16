@@ -189,7 +189,7 @@ def plot_multiple_measurements_normalized_to_pos(self, x = 'measurement_up_poten
 
 def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measurement_up_current',
                                x_axis_label = 'potential [V]', y_axis_label = 'current [A]',
-                               pot_region = '', save_name = '', index_list = '', label_list = '', color_list = '', save_dir = '', marker_list = '', group_by_condition = True,
+                               pot_region = '', save_name = '', index_list = '', label_list = '', color_list = ['C1'], save_dir = '', marker_list = '', group_by_condition = True,
                                color_by_concentration = False, adapt_unit_x = 1, adapt_unit_y = 1, legend = True, transparent = False):
     """plots multiple curves into one plot in the first directory"""
 
