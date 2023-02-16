@@ -30,11 +30,13 @@ def analysis(filenames, c_list, smoothing = 'True'):
 
         potp, conv = curve_fit(line,pixels,intensity)
 
-        intensity = intensity-(line(pixels,potp[0],potp[1]))
-        intensity = intensity - np.max(intensity)
+
         if smoothing:
             intensity = moving_average(intensity,n=10)# smoothing
             pixels = moving_average(pixels,n=10) # smoothing
+
+        intensity = intensity - (line(pixels, potp[0], potp[1]))
+        intensity = intensity - np.max(intensity)
 
         if np.max(pixels) < crop_x:
             crop_x = np.max(pixels)
