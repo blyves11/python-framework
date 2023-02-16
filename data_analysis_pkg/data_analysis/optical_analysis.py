@@ -52,4 +52,4 @@ def analysis(filenames, c_list, smoothing = 'True'):
     #fig.savefig('optical raw data SI' + '.png', format = 'png', dpi = 1200)
     fig.savefig('optical raw data' + '.png', format = 'png', dpi = 300)
 
-    return intensity_list
+    return signal
