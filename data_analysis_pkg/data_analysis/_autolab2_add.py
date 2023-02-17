@@ -205,7 +205,7 @@ def add_data_impedance(self, new_directory, new_fname, label, impedance_cutoff =
             self.dataFrame[key][index[0]] = all_data[key]
 
 
-def add_data_measurement(self, new_directory, new_fname, label, concentration = '', condition = ''):
+def add_data_measurement(self, new_directory, new_fname, label, concentration = '', condition = '', legend_label=''):
     """
 
     adds measurement data to the dataframe
@@ -217,8 +217,10 @@ def add_data_measurement(self, new_directory, new_fname, label, concentration = 
     :type new_filename: string
     :param label: label for the data this is specific for each measurement. But the same for different parts of a measurement (dissultion, plating, measurment)
     :type label: string
-    :param condition: A codition of this data can be a concentration of a taget or anothe specific condition. It can be used liek a label for a group (what is displayed in the plot data).
+    :param condition: A condition of this data can be a concentration of a target or another specific condition. It can be used like a label for a group (what is displayed in the plot data).
     :type condition: string
+    :param legend_label: A legend_label is the combination of a concentration and condition to differentiate plotted data for multiple concentrations and conditions in one plot.
+    :type legend_label: string
     """
     data = pd.read_csv(new_directory + new_fname, delimiter='\t')
     
@@ -284,6 +286,7 @@ def add_data_measurement(self, new_directory, new_fname, label, concentration = 
                 'label':                        label,
                 'concentration':                concentration,
                 'condition':                    condition,
+                'legend_label':                 legend_label,
                 'measurment_fname':             new_fname,
                 'measurement_up_time':          time_up_meas,
                 'measurement_up_current':       current_up_meas,
@@ -314,7 +317,7 @@ def add_data_measurement(self, new_directory, new_fname, label, concentration = 
             self.dataFrame[key][index[0]] = all_data[key]
 
 
-def add_data_reference_measurement(self, new_directory, new_fname, label, concentration = '', condition = ''):
+def add_data_reference_measurement(self, new_directory, new_fname, label, concentration = '', condition = '', legend_label=''):
     """
 
     adds reference measurement data to the dataframe
@@ -326,9 +329,10 @@ def add_data_reference_measurement(self, new_directory, new_fname, label, concen
     :type new_filename: string
     :param label: label for the data this is specific for each measurement. But the same for different parts of a measurement (dissultion, plating, measurment)
     :type label: string
-    :param condition: A codition of this data can be a concentration of a taget or anothe specific condition. It can be used liek a label for a group (what is displayed in the plot data).
+    :param condition: A condition of this data can be a concentration of a tagert or another specific condition. It can be used like a label for a group (what is displayed in the plot data).
     :type condition: string
-
+    :param legend_label: A legend_label is the combination of a concentration and condition to differentiate plotted data for multiple concentrations and conditions in one plot.
+    :type legend_label: string
     """
     data = pd.read_csv(new_directory + new_fname, delimiter='\t')
 
@@ -394,6 +398,7 @@ def add_data_reference_measurement(self, new_directory, new_fname, label, concen
                 'label':                        label,
                 'concentration':                concentration,
                 'condition':                    condition,
+                'legend_label':                 legend_label,
                 'reference_measurment_fname':             new_fname,
                 'reference_measurement_up_time':          time_up_meas,
                 'reference_measurement_up_current':       current_up_meas,

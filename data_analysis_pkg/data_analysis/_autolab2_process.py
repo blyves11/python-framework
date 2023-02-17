@@ -187,7 +187,7 @@ def substract_prescans(self, start_prescan=0):
     data_substracted_prescan = pd.DataFrame({'substracted_prescan_potential': substracted_prescan_potential})
     self.dataFrame = self.dataFrame.join(data_substracted_prescan)
 
-def save_raw_data(self, columns=None, header=None):
+def save_raw_data(self, csv_name = 'data.csv', columns=None, header=None):
     """
     method to save desired columns (with desired header names) from the dataframe into a csv file
     :param self:
@@ -200,9 +200,9 @@ def save_raw_data(self, columns=None, header=None):
                    'condition']
 
     if header == None:
-        self.dataFrame.to_csv(self.dataFrame['directory'].values[0] + 'data.csv', columns=columns)
+        self.dataFrame.to_csv(self.dataFrame['directory'].values[0] + csv_name, columns=columns)
     else:
-        self.dataFrame.to_csv(self.dataFrame['directory'].values[0] + 'data.csv', columns=columns, header=header)
+        self.dataFrame.to_csv(self.dataFrame['directory'].values[0] + csv_name, columns=columns, header=header)
 
 def data_processing(self, window_size=15, cutoff=0.3, r=0.1, lower_pot = -0.4, interval_time = 0.0244):
     """
@@ -249,18 +249,22 @@ def data_processing(self, window_size=15, cutoff=0.3, r=0.1, lower_pot = -0.4, i
 
     # recopy new dataframe
     df = self.dataFrame
+    if self.dataFrame.legend_label[0] == '':
+        label_buffer = 'condition'
+    else:
+        label_buffer = 'legend_label'
 
-    conditions = df.condition.unique()
+    conditions = df[label_buffer].unique()
     # prints summary of processed/analyzed data
     print(f'Data analysis summary\n')
     print('_' * 50)
     for cond in conditions:
 
-        peak_list = np.array(df[df.condition == cond][["measurement_up_current_current_max"]])
+        peak_list = np.array(df[df[label_buffer] == cond][["measurement_up_current_current_max"]])
         anodic_mean = np.mean(peak_list)
         anodic_std = np.std(peak_list)
-        self.dataFrame.loc[self.dataFrame['condition'] == cond, 'anodic_mean'] = anodic_mean
-        self.dataFrame.loc[self.dataFrame['condition'] == cond, 'anodic_std'] = anodic_std
+        self.dataFrame.loc[self.dataFrame[label_buffer] == cond, 'anodic_mean'] = anodic_mean
+        self.dataFrame.loc[self.dataFrame[label_buffer] == cond, 'anodic_std'] = anodic_std
         print(f'Data for condition: {cond}\n')
         num_peak = int((peak_list>0).sum())
         print(f'Anodic signal:')
@@ -273,22 +277,22 @@ def data_processing(self, window_size=15, cutoff=0.3, r=0.1, lower_pot = -0.4, i
         else:
             print(f'CV: {anodic_std / anodic_mean * 100:.1f}%\n')
 
-        integral_list = np.array(df[df.condition == cond][["integrated_norm_signal"]])
+        integral_list = np.array(df[df[label_buffer] == cond][["integrated_norm_signal"]])
         cathodic_mean = np.mean(integral_list)
         cathodic_std = np.std(integral_list)
-        self.dataFrame.loc[self.dataFrame['condition'] == cond, 'cathodic_mean'] = cathodic_mean
-        self.dataFrame.loc[self.dataFrame['condition'] == cond, 'cathodic_std'] = cathodic_std
+        self.dataFrame.loc[self.dataFrame[label_buffer] == cond, 'cathodic_mean'] = cathodic_mean
+        self.dataFrame.loc[self.dataFrame[label_buffer] == cond, 'cathodic_std'] = cathodic_std
         print(f'Cathodic signal (integrated from {lower_pot}V):')
         print(f'Mean: {cathodic_mean:.2e}')
         print(f'Median: {np.median(integral_list):.2e}')
         print(f'Standard Deviation: {cathodic_std:.2e}')
         print(f'CV: {cathodic_std / cathodic_mean * 100:.1f}%\n')
 
-        weighted_list = np.array(df[df.condition == cond][["weighted_signal"]])
+        weighted_list = np.array(df[df[label_buffer] == cond][["weighted_signal"]])
         weighted_mean = np.mean(weighted_list)
         weighted_std = np.std(weighted_list)
-        self.dataFrame.loc[self.dataFrame['condition'] == cond, 'weighted_mean'] = weighted_mean
-        self.dataFrame.loc[self.dataFrame['condition'] == cond, 'weighted_std'] = weighted_std
+        self.dataFrame.loc[self.dataFrame[label_buffer] == cond, 'weighted_mean'] = weighted_mean
+        self.dataFrame.loc[self.dataFrame[label_buffer] == cond, 'weighted_std'] = weighted_std
         print(f'Weighted signal:')
         print(f'Mean: {weighted_mean:.2e}')
         print(f'Median: {np.median(weighted_list):.2e}')
