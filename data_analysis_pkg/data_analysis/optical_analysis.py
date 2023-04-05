@@ -14,7 +14,7 @@ def moving_average(a, n=3) :
 
 
 
-def analysis(filenames, c_list, smoothing = 'True'):
+def analysis(filenames, c_list, l_list,smoothing = 'True'):
 
     intensity_list = []
     signal = []
@@ -44,7 +44,7 @@ def analysis(filenames, c_list, smoothing = 'True'):
         signal.append(-1*np.min(intensity))
         intensity_list.append(intensity)
         #if filename == '1_1' or filename == '1_2' or filename == '1_3' or filename == '0_1' or filename == '0_2' or filename == '0_3':
-        plt.plot(pixels,intensity,color = c_list[len(c_list)-1-i])
+        plt.plot(pixels,intensity,color = c_list[len(c_list)-1-i], label = l_list[i])
 
     plt.legend()
     plt.ylabel('intensity [a.u.]')
@@ -52,6 +52,7 @@ def analysis(filenames, c_list, smoothing = 'True'):
     #plt.xlim([2.5,6])
     plt.xlim([0,crop_x])
     #fig.savefig('optical raw data SI' + '.png', format = 'png', dpi = 1200)
+    plt.legnd()
     fig.savefig('optical raw data' + '.png', format = 'png', dpi = 300)
 
     return signal
