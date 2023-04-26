@@ -6,8 +6,15 @@ import seaborn as sns
 import auxilliaries.plotting_library as pl
 
 # path_csv = r"C:\work\Master_Thesis\Scripts\result\tracking_data_29_03_2023_17_53_ry_mag.csv"
-path_xlsx = r'C:\work\Master_Thesis\Data\Contact_Angle\Contact Angle Measurement.xlsx'
+path_xlsx = r'Z:\alex_yves\Experiments_confidential\_Microfluidics\magetic separation\_Capillary\Velocity_Measurements\Capillary_Velocity.xlsx'
 # path_xlsx = r'C:\work\Master_Thesis\Data\Velocity_Capillary\Capillary_Velocity.xlsx'
+
+
+def mean_series(path):
+    df = pd.read_excel(path).fillna('')
+    # df_string = df[['Material_Top', 'Material_Bottom']]
+    return df.groupby(['Series', 'Material_Top', 'Material_Bottom']).mean()
+
 
 def streamline_plot(path, filter_value):
     t = pd.read_csv(path)
@@ -16,6 +23,7 @@ def streamline_plot(path, filter_value):
     plt.figure()
     tp.plot_traj(t1)
     plt.show()
+
 
 def contact_angle_boxplot (path):
     df = pd.read_excel(path)
@@ -38,33 +46,56 @@ def contact_angle_boxplot (path):
 
     plt.show()
 
+
 def capillary_velocity (path):
-    df = pd.read_excel(path)
-    x = df['Distance_mm']
-    y = df.iloc[ : , 1:]
-    # df_shift = df.shift(periods=1, fill_value=0)
-    # df = df - df_shift
-    # df_y = df.iloc[ : , 1:]
-    # distance_i = df['Distance_mm']
+    # df = pd.read_excel(path)
+    df = mean_series(path)
 
-    # print(df_y)
-    # print(df.groupby(axis=1).mean())
+    # transforms data
+    column_list = []
+    y_list =[]
+    for i in range (10,51,5):
+        column_list.append('t_' + str(i) + 'mm_s')
+        y_list.append(i)
+
+    df_noindex = df.reset_index(drop=True)
+    df_data = df_noindex[column_list].T
+
+    spez_list = ['Cleaned', 't0_PC_s', 't_PC_h', 'height_um', 'width_mm']
+    parse_list = ['C', 't0_s', 'PC_h', 'um', 'mm']
+    label_list = [''] * len(df)
+
+    # print(df.index[0][1], type(df.index[0]))
+
+    # generate labels
+    for k in range(len(df)):
+        if df.index[k][1] == df.index[k][2]:
+            label_list[k] = df.index[k][2] + '_'
+        else:
+            label_list[k] = df.index[k][1] + '_' + df.index[k][2] + '_'
+
+    for column_name in list(df.columns):
+
+        if column_name in spez_list:
+            temp_df = df[column_name]
+            for j in range (len(df)):
+                # print(temp_df.iloc[[0,j]])
+                if temp_df.iloc[[j]].values != 0:
+                    label_list[j] = label_list[j] + str(float(temp_df.iloc[[j]].values))  + parse_list[spez_list.index(column_name)] + '_'
 
 
-    for columns in list(y.columns):
+    # plot data
+    for column in list(df_data.iloc[:, 8:].columns):
+        sns.scatterplot(data=df_data, x=df_data[int(column)], y=y_list, markers='o', label = label_list[column])
 
-        # df_y[columns + '_velocity'] = distance_i/df_y[columns]
-        y[columns + '_velocity_2'] = x/y[columns]
-        # sns.lineplot(data = df, x=x , y=df_y[columns + '_velocity'], markers='o')
-        # sns.lineplot(data=df, x=x, y=y[columns + '_velocity_2'], markers='o')
-        sns.lineplot(data=df, x=y[columns], y=x, markers='o')
-    print(y)
+    plt.legend(loc='lower center')
+
     # plt.ylabel('Velocity [mm/s]')
-    plt.xlabel('Distance [mm]')
+    plt.ylabel('Distance [mm]')
     plt.xlabel('Time [s]')
     plt.show()
 
 
-contact_angle_boxplot(path_xlsx)
-# capillary_velocity(path_xlsx)
-
+# contact_angle_boxplot(path_xlsx)
+capillary_velocity(path_xlsx)
+print(mean_series(path_xlsx))

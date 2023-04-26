@@ -8,7 +8,7 @@ eta = 0.001     # Dynamic viscosity of water
 gamma = 72e-3   # surface tension of water at room temperature
 
 h = 80e-6
-w = 3e-3
+w = 1.5e-3
 t = np.linspace(0.1, 300, 50000)
 
 path_xlsx = r'C:\work\Master_Thesis\Data\Velocity_Capillary\Capillary_Velocity.xlsx'
@@ -53,6 +53,7 @@ def plot_capillary(start_angle, stop_angle, step_size, x_limit = None, y_limit =
         if x_mode == 'time':
             x_axis = t
             plt.xlabel('time [s]')
+            plt.vlines(time_to_travel(P, l = 0.05), 0, 100)
         elif x_mode == 'length':
             x_axis = L
             plt.xlabel('distance [m]')
@@ -72,7 +73,7 @@ def plot_capillary(start_angle, stop_angle, step_size, x_limit = None, y_limit =
             raise Exception('invalid y_Mode')
 
         plt.tight_layout()
-        plt.plot(x_axis, y_axis , label = str(i) + '$^\circ$' , color = [R[i-start_angle], G, B[i-start_angle]], alpha = 0.2)
+        plt.plot(x_axis, y_axis , label = str(i) + '$^\circ$' , color = [R[i-start_angle], G, B[i-start_angle]], alpha = 0.5)
         plt.legend(bbox_to_anchor=(1.25, 0.6),loc= 'right')
 
     plt.grid()
@@ -81,7 +82,7 @@ def plot_capillary(start_angle, stop_angle, step_size, x_limit = None, y_limit =
 
     plt.show()
 
-# plot_capillary(40,70,5,x_limit= 30, y_limit = 55 ,x_mode= 'time', y_mode= 'length', data_path=path_xlsx)
+plot_capillary(5,6,1,x_limit= 3, y_limit = 50 ,x_mode= 'time', y_mode= 'length', data_path=path_xlsx)
 # plot_capillary(40,70,5,x_limit= 30, y_limit = 55 ,x_mode= 'time', y_mode= 'length')
 
 angle = np.deg2rad(85)
