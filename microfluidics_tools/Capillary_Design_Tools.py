@@ -2,16 +2,18 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 import auxilliaries.plotting_library as pl
+from Ploting import capillary_velocity
 
 
 eta = 0.001     # Dynamic viscosity of water
 gamma = 72e-3   # surface tension of water at room temperature
 
 h = 80e-6
-w = 1.5e-3
+w = 3e-3
 t = np.linspace(0.1, 300, 50000)
 
-path_xlsx = r'C:\work\Master_Thesis\Data\Velocity_Capillary\Capillary_Velocity.xlsx'
+path_xlsx = r'Z:\alex_yves\Experiments_confidential\_Microfluidics\magetic separation\_Capillary\Velocity_Measurements\Capillary_Velocity.xlsx'
+# path_xlsx = 'C:\work\Master_Thesis\Data\Velocity_Capillary\Capillary_Velocity.xlsx'
 
 def pressure (t, b, l ,r, gamma = gamma, w = w, h = h):
     # return - gamma*(((np.cos(t) + np.cos(b))/h)+((np.cos(l) + np.cos(r))/w))/9
@@ -29,16 +31,14 @@ def time_to_travel(P, l , eta = eta, w=w,h=h):
     return (eta*l**2)/(2*P*C_g)
 
 
-def plot_capillary(start_angle, stop_angle, step_size, x_limit = None, y_limit = None,  t=t, x_mode='time', y_mode='velocity', w=w, h=h, data_path = None):
+def plot_capillary(start_angle, stop_angle, step_size, x_limit = None, y_limit = None,  t=t, x_mode='time'
+                   , y_mode='velocity', w=w, h=h, data_path = None, keyword = None, index = None):
     plt.tight_layout()
-    pl.figure_settings_documentation(colorscheme='hemetron')
+    pl.figure_settings_documentation()
 
     if data_path is not None:
-        df = pd.read_excel(data_path)
-        y = df['Distance_mm']
-        x = df.iloc[:, 1:]
-        for columns in list(x.columns):
-            plt.scatter(x[columns], y)
+        capillary_velocity(data_path, keyword = keyword, index = index )
+
     R = np.linspace(1, 0, stop_angle-start_angle)
     G = 0
     B = np.linspace(0, 1, stop_angle-start_angle)
@@ -47,13 +47,14 @@ def plot_capillary(start_angle, stop_angle, step_size, x_limit = None, y_limit =
     for i in range (start_angle, stop_angle, step_size):
         # print(i)
         angle = np.deg2rad(i)
-        P = abs(pressure(angle,angle,angle,angle))
+        # P = abs(pressure(angle,angle,np.deg2rad(110),np.deg2rad(110))) - gamma*4/(1.5e-3)
+        P = abs(pressure(angle, angle, np.deg2rad(95), np.deg2rad(95)))
         L = meniscus_length(P, t)
 
         if x_mode == 'time':
             x_axis = t
             plt.xlabel('time [s]')
-            plt.vlines(time_to_travel(P, l = 0.05), 0, 100)
+            # plt.vlines(time_to_travel(P, l = 0.05), 0, 100)
         elif x_mode == 'length':
             x_axis = L
             plt.xlabel('distance [m]')
@@ -82,8 +83,7 @@ def plot_capillary(start_angle, stop_angle, step_size, x_limit = None, y_limit =
 
     plt.show()
 
-plot_capillary(5,6,1,x_limit= 3, y_limit = 50 ,x_mode= 'time', y_mode= 'length', data_path=path_xlsx)
-# plot_capillary(40,70,5,x_limit= 30, y_limit = 55 ,x_mode= 'time', y_mode= 'length')
+# plot_capillary(30,51,5,x_limit= 2, y_limit = 50 ,x_mode= 'time', y_mode= 'length', data_path=path_xlsx, index = 8)
+# plot_capillary(80,90,1,x_limit= 30, y_limit = 50 ,x_mode= 'time', y_mode= 'length')
 
-angle = np.deg2rad(85)
 # print(time_to_travel(P=abs(P), l = 0.05))
