@@ -76,7 +76,7 @@ class Autolab_Measurement(): #Autolab Main Class
                                 add_data_impedance, add_data_measurement, add_data_prescan, add_mulitple_measurements,
                                 add_mulitple_measurements_multi_concentrations, add_data_measurement_switches,
                                 add_data_measurement_sqv, add_data_prescan_galv, add_data_OCP, add_data_plating_galv,
-                                add_plating_potential, add_data_prescan_switches,add_data_measurement_TIM,add_data_measurement_full_current)
+                                add_plating_potential, add_data_prescan_switches,add_data_measurement_TIM,add_data_measurement_full_current,add_data_measurement_device)
     from ._autolab2_plots import (plot_all_measurements, plot_all_measurements_impedance, plot_multiple_measurements,plot_multiple_measurements_normalized_to_plating,
                                   plot_multiple_measurements_normalized, plot_multiple_measurements_impedance, plot_measurement_comparison, plot_fits,
                                   plot_multiple_measurements_twoinone, plot_multiple_measurements_normalized_to_pos)
