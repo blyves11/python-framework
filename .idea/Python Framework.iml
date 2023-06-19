@@ -7,7 +7,7 @@
       <sourceFolder url="file://$MODULE_DIR$/models_pkg" isTestSource="false" />
       <excludeFolder url="file://$MODULE_DIR$/venv" />
     </content>
-    <orderEntry type="jdk" jdkName="Python 3.8 (gitPythonFramework)" jdkType="Python SDK" />
+    <orderEntry type="jdk" jdkName="Python 3.10 (test_virtenv)" jdkType="Python SDK" />
     <orderEntry type="sourceFolder" forTests="false" />
   </component>
   <component name="PyDocumentationSettings">
