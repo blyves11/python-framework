@@ -2,7 +2,6 @@ from matplotlib import pyplot as plt
 import pandas as pd
 import trackpy as tp
 import numpy as np
-import seaborn as sns
 import auxilliaries.plotting_library as pl
 import os
 from tqdm import tqdm
@@ -12,8 +11,9 @@ from win32com.client import Dispatch
 # path_csv = r"C:\work\Master_Thesis\Scripts\result\tracking_data_29_03_2023_17_53_ry_mag.csv"
 # path_xlsx = r'Z:\alex_yves\Experiments_confidential\_Microfluidics\magetic separation\_Capillary\Velocity_Measurements\Capillary_Velocity.xlsx'
 # path_xlsx = r'C:\work\Master_Thesis\Data\Velocity_Capillary\Capillary_Velocity.xlsx'
-path_xlsx = r'Z:\alex_yves\Experiments_confidential\_Microfluidics\magetic separation\_Capillary\Contact_Angle_Measurements\CA_Kruss_Measurement'
-path_conv_folder = r'Z:\alex_yves\Experiments_confidential\_Microfluidics\magetic separation\_Capillary\Contact_Angle_Measurements\CA_Kruss_Measurement\230503_CA'
+path_xlsx = r'Z:\alex_yves\Experiments_confidential\_Microfluidics\magetic separation\230503_Contact_Angle_Measurements\CA_Kruss_Measurement'
+# path_xlsx = r'Z:\alex_yves\Experiments_confidential\_Microfluidics\magetic separation\_Capillary\Contact_Angle_Measurements\CA_Camera_Measurement\Contact Angle Measurement.xlsx'
+path_conv_folder = r'Z:\alex_yves\Experiments_confidential\_Microfluidics\magetic separation\230503_Contact_Angle_Measurements\CA_Kruss_Measurement\230612_CA'
 
 
 def convert_strict_xml_to_spreadsheet(path):
@@ -96,11 +96,26 @@ def contact_angle_boxplot_Kruss (path, keyword = None, y_lo = 0, y_up = 150):
     data = df_combined.to_numpy()
     mask = ~np.isnan(data)
     filtered_data = [d[m] for d, m in zip(data.T, mask.T)]
-    plt.boxplot(filtered_data)
+    bx = plt.boxplot(filtered_data, labels= list(df_combined.columns), patch_artist= True)
 
     plt.ylim([y_lo, y_up])
+    if len(list(df_combined.columns)) != 1:
+        list_colors = pl.generate_color_gradient(list(df_combined.columns), start_color = None, end_color= None)
+    else:
+        list_colors = ['darkred']
+    for i in range (len(list(df_combined.columns))):
+        plt.setp(bx['boxes'][i], color=list_colors[i])
 
-    plt.xticks(plt.xticks()[0], list(df_combined.columns), rotation=90)
+    # print the mean and std in boxplot
+    mean = df_combined.mean(axis = 0)
+    std = df_combined.std(axis=0)
+    plt.tick_params(axis='x', which='both', bottom=False, top=False, labelbottom=False)
+    for j, line in enumerate(bx['medians']):
+        x, y = line.get_xydata()[1]
+        text = ' avg={:.0f}\n std={:.0f}'.format(mean[j], std[j])
+        plt.annotate(text, xy=(x, y), fontsize=8)
+
+    plt.legend(bx["boxes"], list(df_combined.columns), bbox_to_anchor=(1.1, 1.05), fontsize="11")
     plt.ylabel('Degree')
     plt.tight_layout()
 
@@ -126,6 +141,8 @@ def capillary_velocity (path, keyword = None, index = None):
     label_list = [''] * len(df)
 
     # print(df.index[0][1], type(df.index[0]))
+    plt.tight_layout()
+    pl.figure_settings_documentation()
 
     # generate labels
     for k in range(len(df)):
@@ -149,29 +166,51 @@ def capillary_velocity (path, keyword = None, index = None):
                             spez_list.index(column_name)] + '_'
 
     label_list = [sub[: -1] for sub in label_list]
+
+    # creates unique entries
+    unique_val = set(label_list)
+    for x in unique_val:
+        number = 0
+        for n in range(0, len(label_list)):
+            if label_list[n] == x:
+                number += 1
+                if number >= 2:
+                    label_list[n] += str(number)
+
+    # filter by keyword
+    for column_num in list(df_data.columns):
+        df_data = df_data.rename(columns={ df_data.columns[column_num]: label_list[column_num] })
+
+    df_combined = pd.DataFrame()
+    if keyword is not None:
+        label_list.clear()
+        for column_name_2 in list(df_data.columns):
+            if keyword in column_name_2:
+                df_combined = pd.concat([df_combined, df_data[column_name_2]], axis=1)
+                label_list.append(column_name_2)
+
     # plot data
-    if index is not None:
-        for column in list(df_data.iloc[:, index:index+1].columns):
-            sns.scatterplot(data=df_data, x=df_data[int(column)], y=y_list, markers='o', label = label_list[column])
-    else:
-        for column in list(df_data.iloc[:, 0:].columns):
-            sns.scatterplot(data=df_data, x=df_data[int(column)], y=y_list, markers='o', label = label_list[column])
+    for column in list(df_combined.iloc[:, 0:].columns):
+        # sns.scatterplot(data=df_combined, x=df_combined[column], y=y_list, markers='o',
+        #                label = label_list[df_combined.columns.get_loc(column)])
+        plt.plot(df_combined[column], y_list, label = label_list[df_combined.columns.get_loc(column)], linestyle ='-',
+                 linewidth = 1.2)
 
-    plt.legend(loc='lower center')
-
+    plt.legend( loc = 'lower right', fontsize="10")
     # plt.ylabel('Velocity [mm/s]')
     plt.ylabel('Distance [mm]')
     plt.xlabel('Time [s]')
+    plt.tight_layout()
     # plt.show()
 
 
 # contact_angle_boxplot(path_xlsx)
-# capillary_velocity(path_xlsx)
+# capillary_velocity(path_xlsx, keyword = 'PETs_80um_1.5')
 # print(mean_series(path_xlsx))
 # convert_strict_xml_to_spreadsheet(path_conv_folder)
 
 
-contact_angle_boxplot_Kruss(path_xlsx, keyword= 'FC', y_lo= 0, y_up=120)
+# contact_angle_boxplot_Kruss(path_xlsx, keyword= 'Su8', y_lo= 0, y_up=120)
 
 
 
