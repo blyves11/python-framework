@@ -4,13 +4,13 @@ from scipy.ndimage import gaussian_filter, median_filter
 from tqdm import tqdm
 import os
 
-folder = '10x_30deg_160mm_1to2785_SeraMP_ITO_d1_50mm_middle_noM'
-path = r"E:\Data\230616_YC\\" + folder + '\\'
+folder = '10x_snail_1to2785_SeraMP_ITO_d1_50mm_Top_M4'
+path = r"E:\Data\230628_YC\\" + folder + '\\'
 save_path = r'E:\Processed_Data\\'
 # path_3 = r'C:\Users\cao1l\OneDrive - ETH Zurich\4x18mul_min_ry_2\\'
-prefix = 'Image74'
-start = 1600
-stop = 3001
+prefix = 'Image18'
+start = 600
+stop = 651
 
 # width in pixel for gaussian filter (w - 1)/2 = int(truncate*std + 0.5)
 std = 2
@@ -19,9 +19,9 @@ truncate = 0.5
 
 def new_dir(path):
     i = 0
-    while os.path.exists(path + '_edited_' + str(i)):
+    while os.path.exists(path + '_f' + str(start) + 'to' + str(stop) + '_edited_' + str(i)):
         i += 1
-    new_folder_name = path + '_edited_' + str(i)
+    new_folder_name = path + '_f' + str(start) + 'to' + str(stop) + '_edited_' + str(i)
     os.makedirs(new_folder_name)
     return new_folder_name
 

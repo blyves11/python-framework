@@ -9,11 +9,11 @@ from win32com.client import Dispatch
 
 
 # path_csv = r"C:\work\Master_Thesis\Scripts\result\tracking_data_29_03_2023_17_53_ry_mag.csv"
-# path_xlsx = r'Z:\alex_yves\Experiments_confidential\_Microfluidics\magetic separation\_Capillary\Velocity_Measurements\Capillary_Velocity.xlsx'
+path_xlsx = r'Z:\alex_yves\Experiments_confidential\_Microfluidics\magetic separation\230425_Velocity_Measurements\Capillary_Velocity.xlsx'
 # path_xlsx = r'C:\work\Master_Thesis\Data\Velocity_Capillary\Capillary_Velocity.xlsx'
-path_xlsx = r'Z:\alex_yves\Experiments_confidential\_Microfluidics\magetic separation\230503_Contact_Angle_Measurements\CA_Kruss_Measurement'
+# path_xlsx = r'Z:\alex_yves\Experiments_confidential\_Microfluidics\magetic separation\230503_Contact_Angle_Measurements\CA_Kruss_Measurement'
 # path_xlsx = r'Z:\alex_yves\Experiments_confidential\_Microfluidics\magetic separation\_Capillary\Contact_Angle_Measurements\CA_Camera_Measurement\Contact Angle Measurement.xlsx'
-path_conv_folder = r'Z:\alex_yves\Experiments_confidential\_Microfluidics\magetic separation\230503_Contact_Angle_Measurements\CA_Kruss_Measurement\230612_CA'
+path_conv_folder = r'Z:\alex_yves\Experiments_confidential\_Microfluidics\magetic separation\230503_Contact_Angle_Measurements\CA_Kruss_Measurement\230619_CA'
 
 
 def convert_strict_xml_to_spreadsheet(path):
@@ -201,16 +201,17 @@ def capillary_velocity (path, keyword = None, index = None):
     plt.ylabel('Distance [mm]')
     plt.xlabel('Time [s]')
     plt.tight_layout()
-    # plt.show()
 
 
 # contact_angle_boxplot(path_xlsx)
-# capillary_velocity(path_xlsx, keyword = 'PETs_80um_1.5')
+capillary_velocity(path_xlsx, keyword = 'ITO_80um')
+plt.show()
+
 # print(mean_series(path_xlsx))
 # convert_strict_xml_to_spreadsheet(path_conv_folder)
 
 
-# contact_angle_boxplot_Kruss(path_xlsx, keyword= 'Su8', y_lo= 0, y_up=120)
+# contact_angle_boxplot_Kruss(path_xlsx, keyword= 'PC', y_lo= 0, y_up=70)
 
 
 

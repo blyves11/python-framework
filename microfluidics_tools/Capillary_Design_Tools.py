@@ -116,8 +116,8 @@ def plot_capillary(start_angle, stop_angle, step_size, x_limit = None, y_limit =
 # plot_capillary(85,90,1,x_limit= 120, y_limit = 50 ,x_mode= 'time', y_mode= 'length', data_path=path_xlsx, keyword= 'Su8')
 # plot_capillary(80,81,1,x_limit= 30, y_limit = 100 ,x_mode= 'time', y_mode= 'length')
 # plot_capillary(10,81,10,x_limit= 120, y_limit = 50 ,x_mode= 'time', y_mode= 'length', w = 3e-3, h = 80e-6)
-plot_capillary(80,81,1,x_limit= 15, y_limit = 100 ,x_mode= 'time', y_mode= 'length', w = 3e-3, h = 80e-6)
-plt.show()
+# plot_capillary(80,81,1,x_limit= 15, y_limit = 100 ,x_mode= 'time', y_mode= 'length', w = 3e-3, h = 80e-6)
+# plt.show()
 
 # print(time_to_travel(P=abs(P), l = 0.05))
 
