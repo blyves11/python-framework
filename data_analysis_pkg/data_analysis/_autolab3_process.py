@@ -11,7 +11,8 @@ from .objectives import f1, f2, f3, f12, f23, f123, objective, exp_only, gauss
 # =============================================================================
 
 
-def data_processing(self, window_size=15, cutoff=0.3, r=0.1, lower_pot = -0.4, interval_time = 0.0244, threshold=0, cathodic_signal_definition = '', standard_cathodic_background_potential = -0.38):
+def data_processing(self, window_size=15, cutoff=0.3, r=0.1, lower_pot = -0.4, interval_time = 0.0244, threshold=0,
+                    standard_cathodic_background_potential = -0.38, normalized_signal_current = 0.05):
     """
     Preprocesses data by calling smoothen_data, adjust_for_local_min, and normalize, sequentially.
     Then computes the anodic, cathodic, and weighted signal for all data.
@@ -28,11 +29,13 @@ def data_processing(self, window_size=15, cutoff=0.3, r=0.1, lower_pot = -0.4, i
     # preprocessing data
     self.smoothen_data('measurement_up_current', window_size=window_size)
     self.adjust_for_local_min(cutoff=cutoff)
+    self.adjust_for_local_min(cutoff=cutoff)
     self.normalize('measurement_up_current')
 
     # computing anodic and cathodic signals
     self.find_peak_general(cutoff=cutoff)
-    self.cathodic_signal(lower_pot=lower_pot, interval_time=interval_time, cathodic_signal_definition=cathodic_signal_definition)
+    self.cathodic_integral(lower_pot=lower_pot, interval_time=interval_time)
+    self.cathodic_signal(normalized_signal_current = normalized_signal_current)
     df = self.dataFrame
 
     # if no peaks or negative peaks, set to 0 and overwrite dataframe
@@ -63,7 +66,6 @@ def data_processing(self, window_size=15, cutoff=0.3, r=0.1, lower_pot = -0.4, i
         print(f'Anodic signal:')
         print(f'There are {num_peak} peaks')
         print(f'Mean: {anodic_mean:.2e}')
-        print(f'Median: {np.median(peak_list):.2e}')
         print(f'Standard Deviation: {anodic_std:.2e}')
         if np.mean(peak_list) == 0:
             print(f'CV cannot be computed because mean is zero\n')
@@ -71,18 +73,30 @@ def data_processing(self, window_size=15, cutoff=0.3, r=0.1, lower_pot = -0.4, i
             print(f'CV: {anodic_std / anodic_mean * 100:.1f}%\n')
 
         integral_list = np.array(df[df[label_buffer] == cond][["integrated_norm_signal"]])
-        cathodic_mean = np.mean(integral_list)
-        cathodic_std = np.std(integral_list)
+        cathodic_integral_mean = np.mean(integral_list)
+        cathodic_integral_std = np.std(integral_list)
+        self.dataFrame.loc[self.dataFrame[label_buffer] == cond, 'cathodic_integral_mean'] = cathodic_integral_mean
+        self.dataFrame.loc[self.dataFrame[label_buffer] == cond, 'cathodic_integral_std'] = cathodic_integral_std
+        print(f'Cathodic signal (integrated from {lower_pot}V):')
+        print(f'Mean: {cathodic_integral_mean:.2e}')
+        print(f'Standard Deviation: {cathodic_integral_std:.2e}')
+        print(f'CV: {cathodic_integral_std / cathodic_integral_mean * 100:.1f}%\n')
+
+
+        singal_list = np.array(df[df[label_buffer] == cond][["cathodic_signal"]])
+        cathodic_mean = np.mean(singal_list)
+        cathodic_std = np.std(singal_list)
         self.dataFrame.loc[self.dataFrame[label_buffer] == cond, 'cathodic_mean'] = cathodic_mean
         self.dataFrame.loc[self.dataFrame[label_buffer] == cond, 'cathodic_std'] = cathodic_std
-        print(f'Cathodic signal (integrated from {lower_pot}V):')
+        print(f'Cathodic signal (potential at normalized current {normalized_signal_current}):')
         print(f'Mean: {cathodic_mean:.2e}')
-        print(f'Median: {np.median(integral_list):.2e}')
         print(f'Standard Deviation: {cathodic_std:.2e}')
         print(f'CV: {cathodic_std / cathodic_mean * 100:.1f}%\n')
 
 
-        #background substraction
+
+
+    #background substraction
         concentrations = np.array(df[df[label_buffer] == cond][["concentration"]])
         background = standard_cathodic_background_potential
         for j, conc in enumerate(concentrations):
@@ -92,13 +106,12 @@ def data_processing(self, window_size=15, cutoff=0.3, r=0.1, lower_pot = -0.4, i
             else:
                 background = standard_cathodic_background_potential
 
-        cathodic_background_subtracted = np.array(df[df[label_buffer] == cond][["integrated_norm_signal"]]) - background
+        cathodic_background_subtracted = np.array(df[df[label_buffer] == cond][["cathodic_signal"]]) - background
         self.dataFrame.loc[self.dataFrame[label_buffer] == cond, 'cathodic_background_subtracted'] = cathodic_background_subtracted
         cathodic_background_subtracted_mean = np.mean(cathodic_background_subtracted)
         cathodic_background_subtracted_std = np.std(cathodic_background_subtracted)
         self.dataFrame.loc[self.dataFrame[label_buffer] == cond, 'cathodic_background_subtracted_mean'] = cathodic_background_subtracted_mean
         self.dataFrame.loc[self.dataFrame[label_buffer] == cond, 'cathodic_background_subtracted_std'] = cathodic_background_subtracted_std
-        print(self.dataFrame.loc[self.dataFrame[label_buffer] == cond, 'cathodic_background_subtracted_mean'])
         print(f'Cathodic signal (background subtracted {background}V):')
         print(f'Mean: {cathodic_background_subtracted_mean:.2e}')
         print(f'Median: {np.median(cathodic_background_subtracted):.2e}')
@@ -137,7 +150,7 @@ def data_processing(self, window_size=15, cutoff=0.3, r=0.1, lower_pot = -0.4, i
         print(u'_' * 50)
 
 
-def cathodic_signal(self,  cathodic_signal_definition, lower_pot = -0.4, interval_time = 0.0244):
+def cathodic_signal(self,  normalized_signal_current):
     """
     Integrates the normalized cathodic signal from lower pot to where the current crosses zero
     adjust_for_local_min must be called before calling this function,
@@ -148,22 +161,46 @@ def cathodic_signal(self,  cathodic_signal_definition, lower_pot = -0.4, interva
     :param interval_time: fixed to 0.0244 unless Autolab protocol is changed
     :return:
     """
-    integral = []
+    signal_list = []
+    for i in range(self.dataFrame.shape[0]):
+        signal =self.dataFrame['measurement_up_potential'].values[i][np.argmin(np.abs(self.dataFrame['normalized_measurement_up_current'].values[i]-normalized_signal_current ))]
+        signal_list.append(signal)
+
+    data_integral = pd.DataFrame({'cathodic_signal': signal_list})
+    self.dataFrame = self.dataFrame.join(data_integral)
+    # print(self.dataFrame.integrated_norm_signal)
+    return signal_list
+
+
+
+
+def cathodic_integral(self,  lower_pot = -0.4, interval_time = 0.0244):
+    """
+    Integrates the normalized cathodic signal from lower pot to where the current crosses zero
+    adjust_for_local_min must be called before calling this function,
+    thus in the absence of an anodic peak, current reaches zero at V=0
+    Also adds an 'integrated_norm_signal' column in the dataframe with the corresponding values
+    :param self:
+    :param lower_pot: default set to -0.4V, can be adjusted if desired
+    :param interval_time: fixed to 0.0244 unless Autolab protocol is changed
+    :return:
+    """
+    integral_list = []
     for i in range(self.dataFrame.shape[0]):
         current = self.dataFrame['normalized_measurement_up_current'].values[i]
         potential = self.dataFrame['measurement_up_potential'].values[i]
-        if cathodic_signal_definition == 'potential':
 
-            signal =self.dataFrame['measurement_up_potential'].values[i][np.argmin(np.abs(self.dataFrame['normalized_measurement_up_current'].values[i]-0.05 ))]
+        integral = current[(potential > lower_pot) & (current > 0)].sum() * interval_time
+        integral_list.append(integral)
 
-        # else:
-        #     signal = current[(potential > lower_pot) & (current > 0)].sum() * interval_time
-        integral.append(signal)
-
-    data_integral = pd.DataFrame({'integrated_norm_signal': integral})
+    data_integral = pd.DataFrame({'integrated_norm_signal': integral_list})
     self.dataFrame = self.dataFrame.join(data_integral)
-    # print(self.dataFrame.integrated_norm_signal)
-    return integral
+    # print(self.dataFrame.cathodic_signal)
+    return integral_list
+
+
+
+
 
 
 
@@ -184,7 +221,6 @@ def smoothen_data(self, column_name, window_size=15):
     None.
 
     """
-
     for idx, stest in self.dataFrame.iterrows():
 
         data = pd.Series(stest[column_name])
@@ -192,6 +228,14 @@ def smoothen_data(self, column_name, window_size=15):
         # be sure we do not lost any value. Since it must still match up with the other columns.
         if len(data) == len(data_smoothen):
             self.dataFrame[column_name][idx] = data_smoothen
+
+
+
+
+
+
+
+
 
 
 def adjust_for_local_min(self, cutoff=0.8, non_peak_value=0, x = 'measurement_up_potential', y = 'measurement_up_current'):
@@ -309,7 +353,7 @@ def save_raw_data(self, csv_name = 'data.csv', columns=None, header=None):
     :return:
     """
     if columns == None:
-        columns = ['label', 'measurement_up_current_current_max', 'integrated_norm_signal', 'weighted_signal',
+        columns = ['label', 'measurement_up_current_current_max', 'cathodic_signal', 'weighted_signal',
                    'condition']
 
     if header == None:

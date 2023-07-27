@@ -6,14 +6,19 @@ import matplotlib as mpl
 # import matplotlib.pyplot as plt
 # from matplotlib.colors import ListedColormap
 
-def plotting_style(fig, color = 'individual',concentration_list=None, color1=None, color2=None):
+def get_color_list(color = 'individual',concentration_list=None, color1=None, color2=None):
 
     if color == 'individual':
-        color_list = ['#0066cc', '#009999', '#9999ff', '#CC6677', '#DDCC77', '#882255', '#71CCD4', '#F4A15D', '#BF59A2', '#77C36D','#000089','#BF5425','#0A0A0A','#9D2DC2','#A0C9BF','#1AC984','#3828FA','#1CA9DD']
+        return ['#0066cc', '#009999', '#9999ff', '#CC6677', '#DDCC77', '#882255', '#71CCD4', '#F4A15D', '#BF59A2', '#77C36D','#000089','#BF5425','#0A0A0A','#9D2DC2','#A0C9BF','#1AC984','#3828FA','#1CA9DD']
     if color == 'hemetron':
-        color_list = ['#861021', '#A0534E', '#AE6B62', '#D0A194', '#EED7D2', '#E8DFDF', '#CFC3C3', '#B4A7A7', '#9A8C8C', '#887878']
+        return ['#861021', '#A0534E', '#AE6B62', '#D0A194', '#EED7D2', '#E8DFDF', '#CFC3C3', '#B4A7A7', '#9A8C8C', '#887878']
     if color == 'gradient':
-        color_list = generate_color_gradient(concentration_list, color1, color2)
+        return generate_color_gradient(concentration_list, color1, color2)
+
+def plotting_style(fig, color = 'individual',concentration_list=None, color1=None, color2=None):
+
+    color_list = get_color_list(color,concentration_list,color1,color2)
+
 
 
 
@@ -116,3 +121,4 @@ if __name__ == '__main__':
     fig.add_trace(go.Scatter(x=x, y=2*y, mode='markers', marker=dict(size=3)))
     plotting_style(fig, color ='gradient',concentration_list=[1,2,3])
     pio.write_html(fig, file='interactive_plot.html', auto_open=True)
+

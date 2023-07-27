@@ -4,44 +4,81 @@ import matplotlib as mpl
 import numpy as np
 from .objectives import f1,f2,f3,f12,f23,f123
 from matplotlib.lines import Line2D
+import plotly.graph_objs as go
+import plotly.io as pio
+from auxilliaries.plotly_plotting_library import plotting_style, get_color_list
 
 
-def plot_measurements(self, x = 'measurement_up_potential', y ='measurement_up_current',
+
+def plot_measurements(self, x_name = 'measurement_up_potential', y_name ='measurement_up_current',
                                x_axis_label = 'potential [V]', y_axis_label = 'current [A]',
-                               pot_region = '', save_name = '', index_list = '', label_list = '', color_list = '', save_dir = '', marker_list = '', group_by_condition = False,
-                               color_by_concentration = False, adapt_unit_x = 1, adapt_unit_y = 1, legend = True, transparent = False):
-    return ''
+                               save_name = '', color = 'individual', save_dir = '',
+                               adapt_unit_x = 1, adapt_unit_y = 1, legend = True, transparent = False):
+    """plots multiple curves into one plot in the first directory"""
 
-def plot_all_measurements(self,x = 'measurement_up_potential', y ='measurement_up_current',
-                          x_axis_label = 'potential [V]', y_axis_label = 'current [A]',
-                          pot_region = '', save_name = ''):
-    """ plots all the cv curves adn saves in the respective directory"""
+    fig = go.Figure()
 
 
-    for i in range(self.dataFrame.shape[0]):
-        fig = plt.figure()
+    index_list = range(self.dataFrame.shape[0])
 
-        current = self.dataFrame[y].values[i]
-        potential = self.dataFrame[x].values[i]
+    c_max = 0
+    c_true = 0
+    label_memory = []
+    index_color = 0
+
+    if self.dataFrame.legend_label[0] == '':
+        label_buffer = 'condition'
+    else:
+        label_buffer = 'legend_label'
+
+    color_list = get_color_list(color=color)
+    label_color_dict = {}
+    legend_added_labels = set()
+
+    for i in index_list:
+        label = self.dataFrame[label_buffer].values[i]
+
+        # if the label has not been encountered before, assign a color to it
+        if label not in label_color_dict:
+            label_color_dict[label] = color_list[index_color]
+            index_color = (index_color + 1) % len(color_list)  # avoid going beyond the color list
 
 
-        if pot_region != '':
-            curve_points1 = potential>pot_region[0]
-            curve_points2 = potential<pot_region[1]
-            curve_points = np.all([curve_points1, curve_points2], axis = 0)
+        y = self.dataFrame[y_name].values[i]
+        x = self.dataFrame[x_name].values[i]
 
+        #adatpt data to fit axis
+        y = [datapoint * adapt_unit_y for datapoint in y]
+        y = np.array(y)
+        x = [datapoint* adapt_unit_x for datapoint in x]
+        x = np.array(x)
+
+        # Add the trace with the specified color and label
+        # make legend appear only for the first occurrence of the label
+        if label not in legend_added_labels:
+            show_legend = True
+            legend_added_labels.add(label)
         else:
-            curve_points = potential==potential
+            show_legend = False
+
+        fig.add_trace(go.Scattergl(x=x, y=y, mode='markers', name=label, legendgroup=label,
+                                   marker=dict(color=label_color_dict[label]), showlegend=show_legend))
+
+    pio.write_html(fig, file=save_dir + save_name +'.html', auto_open=True)
 
 
-        plt.plot(potential[curve_points], current[curve_points])
-        plt.xlabel(x_axis_label)
-        plt.ylabel(y_axis_label)
-        #print(self.dataFrame['directory'].values[i] + '_' + self.dataFrame['label'].values[i] + '.png')
-        plt.title(save_name + '_' + self.dataFrame['label'].values[i])
-        fig.savefig(self.dataFrame['directory'].values[i] + save_name + '_' + self.dataFrame['label'].values[i] + '.png', format = 'png', dpi = 300)
-        # plt.show()
-        plt.close()
+
+
+    if save_dir == '':
+        save_dir = self.dataFrame['directory'].values[0]
+
+    plotting_style(fig, color ='gradient',concentration_list=[1,2,3])
+    # Add x and y labels
+    fig.update_layout(
+    xaxis_title=x_axis_label,
+    yaxis_title=y_axis_label,
+        yaxis = dict(  tickformat = '.1e'))
+    pio.write_html(fig, file=save_dir + save_name +'.html', auto_open=True)
 
 
 
@@ -193,26 +230,25 @@ def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measure
     
     if save_dir == '':
         save_dir = self.dataFrame['directory'].values[0]
-    fig.savefig(save_dir + save_name + '.png', format = 'png', dpi = 1200, transparent=transparent)
+    fig.savefig(save_dir + save_name + '.png', format = 'png', dpi = 300, transparent=transparent)
     plt.close()
 
 
-def plot_multiple_measurements_normalized(self, x = 'measurement_up_potential', y ='measurement_up_current',
-                               x_axis_label = 'potential [V]', y_axis_label = 'current [A]',
-                               pot_region = '', save_name = '', index_list = ''):
-    """plots multiple curves into one plot in the first directory"""
-
-    fig = plt.figure()
-
-    if index_list == '':
-        index_list = range(self.dataFrame.shape[0])
-
-    for i in index_list:
 
 
-        current = self.dataFrame[y].values[i] # run1: / self.dataFrame['max current'].values[i]
+
+def plot_all_measurements(self,x = 'measurement_up_potential', y ='measurement_up_current',
+                          x_axis_label = 'potential [V]', y_axis_label = 'current [A]',
+                          pot_region = '', save_name = ''):
+    """ plots all the cv curves adn saves in the respective directory"""
+
+
+    for i in range(self.dataFrame.shape[0]):
+        fig = plt.figure()
+
+        current = self.dataFrame[y].values[i]
         potential = self.dataFrame[x].values[i]
-        print(current)
+
 
         if pot_region != '':
             curve_points1 = potential>pot_region[0]
@@ -223,11 +259,11 @@ def plot_multiple_measurements_normalized(self, x = 'measurement_up_potential', 
             curve_points = potential==potential
 
 
-        plt.plot(potential[curve_points], current[curve_points], label = self.dataFrame['label'].values[i])
-
-    plt.xlabel(x_axis_label)
-    plt.ylabel(y_axis_label)
-    plt.legend()
-
-    plt.close()
-
+        plt.plot(potential[curve_points], current[curve_points])
+        plt.xlabel(x_axis_label)
+        plt.ylabel(y_axis_label)
+        #print(self.dataFrame['directory'].values[i] + '_' + self.dataFrame['label'].values[i] + '.png')
+        plt.title(save_name + '_' + self.dataFrame['label'].values[i])
+        fig.savefig(self.dataFrame['directory'].values[i] + save_name + '_' + self.dataFrame['label'].values[i] + '.png', format = 'png', dpi = 300)
+        # plt.show()
+        plt.close()

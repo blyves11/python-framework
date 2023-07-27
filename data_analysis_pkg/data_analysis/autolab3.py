@@ -59,9 +59,8 @@ class Autolab_Measurement(): #Autolab Main Class
 
     from ._autolab3_add import (add_data_dissolution, add_data_plating,
                                  add_data_measurement, add_data,add_data_measurement_device)
-    from ._autolab3_plots import (plot_all_measurements, plot_multiple_measurements,
-                                  plot_multiple_measurements_normalized)
-    from ._autolab3_process import (smoothen_data, adjust_for_local_min,find_peak_general, normalize, data_processing, cathodic_signal, save_raw_data)
+    from ._autolab3_plots import (plot_measurements,plot_all_measurements, plot_multiple_measurements)
+    from ._autolab3_process import (smoothen_data, adjust_for_local_min,find_peak_general, normalize, data_processing, cathodic_signal, cathodic_integral, save_raw_data)
 
 
     def save_df(self, save_dir, df_name):
@@ -76,3 +75,29 @@ class Autolab_Measurement(): #Autolab Main Class
 #%%
 
 #%%
+
+
+def make_lists(entries, folder_in_label, analyte_concentration_unit ):
+    folder_list = []
+    concentration_list = []
+    condition_list = []
+    concentration_list_log = []
+    legend_label_list = []
+    for entry in entries:
+        folder_list.append(entry[0])
+        concentration_list.append(entry[2])
+        condition_list.append(entry[2])
+        if entry[2] == 0:
+            concentration_list_log.append(0.001)
+        else:
+            concentration_list_log.append(entry[1])
+        if folder_in_label==True:
+            legend_label_list.append(str(entry[1]) + ' ' + analyte_concentration_unit + ' - ' + entry[2] + ' folder ' + str(entry[0]))
+        else:
+            legend_label_list.append(str(entry[1]) + ' ' + analyte_concentration_unit + ' - ' + entry[2])
+
+
+    conditions = sorted(set(condition_list), key=condition_list.index)
+    concentrations = sorted(set(concentration_list), key=concentration_list.index)
+
+    return legend_label_list, concentration_list, concentration_list_log, condition_list, folder_list, conditions, concentrations
