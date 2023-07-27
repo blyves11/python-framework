@@ -9,6 +9,47 @@ import plotly.io as pio
 from auxilliaries.plotly_plotting_library import plotting_style, get_color_list
 
 
+# def plot_dose_datapoints(self,y_name, y_axis_label='', save_name='', analyte_concentration_unit=''):
+#     fig, ax = plt.subplots()
+#     ax.set_xlabel('concentration [' + analyte_concentration_unit + ']')
+#     ax.set_ylabel(y_axis_label)
+#
+#     for count, cond in enumerate(self.dataFrame['condition']):
+#         indices = self.dataFrame.loc[self.dataFrame.condition == cond].index
+#         ax.scatter([self.dataFrame['concentration'][i] for i in indices], [np.array(self.dataFrame[[y_name]])[i] for i in indices], label=cond)
+#
+#     fig.savefig(self.dataFrame['directory'].values[0] + save_name  + '_dose_datapoints.png', format = 'png', dpi =300)
+
+
+
+def plot_dose_datapoints(self, y_name, y_axis_label='', save_name='', analyte_concentration_unit=''):
+    fig = go.Figure()
+
+    for cond in self.dataFrame['condition'].unique():
+        indices = self.dataFrame.loc[self.dataFrame.condition == cond].index
+
+        print(cond)
+        fig.add_trace(
+            go.Scattergl(
+                x=[self.dataFrame['concentration'][i] for i in indices],
+                y=[self.dataFrame[y_name][i] for i in indices],
+                mode='markers',
+                name=cond
+                , showlegend=True
+            )
+        )
+
+    fig.update_layout(
+        xaxis=dict(title='concentration [' + analyte_concentration_unit + ']'),
+        yaxis=dict(title=y_axis_label)
+    )
+
+    plotting_style(fig)
+
+    pio.write_html(fig, file=self.dataFrame['directory'].values[0] + save_name  + '_dose_datapoints.html', auto_open=True)
+
+
+
 
 def plot_measurements(self, x_name = 'measurement_up_potential', y_name ='measurement_up_current',
                                x_axis_label = 'potential [V]', y_axis_label = 'current [A]',
@@ -64,15 +105,12 @@ def plot_measurements(self, x_name = 'measurement_up_potential', y_name ='measur
         fig.add_trace(go.Scattergl(x=x, y=y, mode='markers', name=label, legendgroup=label,
                                    marker=dict(color=label_color_dict[label]), showlegend=show_legend))
 
-    pio.write_html(fig, file=save_dir + save_name +'.html', auto_open=True)
-
-
 
 
     if save_dir == '':
         save_dir = self.dataFrame['directory'].values[0]
 
-    plotting_style(fig, color ='gradient',concentration_list=[1,2,3])
+    plotting_style(fig)
     # Add x and y labels
     fig.update_layout(
     xaxis_title=x_axis_label,

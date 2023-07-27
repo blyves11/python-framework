@@ -87,15 +87,11 @@ def add_data_measurement(self, new_directory, new_fname, label, concentration = 
     data = pd.read_csv(new_directory + new_fname, delimiter='\t')
     
 
-    try:
-        time = data['Time (s)'].values
-        current = data['WE(1).Current (A)'].values
-        potential = data['WE(1).Potential (V)'].values
-    except: 
-        print('No Standard measurement. -> Columns names differ from [WE(1).Potential (V), WE(1).Current (A)]')
-        print('Try to import from add_data_measurement_sqv')
-        self.add_data_measurement_sqv(new_directory, new_fname, label, concentration)
-        return
+
+    time = data['Time (s)'].values
+    current = data['WE(1).Current (A)'].values
+    potential = data['WE(1).Potential (V)'].values
+
 
 
     # reset time bias
@@ -119,11 +115,8 @@ def add_data_measurement(self, new_directory, new_fname, label, concentration = 
     index_turn = np.argwhere(potential_up_direction < 0)[0][0]
 
     potential_up_meas = potential_up[:index_turn]
-    potential_up_post = potential_up[index_turn:]
     current_up_meas = current_up[:index_turn]
-    current_up_post = current_up[index_turn:]
     time_up_meas = time_up[:index_turn]
-    time_up_post = time_up[index_turn:]
 
     potential_down_direction = np.empty(np.shape(potential_down))
     potential_down_direction[0] = 0
@@ -136,11 +129,8 @@ def add_data_measurement(self, new_directory, new_fname, label, concentration = 
     # print('len', len(potential_down))
 
     potential_down_meas = potential_down[:index_turn]
-    potential_down_post = potential_down[index_turn:]
     current_down_meas = current_down[:index_turn]
-    current_down_post = current_down[index_turn:]
     time_down_meas = time_down[:index_turn]
-    time_down_post = time_down[index_turn:]
 
 
 

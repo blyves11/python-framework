@@ -26,21 +26,23 @@ def data_processing(self, window_size=15, cutoff=0.3, r=0.1, lower_pot = -0.4, i
     :param interval_time: interval time constant to take into account autolab protocol, to be adjusted if parameters of CV scan are changed.
     :return:
     """
+
+    #sorting data according to concentration
+    self.dataFrame.sort_values("concentration")
+
     # preprocessing data
     self.smoothen_data('measurement_up_current', window_size=window_size)
-    self.adjust_for_local_min(cutoff=cutoff)
-    self.adjust_for_local_min(cutoff=cutoff)
-    self.normalize('measurement_up_current')
+    self.adjust_for_local_min(cutoff=cutoff,x = 'measurement_up_potential', y = 'smooth_measurement_up_current')
+    self.normalize('smooth_measurement_up_current')
 
     # computing anodic and cathodic signals
-    self.find_peak_general(cutoff=cutoff)
-    self.cathodic_integral(lower_pot=lower_pot, interval_time=interval_time)
-    self.cathodic_signal(normalized_signal_current = normalized_signal_current)
+    self.find_peak_general(cutoff=cutoff, x = 'measurement_up_potential', y = 'smooth_measurement_up_current')
+    self.cathodic_integral(x_name = 'measurement_up_potential', y_name = 'normalized_smooth_measurement_up_current',lower_pot=lower_pot, interval_time=interval_time)
+    self.cathodic_signal(normalized_signal_current = normalized_signal_current, x_name = 'measurement_up_potential', y_name = 'normalized_smooth_measurement_up_current')
     df = self.dataFrame
 
     # if no peaks or negative peaks, set to 0 and overwrite dataframe
-    self.dataFrame.measurement_up_current_current_max = df["measurement_up_current_current_max"].apply(lambda x: 0 if x <= threshold else x)
-
+    self.dataFrame.measurement_up_current_current_max = df["smooth_measurement_up_current_current_max"].apply(lambda x: 0 if x <= threshold else x)
     self.dataFrame = self.dataFrame.reindex(columns=[*self.dataFrame.columns.tolist(),'anodic_mean', 'anodic_std','cathodic_mean','cathodic_std','cathodic_background_subtracted','cathodic_background_subtracted_mean','cathodic_background_subtracted_std','weighted_mean', 'weighted_std'])
 
     # recopy new dataframe
@@ -56,7 +58,7 @@ def data_processing(self, window_size=15, cutoff=0.3, r=0.1, lower_pot = -0.4, i
     print('_' * 50)
     for cond in conditions:
 
-        peak_list = np.array(df[df[label_buffer] == cond][["measurement_up_current_current_max"]])
+        peak_list = np.array(df[df[label_buffer] == cond][["smooth_measurement_up_current_current_max"]])
         anodic_mean = np.mean(peak_list)
         anodic_std = np.std(peak_list)
         self.dataFrame.loc[self.dataFrame[label_buffer] == cond, 'anodic_mean'] = anodic_mean
@@ -122,7 +124,7 @@ def data_processing(self, window_size=15, cutoff=0.3, r=0.1, lower_pot = -0.4, i
 
         # compute weighted signal
 
-        all_peak_list = np.array(df[df[label_buffer] == cond][["measurement_up_current_current_max"]]).squeeze()
+        all_peak_list = np.array(df[df[label_buffer] == cond][["smooth_measurement_up_current_current_max"]]).squeeze()
         all_integral_list = np.array(df[df[label_buffer] == cond][["cathodic_background_subtracted"]]).squeeze()
 
         if np.max(all_peak_list) == 0:
@@ -150,7 +152,7 @@ def data_processing(self, window_size=15, cutoff=0.3, r=0.1, lower_pot = -0.4, i
         print(u'_' * 50)
 
 
-def cathodic_signal(self,  normalized_signal_current):
+def cathodic_signal(self,normalized_signal_current, x_name = 'measurement_up_potential', y_name = 'normalized_smooth_measurement_up_current', ):
     """
     Integrates the normalized cathodic signal from lower pot to where the current crosses zero
     adjust_for_local_min must be called before calling this function,
@@ -163,7 +165,7 @@ def cathodic_signal(self,  normalized_signal_current):
     """
     signal_list = []
     for i in range(self.dataFrame.shape[0]):
-        signal =self.dataFrame['measurement_up_potential'].values[i][np.argmin(np.abs(self.dataFrame['normalized_measurement_up_current'].values[i]-normalized_signal_current ))]
+        signal =self.dataFrame[x_name].values[i][np.argmin(np.abs(self.dataFrame[y_name ].values[i]-normalized_signal_current ))]
         signal_list.append(signal)
 
     data_integral = pd.DataFrame({'cathodic_signal': signal_list})
@@ -174,7 +176,7 @@ def cathodic_signal(self,  normalized_signal_current):
 
 
 
-def cathodic_integral(self,  lower_pot = -0.4, interval_time = 0.0244):
+def cathodic_integral(self,  x_name ='measurement_up_potential', y_name = 'measurement_up_current',  lower_pot = -0.4, interval_time = 0.0244):
     """
     Integrates the normalized cathodic signal from lower pot to where the current crosses zero
     adjust_for_local_min must be called before calling this function,
@@ -187,8 +189,8 @@ def cathodic_integral(self,  lower_pot = -0.4, interval_time = 0.0244):
     """
     integral_list = []
     for i in range(self.dataFrame.shape[0]):
-        current = self.dataFrame['normalized_measurement_up_current'].values[i]
-        potential = self.dataFrame['measurement_up_potential'].values[i]
+        current = self.dataFrame[y_name].values[i]
+        potential = self.dataFrame[x_name].values[i]
 
         integral = current[(potential > lower_pot) & (current > 0)].sum() * interval_time
         integral_list.append(integral)
@@ -221,20 +223,18 @@ def smoothen_data(self, column_name, window_size=15):
     None.
 
     """
+    smoothen_current_list = []
     for idx, stest in self.dataFrame.iterrows():
 
         data = pd.Series(stest[column_name])
         data_smoothen = data.rolling(window=window_size, min_periods=1, center=True).mean().values
         # be sure we do not lost any value. Since it must still match up with the other columns.
         if len(data) == len(data_smoothen):
-            self.dataFrame[column_name][idx] = data_smoothen
+            smoothen_current_list.append(data_smoothen)
 
 
-
-
-
-
-
+    data_smoothen = pd.DataFrame({'smooth_'+column_name: smoothen_current_list})
+    self.dataFrame = self.dataFrame.join(data_smoothen)
 
 
 
@@ -256,14 +256,15 @@ def adjust_for_local_min(self, cutoff=0.8, non_peak_value=0, x = 'measurement_up
 
         current = self.dataFrame.loc[i, y]
         potential = self.dataFrame.loc[i, x]
-        min = self.dataFrame.loc[i, y+'_current_min_pp']
+        min_val = self.dataFrame.loc[i, y+'_current_min_pp']
 
-        if min == -1:
+        if min_val == -1:
             current_corr = current - current[np.argmin(abs(potential - non_peak_value))]
         else:
-            current_corr = current - min
+            current_corr = current - min_val
 
-        self.dataFrame[y][i] = current_corr
+
+        self.dataFrame.at[i, y] = current_corr
 
 
 

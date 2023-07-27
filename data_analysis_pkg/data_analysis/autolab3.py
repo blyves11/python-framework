@@ -59,7 +59,7 @@ class Autolab_Measurement(): #Autolab Main Class
 
     from ._autolab3_add import (add_data_dissolution, add_data_plating,
                                  add_data_measurement, add_data,add_data_measurement_device)
-    from ._autolab3_plots import (plot_measurements,plot_all_measurements, plot_multiple_measurements)
+    from ._autolab3_plots import (plot_dose_datapoints, plot_measurements,plot_all_measurements, plot_multiple_measurements)
     from ._autolab3_process import (smoothen_data, adjust_for_local_min,find_peak_general, normalize, data_processing, cathodic_signal, cathodic_integral, save_raw_data)
 
 
@@ -85,7 +85,7 @@ def make_lists(entries, folder_in_label, analyte_concentration_unit ):
     legend_label_list = []
     for entry in entries:
         folder_list.append(entry[0])
-        concentration_list.append(entry[2])
+        concentration_list.append(entry[1])
         condition_list.append(entry[2])
         if entry[2] == 0:
             concentration_list_log.append(0.001)
