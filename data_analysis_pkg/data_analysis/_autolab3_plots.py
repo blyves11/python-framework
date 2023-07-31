@@ -7,28 +7,121 @@ from matplotlib.lines import Line2D
 import plotly.graph_objs as go
 import plotly.io as pio
 from auxilliaries.plotly_plotting_library import plotting_style, get_color_list
+import warnings
 
 
-# def plot_dose_datapoints(self,y_name, y_axis_label='', save_name='', analyte_concentration_unit=''):
-#     fig, ax = plt.subplots()
-#     ax.set_xlabel('concentration [' + analyte_concentration_unit + ']')
-#     ax.set_ylabel(y_axis_label)
-#
-#     for count, cond in enumerate(self.dataFrame['condition']):
-#         indices = self.dataFrame.loc[self.dataFrame.condition == cond].index
-#         ax.scatter([self.dataFrame['concentration'][i] for i in indices], [np.array(self.dataFrame[[y_name]])[i] for i in indices], label=cond)
-#
-#     fig.savefig(self.dataFrame['directory'].values[0] + save_name  + '_dose_datapoints.png', format = 'png', dpi =300)
+def plot_bars(self, y, y_err, condition_list,concentration_list,y_label='', save_name='', bar_width = 0.2):
+
+
+    """
+    Plot a grouped bar chart with error bars and coefficient of variation (CV) labels.
+
+    :param y: str
+        The column name of the values to be plotted on the y-axis.
+
+    :param y_err: str
+        The column name of the error values corresponding to 'y'.
+
+    :param condition_list: list
+        A list containing the categories (conditions) for grouping the data.
+
+    :param concentration_list: list
+        A list containing the concentration values corresponding to each data point.
+
+    :param y_label: str, optional
+        Label for the y-axis. Defaults to an empty string.
+
+    :param save_name: str, optional
+        The filename to save the plot. Defaults to an empty string (no save).
+
+    :param bar_width: float, optional
+        Width of the bars in the bar chart. Defaults to 0.2.
+
+    :type self: YourClass
+        A reference to the instance of the class.
+
+    :return: None
+        (displays the plot and optionally saves it to a file).
+
+    :note:
+        - The function assumes that 'self.dataFrame' is a pandas DataFrame containing the data.
+        - The DataFrame should have columns corresponding to 'y', 'y_err', 'condition', 'concentration', and 'directory'.
+        - The 'concentration' column should contain concentration values corresponding to each data point.
+        - The 'directory' column should contain a directory path where the plot will be saved.
+        - The function uses Matplotlib for plotting and relies on its 'bar_label' function to add CV labels to the bars.
+    """
 
 
 
-def plot_dose_datapoints(self, y_name, y_axis_label='', save_name='', analyte_concentration_unit=''):
+
+
+    x = sorted(set(condition_list), key=condition_list.index)
+    concentrations = sorted(set(concentration_list), key=concentration_list.index)
+    c = len(concentrations)
+    r = np.arange(len(x))
+    fig, ax = plt.subplots()
+
+    ax.set_xticks(r, x, fontsize=10)
+    ax.set_ylabel(y_label)
+
+    for count, con in enumerate(concentrations):
+        df_buffer = self.dataFrame[self.dataFrame.concentration == con]
+        bar = ax.bar(r + ((count - c / 2) * bar_width + bar_width / 2), np.asarray(df_buffer[y]), bar_width,
+                     yerr=np.asarray(df_buffer[y_err]), label=f'{concentrations[count]} pM', color=f'C{count + 1}')
+        with warnings.catch_warnings():
+            warnings.filterwarnings("ignore", category=RuntimeWarning, message="divide by zero encountered in true_divide")
+            cv = np.around(100 * np.asarray(df_buffer[y_err]) / np.asarray(df_buffer[y]), decimals=1)
+        CV = []
+        for i in range(len(cv)):
+            CV.append("CV\n" + str(cv[i]) + " %")
+        ax.bar_label(bar, CV, fontsize=8)
+    ax.legend(markerscale=1, frameon=True, fontsize=10)
+    fig.savefig(self.dataFrame['directory'].values[0] +  save_name + '_comparison_plot.png', format='png',
+                dpi=300)
+
+
+
+def plot_dose(self, y_name, y_axis_label='', save_name='', analyte_concentration_unit=''):
+
+    """
+    Plot dose-response data points and corresponding error bars.
+
+    :param y_name: str
+        The name of the column containing the y-axis data for the dose-response curve.
+
+    :param y_axis_label: str, optional
+        Label for the y-axis. Defaults to an empty string.
+
+    :param save_name: str, optional
+        The base filename to save the plots. Defaults to an empty string
+
+    :param analyte_concentration_unit: str, optional
+        The unit of concentration for the analyte. Defaults to an empty string.
+
+    :type self: YourClass
+        A reference to the instance of the class.
+
+    :return: None
+        (displays the dose-response plot and the corresponding error bar plot).
+
+    :note:
+        - The function assumes that 'self.dataFrame' is a pandas DataFrame containing the data.
+        - The DataFrame should have columns named 'condition', 'concentration', 'y_name', 'y_name_mean', and 'y_name_std'.
+        - The function uses Plotly to plot the dose-response data points and the corresponding error bars.
+        - The plots are saved as HTML files with filenames based on 'save_name' and 'analyte_concentration_unit'.
+    """
+
+
+
+
     fig = go.Figure()
+    fig_errorbar = go.Figure()
+
 
     for cond in self.dataFrame['condition'].unique():
         indices = self.dataFrame.loc[self.dataFrame.condition == cond].index
 
-        print(cond)
+
         fig.add_trace(
             go.Scattergl(
                 x=[self.dataFrame['concentration'][i] for i in indices],
@@ -39,23 +132,93 @@ def plot_dose_datapoints(self, y_name, y_axis_label='', save_name='', analyte_co
             )
         )
 
+        fig_errorbar.add_trace(
+            go.Scattergl(
+                x=self.dataFrame.loc[self.dataFrame.condition == cond,'concentration'],
+                y=self.dataFrame.loc[self.dataFrame.condition == cond, y_name+'_mean'],
+                mode='markers',
+                name=cond,
+                showlegend=True,
+                error_y=dict(
+                    type='data',  # This specifies that the error bars are data-based
+                    array=self.dataFrame.loc[self.dataFrame.condition == cond, y_name+'_std'],
+                    visible=True,)
+
+            )
+        )
+
+
     fig.update_layout(
         xaxis=dict(title='concentration [' + analyte_concentration_unit + ']'),
         yaxis=dict(title=y_axis_label)
     )
 
-    plotting_style(fig)
 
-    pio.write_html(fig, file=self.dataFrame['directory'].values[0] + save_name  + '_dose_datapoints.html', auto_open=True)
+    fig_errorbar.update_layout(
+        xaxis=dict(title='concentration [' + analyte_concentration_unit + ']'),
+        yaxis=dict(title=y_axis_label)
+    )
+
+    plotting_style(fig)
+    plotting_style(fig_errorbar)
+    pio.write_html(fig, file=self.dataFrame['directory'].values[0] + save_name  + '_dose_datapoints.html', auto_open=False)
+    pio.write_html(fig_errorbar, file=self.dataFrame['directory'].values[0] + save_name  + '_dose_errorbar.html', auto_open=False)
 
 
 
 
 def plot_measurements(self, x_name = 'measurement_up_potential', y_name ='measurement_up_current',
-                               x_axis_label = 'potential [V]', y_axis_label = 'current [A]',
+                                x_axis_label = 'potential [V]', y_axis_label = 'current [A]',
+                               x_range = [-0.5,0.3],
                                save_name = '', color = 'individual', save_dir = '',
-                               adapt_unit_x = 1, adapt_unit_y = 1, legend = True, transparent = False):
-    """plots multiple curves into one plot in the first directory"""
+                               adapt_unit_x = 1, adapt_unit_y = 1):
+    """
+    Plots multiple curves into an interacive zoomable plotly graph.
+    It is saved in the first directory.
+
+
+    :param x_name: str, optional
+        The column name for the x-axis data. Defaults to 'measurement_up_potential'.
+
+    :param y_name: str, optional
+        The column name for the y-axis data. Defaults to 'measurement_up_current'.
+
+    :param x_axis_label: str, optional
+        Label for the x-axis. Defaults to 'potential [V]'.
+
+    :param y_axis_label: str, optional
+        Label for the y-axis. Defaults to 'current [A]'.
+
+    :param x_range: list, optional
+        The range of values to be displayed on the x-axis. Defaults to [-0.5, 0.3].
+
+    :param save_name: str, optional
+        The filename to save the plot. Defaults to an empty string.
+
+    :param color: str, optional
+        The color scheme for the plot. Defaults to 'individual'.
+
+    :param save_dir: str, optional
+        The directory where the plot will be saved. Defaults to an empty string (current working directory).
+
+    :param adapt_unit_x: float, optional
+        The scaling factor for the x-axis data. Defaults to 1.
+
+    :param adapt_unit_y: float, optional
+        The scaling factor for the y-axis data. Defaults to 1.
+
+    :type self: YourClass
+        A reference to the instance of the class.
+
+    :return: None
+        (displays the plot and optionally saves it to a file).
+
+    :note:
+        - The function assumes that 'self.dataFrame' is a pandas DataFrame containing the data.
+        - The DataFrame should have columns corresponding to 'x_name', 'y_name', 'label_buffer', 'directory', etc.
+        - The 'label_buffer' column is used for labels in the plot legend.
+        - The function uses Plotly for plotting and provides various options for customizing the plot.
+    """
 
     fig = go.Figure()
 
@@ -75,6 +238,9 @@ def plot_measurements(self, x_name = 'measurement_up_potential', y_name ='measur
     color_list = get_color_list(color=color)
     label_color_dict = {}
     legend_added_labels = set()
+    ymin= 0
+    ymax = 0
+
 
     for i in index_list:
         label = self.dataFrame[label_buffer].values[i]
@@ -93,6 +259,11 @@ def plot_measurements(self, x_name = 'measurement_up_potential', y_name ='measur
         y = np.array(y)
         x = [datapoint* adapt_unit_x for datapoint in x]
         x = np.array(x)
+
+        if np.max(y[(x > x_range[0]) & (x < x_range[1])]) > ymax:
+            ymax = np.max(y[(x > x_range[0]) & (x < x_range[1])])
+        if np.min(y[(x > x_range[0]) & (x < x_range[1])]) < ymax:
+            ymin = np.min(y[(x > x_range[0]) & (x < x_range[1])])
 
         # Add the trace with the specified color and label
         # make legend appear only for the first occurrence of the label
@@ -116,7 +287,10 @@ def plot_measurements(self, x_name = 'measurement_up_potential', y_name ='measur
     xaxis_title=x_axis_label,
     yaxis_title=y_axis_label,
         yaxis = dict(  tickformat = '.1e'))
-    pio.write_html(fig, file=save_dir + save_name +'.html', auto_open=True)
+
+    fig.update_xaxes(range=x_range)
+    fig.update_yaxes(range=[ymin, ymax])
+    pio.write_html(fig, file=save_dir + save_name +'.html', auto_open=False)
 
 
 
@@ -125,7 +299,73 @@ def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measure
                                x_axis_label = 'potential [V]', y_axis_label = 'current [A]',
                                pot_region = '', save_name = '', index_list = '', label_list = '', color_list = '', save_dir = '', marker_list = '', group_by_condition = False,
                                color_by_concentration = False, adapt_unit_x = 1, adapt_unit_y = 1, legend = True, transparent = False):
-    """plots multiple curves into one plot in the first directory"""
+
+    """
+       Plot multiple measurements into one not interactable matplotlib plot with customizable options.
+
+       :param x: str, optional
+           The name of the column containing the x-axis data. Defaults to 'measurement_up_potential'.
+
+       :param y: str, optional
+           The name of the column containing the y-axis data. Defaults to 'measurement_up_current'.
+
+       :param x_axis_label: str, optional
+           Label for the x-axis. Defaults to 'potential [V]'.
+
+       :param y_axis_label: str, optional
+           Label for the y-axis. Defaults to 'current [A]'.
+
+       :param pot_region: str, optional
+           A string representing the range of potential values to be plotted. Defaults to an empty string.
+
+       :param save_name: str, optional
+           The base filename to save the plot. Defaults to an empty string (no save).
+
+       :param index_list: list or str, optional
+           The list of indices or the name of a column in the DataFrame for selecting specific data points. Defaults to an empty string.
+
+       :param label_list: list or str, optional
+           The list of labels or the name of a column in the DataFrame for customizing data point labels. Defaults to an empty string.
+
+       :param color_list: list or str, optional
+           The list of colors or the name of a column in the DataFrame for customizing data point colors. Defaults to an empty string.
+
+       :param save_dir: str, optional
+           The directory where the plot will be saved. Defaults to an empty string (current working directory).
+
+       :param marker_list: list or str, optional
+           The list of markers or the name of a column in the DataFrame for customizing data point markers. Defaults to an empty string.
+
+       :param group_by_condition: bool, optional
+           If True, group the data points based on the 'condition' column. Defaults to False.
+
+       :param color_by_concentration: bool, optional
+           If True, color the data points based on the 'concentration' column. Defaults to False.
+
+       :param adapt_unit_x: float, optional
+           The scaling factor for the x-axis data. Defaults to 1.
+
+       :param adapt_unit_y: float, optional
+           The scaling factor for the y-axis data. Defaults to 1.
+
+       :param legend: bool, optional
+           If True, display the legend. Defaults to True.
+
+       :param transparent: bool, optional
+           If True, set the background of the plot to be transparent. Defaults to False.
+
+       :type self: YourClass
+           A reference to the instance of the class.
+
+       :return: None
+           (saves the plot as a PNG file based on 'save_name' and 'save_dir').
+
+       :note:
+           - The function assumes that 'self.dataFrame' is a pandas DataFrame containing the data.
+           - The DataFrame should have columns corresponding to 'x', 'y', 'label', 'condition', 'concentration', etc.
+           - The function uses Matplotlib for plotting and provides various options for customizing the plot.
+       """
+
 
     fig = plt.figure()
 
@@ -194,8 +434,6 @@ def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measure
             else:
                 plt.plot(potential[curve_points], current[curve_points], label = label, color = color_list[i])
 
-            # except:
-            #     print(f'Could not plot {self.dataFrame.iloc[i].label}')
 
 
 
@@ -278,7 +516,38 @@ def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measure
 def plot_all_measurements(self,x = 'measurement_up_potential', y ='measurement_up_current',
                           x_axis_label = 'potential [V]', y_axis_label = 'current [A]',
                           pot_region = '', save_name = ''):
-    """ plots all the cv curves adn saves in the respective directory"""
+    """
+    Plot all the CV curves and save them in the respective directory.
+
+    :param x: str, optional
+        The name of the column containing the x-axis data. Defaults to 'measurement_up_potential'.
+
+    :param y: str, optional
+        The name of the column containing the y-axis data. Defaults to 'measurement_up_current'.
+
+    :param x_axis_label: str, optional
+        Label for the x-axis. Defaults to 'potential [V]'.
+
+    :param y_axis_label: str, optional
+        Label for the y-axis. Defaults to 'current [A]'.
+
+    :param pot_region: str, optional
+        A string representing the range of potential values to be plotted. Defaults to an empty string.
+
+    :param save_name: str, optional
+        The base filename to save the plots. Defaults to an empty string (no save).
+
+    :type self: YourClass
+        A reference to the instance of the class.
+
+    :return: None
+        (saves multiple plots, one for each CV curve, in their respective directories).
+
+    :note:
+        - The function assumes that 'self.dataFrame' is a pandas DataFrame containing the data.
+        - The DataFrame should have columns corresponding to 'x', 'y', 'label', and 'directory'.
+        - The function uses Matplotlib for plotting and saves multiple plots, one for each CV curve, in their respective directories.
+    """
 
 
     for i in range(self.dataFrame.shape[0]):

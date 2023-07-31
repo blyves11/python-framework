@@ -59,8 +59,8 @@ class Autolab_Measurement(): #Autolab Main Class
 
     from ._autolab3_add import (add_data_dissolution, add_data_plating,
                                  add_data_measurement, add_data,add_data_measurement_device)
-    from ._autolab3_plots import (plot_dose_datapoints, plot_measurements,plot_all_measurements, plot_multiple_measurements)
-    from ._autolab3_process import (smoothen_data, adjust_for_local_min,find_peak_general, normalize, data_processing, cathodic_signal, cathodic_integral, save_raw_data)
+    from ._autolab3_plots import (plot_dose,plot_bars, plot_measurements,plot_all_measurements, plot_multiple_measurements)
+    from ._autolab3_process import (smoothen_data, adjust_for_local_min,find_peak_general, normalize, data_processing, cathodic_signal, cathodic_integral, save_raw_data, determine_LOD, lin_fit)
 
 
     def save_df(self, save_dir, df_name):
@@ -96,8 +96,4 @@ def make_lists(entries, folder_in_label, analyte_concentration_unit ):
         else:
             legend_label_list.append(str(entry[1]) + ' ' + analyte_concentration_unit + ' - ' + entry[2])
 
-
-    conditions = sorted(set(condition_list), key=condition_list.index)
-    concentrations = sorted(set(concentration_list), key=concentration_list.index)
-
-    return legend_label_list, concentration_list, concentration_list_log, condition_list, folder_list, conditions, concentrations
+    return legend_label_list, concentration_list, concentration_list_log, condition_list, folder_list,
