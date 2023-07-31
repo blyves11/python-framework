@@ -30,7 +30,7 @@ def data_processing(self, window_size=15, cutoff=0.3, r=0.1, lower_pot = -0.4, i
     """
 
     #sorting data according to concentration
-    self.dataFrame.sort_values("concentration")
+    self.dataFrame.sort_values('concentration')
 
     # preprocessing data
     self.smoothen_data('measurement_up_current', window_size=window_size)
@@ -40,140 +40,38 @@ def data_processing(self, window_size=15, cutoff=0.3, r=0.1, lower_pot = -0.4, i
     # computing anodic and cathodic signals
     self.find_peak_general(cutoff=cutoff, x = 'measurement_up_potential', y = 'smooth_measurement_up_current')
     self.cathodic_integral(x_name = 'measurement_up_potential', y_name = 'normalized_smooth_measurement_up_current',lower_pot=lower_pot, interval_time=interval_time)
-    self.cathodic_signal(normalized_signal_current = normalized_signal_current, x_name = 'measurement_up_potential', y_name = 'normalized_smooth_measurement_up_current')
+    self.cathodic_potential_signal(normalized_signal_current = normalized_signal_current, x_name = 'measurement_up_potential', y_name = 'normalized_smooth_measurement_up_current')
 
 
     # if no peaks or negative peaks, set to 0 and overwrite dataframe
-    self.dataFrame["measurement_up_current_current_max"] =  self.dataFrame["smooth_measurement_up_current_current_max"].apply(lambda x: 0 if x <= threshold else x)
+    self.dataFrame['measurement_up_current_current_max'] =  self.dataFrame['smooth_measurement_up_current_current_max'].apply(lambda x: 0 if x <= threshold else x)
+
+    #backgroud substraction
+    self.dataFrame['cathodic_potential_signal'+'_background_subtracted'] = self.dataFrame['cathodic_potential_signal'] - standard_cathodic_background_potential
+
+    #weighted signal
+    self.compute_weighted_signal(column_name_cathodic = 'cathodic_potential_signal_background_subtracted', column_name_anodic='smooth_measurement_up_current_current_max', r=r)
 
 
-
-    label_buffer = 'legend_label'
-
-
-    #caluclate meanm standard deviation and 0 for the different signals
-    #iterate trhough conditions: these conditions are not nescessary the conditions but more the labels
-    # meaning for example different concentrations are also considered differently
-
-
-
-    conditions = self.dataFrame[label_buffer].unique()
-    # prints summary of processed/analyzed data
-    print(f'Data analysis summary\n')
-    print('_' * 50)
-    for cond in conditions:
-
-
-        peak_list = np.array(self.dataFrame[self.dataFrame[label_buffer] == cond][["smooth_measurement_up_current_current_max"]])
-        anodic_mean = np.mean(peak_list)
-        anodic_std = np.std(peak_list)
-        self.dataFrame.loc[self.dataFrame[label_buffer] == cond, 'smooth_measurement_up_current_current_max_mean'] = anodic_mean
-        self.dataFrame.loc[self.dataFrame[label_buffer] == cond, 'smooth_measurement_up_current_current_max_std'] = anodic_std
-
-
-        print(f'Data for condition: {cond}\n')
-        num_peak = int((peak_list>0).sum())
-        print(f'Anodic signal:')
-        print(f'There are {num_peak} peaks')
-        print(f'Mean: {anodic_mean:.2e}')
-        print(f'Standard Deviation: {anodic_std:.2e}')
-        if np.mean(peak_list) == 0:
-            print(f'CV cannot be computed because mean is zero\n')
-        else:
-            print(f'CV: {anodic_std / anodic_mean * 100:.1f}%\n')
-
-        integral_list = np.array(self.dataFrame[self.dataFrame[label_buffer] == cond][["integrated_norm_signal"]])
-        cathodic_integral_mean = np.mean(integral_list)
-        cathodic_integral_std = np.std(integral_list)
-        self.dataFrame.loc[self.dataFrame[label_buffer] == cond, 'integrated_norm_signal_mean'] = cathodic_integral_mean
-        self.dataFrame.loc[self.dataFrame[label_buffer] == cond, 'integrated_norm_signal_std'] = cathodic_integral_std
-        self.dataFrame.loc[self.dataFrame[label_buffer] == cond, 'cathodic_integral_mean'] = cathodic_integral_mean
-        self.dataFrame.loc[self.dataFrame[label_buffer] == cond, 'cathodic_integral_std'] = cathodic_integral_std
-        print(f'Cathodic signal (integrated from {lower_pot}V):')
-        print(f'Mean: {cathodic_integral_mean:.2e}')
-        print(f'Standard Deviation: {cathodic_integral_std:.2e}')
-        print(f'CV: {cathodic_integral_std / cathodic_integral_mean * 100:.1f}%\n')
-
-
-        singal_list = np.array(self.dataFrame[self.dataFrame[label_buffer] == cond][["cathodic_signal"]])
-        cathodic_mean = np.mean(singal_list)
-        cathodic_std = np.std(singal_list)
-        self.dataFrame.loc[self.dataFrame[label_buffer] == cond, 'cathodic_mean'] = cathodic_mean
-        self.dataFrame.loc[self.dataFrame[label_buffer] == cond, 'cathodic_std'] = cathodic_std
-        print(f'Cathodic signal (potential at normalized current {normalized_signal_current}):')
-        print(f'Mean: {cathodic_mean:.2e}')
-        print(f'Standard Deviation: {cathodic_std:.2e}')
-        print(f'CV: {cathodic_std / cathodic_mean * 100:.1f}%\n')
-
-
-
-
-        #background substraction
-        concentrations = np.array(self.dataFrame[self.dataFrame[label_buffer] == cond][["concentration"]])
-        background = standard_cathodic_background_potential
-        for j, conc in enumerate(concentrations):
-            if conc == 0:
-                background = np.asarray(self.dataFrame[self.dataFrame[label_buffer] == cond][["cathodic_mean"]])[j]
-                break
-            else:
-                background = standard_cathodic_background_potential
-
-        cathodic_background_subtracted = np.array(self.dataFrame[self.dataFrame[label_buffer] == cond][["cathodic_signal"]]) - background
-        self.dataFrame.loc[self.dataFrame[label_buffer] == cond, 'cathodic_background_subtracted'] = cathodic_background_subtracted
-        cathodic_background_subtracted_mean = np.mean(cathodic_background_subtracted)
-        cathodic_background_subtracted_std = np.std(cathodic_background_subtracted)
-        self.dataFrame.loc[self.dataFrame[label_buffer] == cond, 'cathodic_background_subtracted_mean'] = cathodic_background_subtracted_mean
-        self.dataFrame.loc[self.dataFrame[label_buffer] == cond, 'cathodic_background_subtracted_std'] = cathodic_background_subtracted_std
-        print(f'Cathodic signal (background subtracted {background}V):')
-        print(f'Mean: {cathodic_background_subtracted_mean:.2e}')
-        print(f'Median: {np.median(cathodic_background_subtracted):.2e}')
-        print(f'Standard Deviation: {cathodic_background_subtracted_std:.2e}')
-        with warnings.catch_warnings():
-            warnings.filterwarnings("ignore", category=RuntimeWarning, message="divide by zero encountered in double_scalars")
-            print(f'CV: {cathodic_background_subtracted_std / cathodic_background_subtracted_mean * 100:.1f}%\n')
-
-
-        # compute weighted signal
-
-        all_peak_list = np.array(self.dataFrame[self.dataFrame[label_buffer] == cond][["smooth_measurement_up_current_current_max"]]).squeeze()
-        all_integral_list = np.array(self.dataFrame[self.dataFrame[label_buffer] == cond][["cathodic_background_subtracted"]]).squeeze()
-
-        if np.max(all_peak_list) == 0:
-            combined_list = r * np.divide(all_integral_list, np.max(all_integral_list))
-        else:
-            combined_list = r * np.divide(all_integral_list, np.max(all_integral_list)) + \
-                            (1 - r) * np.divide(all_peak_list,np.max(all_peak_list))
-
-
-        # data_weighted = pd.DataFrame({'weighted_signal': combined_list})
-        # self.dataFrame = self.dataFrame.join(data_weighted)
-        #
-
-        self.dataFrame.loc[self.dataFrame[label_buffer] == cond, 'weighted_signal'] = combined_list
-        weighted_list = np.array(self.dataFrame[self.dataFrame[label_buffer] == cond][["weighted_signal"]])
-        weighted_mean = np.mean(weighted_list)
-        weighted_std = np.std(weighted_list)
-        self.dataFrame.loc[self.dataFrame[label_buffer] == cond, 'weighted_mean'] = weighted_mean
-        self.dataFrame.loc[self.dataFrame[label_buffer] == cond, 'weighted_std'] = weighted_std
-        print(f'Weighted signal:')
-        print(f'Mean: {weighted_mean:.2e}')
-        print(f'Median: {np.median(weighted_list):.2e}')
-        print(f'Standard Deviation: {weighted_std:.2e}')
-        print(f'CV: {weighted_std / weighted_mean * 100:.1f}%')
-        print(u'_' * 50)
+    #caluclate the mean std and cv
+    self.determine_mean_std('smooth_measurement_up_current_current_max')
+    self.determine_mean_std('integrated_norm_signal')
+    self.determine_mean_std('cathodic_potential_signal')
+    self.determine_mean_std('cathodic_potential_signal_background_subtracted')
+    self.determine_mean_std('weighted_signal')
 
 
     self.determine_LOD(data_mean = 'smooth_measurement_up_current_current_max_mean', data_std = 'smooth_measurement_up_current_current_max_std', LOD_fit_args=LOD_fit_args)
-    self.determine_LOD(data_mean = 'cathodic_integral_mean', data_std = 'cathodic_integral_std', LOD_fit_args=LOD_fit_args)
-    self.determine_LOD(data_mean = 'cathodic_background_subtracted_mean', data_std = 'cathodic_background_subtracted_std', LOD_fit_args=LOD_fit_args)
-    self.determine_LOD(data_mean = 'weighted_mean', data_std = 'weighted_std', LOD_fit_args=LOD_fit_args)
+    self.determine_LOD(data_mean = 'integrated_norm_signal_mean', data_std = 'integrated_norm_signal_std', LOD_fit_args=LOD_fit_args)
+    self.determine_LOD(data_mean = 'cathodic_potential_signal_background_subtracted_mean', data_std = 'cathodic_potential_signal_background_subtracted_std', LOD_fit_args=LOD_fit_args)
+    self.determine_LOD(data_mean = 'weighted_signal', data_std = 'weighted_signal_std', LOD_fit_args=LOD_fit_args)
 
 
 
-def cathodic_signal(self,normalized_signal_current, x_name = 'measurement_up_potential', y_name = 'normalized_smooth_measurement_up_current'):
+def cathodic_potential_signal(self,normalized_signal_current, x_name = 'measurement_up_potential', y_name = 'normalized_smooth_measurement_up_current'):
     """
     Finds the cathodic signal potential for each entry in the dataframe. The potential at which a certain (normalized) current is reached.
-    It returns the values and makes a new entry in the dataframe under 'cathodic_signal'
+    It returns the values and makes a new entry in the dataframe under 'cathodic_potential_signal'
     It findinds finding the x axis value at which the the y axis has the value normalized_signal_current
 
     :param normalized_signal_current: float
@@ -198,7 +96,7 @@ def cathodic_signal(self,normalized_signal_current, x_name = 'measurement_up_pot
         signal =self.dataFrame[x_name].values[i][np.argmin(np.abs(self.dataFrame[y_name ].values[i]-normalized_signal_current ))]
         signal_list.append(signal)
 
-    data_integral = pd.DataFrame({'cathodic_signal': signal_list})
+    data_integral = pd.DataFrame({'cathodic_potential_signal': signal_list})
     self.dataFrame = self.dataFrame.join(data_integral)
     # print(self.dataFrame.integrated_norm_signal)
     return signal_list
@@ -240,7 +138,7 @@ def cathodic_integral(self,  x_name ='measurement_up_potential', y_name = 'measu
 
     data_integral = pd.DataFrame({'integrated_norm_signal': integral_list})
     self.dataFrame = self.dataFrame.join(data_integral)
-    # print(self.dataFrame.cathodic_signal)
+
     return integral_list
 
 
@@ -272,6 +170,7 @@ def smoothen_data(self, column_name, window_size=15):
 
     data_smoothen = pd.DataFrame({'smooth_'+column_name: smoothen_current_list})
     self.dataFrame = self.dataFrame.join(data_smoothen)
+
 
 
 
@@ -434,7 +333,7 @@ def save_raw_data(self, csv_name = 'data.csv', columns=None, header=None):
     :return:
     """
     if columns == None:
-        columns = ['label', 'measurement_up_current_current_max', 'cathodic_signal', 'weighted_signal',
+        columns = ['label', 'measurement_up_current_current_max', 'cathodic_potential_signal', 'weighted_signal',
                    'condition']
 
     if header == None:
@@ -457,29 +356,29 @@ def determine_mean_std(self, column_name):
 
 
 
-    label_buffer = 'legend_label'
-
 
     #caluclate meanm standard deviation and 0 for the different signals
     #iterate trhough conditions: these conditions are not nescessary the conditions but more the labels
     # meaning for example different concentrations are also considered differently
-    self.determine_mean_std()
 
 
-    conditions = self.dataFrame[label_buffer].unique()
 
     # prints summary of processed/analyzed data
     print(f'Data analysis summary\n')
     print('_' * 50)
 
-    for cond in conditions:
+    for cond in self.dataFrame['legend_label'].unique():
 
 
-        peak_list = np.array(self.dataFrame[self.dataFrame[label_buffer] == cond][["smooth_measurement_up_current_current_max"]])
+        peak_list = np.array(self.dataFrame[self.dataFrame['legend_label'] == cond][[column_name]])
         anodic_mean = np.mean(peak_list)
         anodic_std = np.std(peak_list)
-        self.dataFrame.loc[self.dataFrame[label_buffer] == cond, 'smooth_measurement_up_current_current_max_mean'] = anodic_mean
-        self.dataFrame.loc[self.dataFrame[label_buffer] == cond, 'smooth_measurement_up_current_current_max_std'] = anodic_std
+        anodic_cv = anodic_std/anodic_mean
+        self.dataFrame.loc[self.dataFrame['legend_label'] == cond, column_name + '_mean'] = anodic_mean
+        self.dataFrame.loc[self.dataFrame['legend_label'] == cond, column_name + '_std'] = anodic_std
+        self.dataFrame.loc[self.dataFrame['legend_label'] == cond, column_name + '_cv'] =  anodic_cv
+
+
         print(f'Data for condition: {cond}\n')
         num_peak = int((peak_list>0).sum())
         print(f'Anodic signal:')
@@ -490,6 +389,41 @@ def determine_mean_std(self, column_name):
             print(f'CV cannot be computed because mean is zero\n')
         else:
             print(f'CV: {anodic_std / anodic_mean * 100:.1f}%\n')
+
+def compute_weighted_signal(self, column_name_cathodic, column_name_anodic, r):
+    """
+
+    Combines the cathodic and the anodic signal with the respecticve weight r
+    Adds a column to the dataframe with the result called 'weighted_signal'
+
+
+    :param column_name_cathodic: string
+        colum name of the cathodic signal
+    :param column_name_anodic:
+        colum name of the anoidc signal
+    :param r: float
+        weight for combining the two signals
+
+
+    """
+
+
+    for cond in self.dataFrame['legend_label'].unique():
+
+        all_peak_list = np.array(self.dataFrame[self.dataFrame['legend_label'] == cond][[column_name_anodic]]).squeeze()
+        all_integral_list = np.array(self.dataFrame[self.dataFrame['legend_label'] == cond][[column_name_cathodic]]).squeeze()
+
+        if np.max(all_peak_list) == 0:
+            combined_list = r * np.divide(all_integral_list, np.max(all_integral_list))
+        else:
+            combined_list = r * np.divide(all_integral_list, np.max(all_integral_list)) + \
+                            (1 - r) * np.divide(all_peak_list,np.max(all_peak_list))
+
+
+
+        self.dataFrame.loc[self.dataFrame['legend_label'] == cond, 'weighted_signal'] = combined_list
+
+
 
 
 
@@ -542,6 +476,23 @@ def determine_LOD(self,data_mean, data_std, LOD_fit_args=[0,1]):
         self.dataFrame.loc[self.dataFrame['condition'] == condition, data_mean+'_LOD'] = xLOD
 
     return
+
+
+
+
+#def find_background(self):
+######could be activated again, substracts the background at 0 concentration
+### this was never an independent fucniton and has to be adapted before use
+    # for condition in self.dataFrame['condition'].unique():
+    #     concentrations = np.array(self.dataFrame[self.dataFrame['legend_label'] == cond][["concentration"]])
+    #     background = standard_cathodic_background_potential
+    #     for j, conc in enumerate(concentrations):
+    #         if conc == 0:
+    #             background = np.asarray(self.dataFrame[self.dataFrame['legend_label'] == cond][["cathodic_potential_signal"]])[j]
+    #             break
+    #         else:
+    #             background = standard_cathodic_background_potential
+
 
 
 def lin_fit(self,x,a,b):
