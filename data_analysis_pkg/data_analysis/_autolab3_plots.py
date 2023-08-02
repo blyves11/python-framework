@@ -7,10 +7,11 @@ from matplotlib.lines import Line2D
 import plotly.graph_objs as go
 import plotly.io as pio
 from auxilliaries.plotly_plotting_library import plotting_style, get_color_list
+import os
 import warnings
 
 
-def plot_bars(self, y, y_err, condition_list,concentration_list,y_label='', save_name='', bar_width = 0.2):
+def plot_bars(self, y, y_err, condition_list,concentration_list,y_label='', save_name='', save_dir = '' ,  bar_width = 0.2):
 
 
     """
@@ -33,6 +34,9 @@ def plot_bars(self, y, y_err, condition_list,concentration_list,y_label='', save
 
     :param save_name: str, optional
         The filename to save the plot. Defaults to an empty string (no save).
+
+    :param save_dir: str, optional
+        The directory to save the plots. Defaults to an empty string medaning it gets saved in self.dataFrame['directory'].values[0]
 
     :param bar_width: float, optional
         Width of the bars in the bar chart. Defaults to 0.2.
@@ -76,12 +80,16 @@ def plot_bars(self, y, y_err, condition_list,concentration_list,y_label='', save
             CV.append("CV\n" + str(cv[i]) + " %")
         ax.bar_label(bar, CV, fontsize=8)
     ax.legend(markerscale=1, frameon=True, fontsize=10)
-    fig.savefig(self.dataFrame['directory'].values[0] +  save_name + '_comparison_plot.png', format='png',
-                dpi=300)
 
 
+    if save_dir == '':
+        save_dir = self.dataFrame['directory'].values[0]
 
-def plot_dose(self, y_name, y_axis_label='', save_name='', analyte_concentration_unit=''):
+    fig.savefig(os.path.join(save_dir, save_name) + '_comparison_plot.png', format='png',
+                    dpi=300)
+
+
+def plot_dose(self, y_name, y_axis_label='', save_name='', analyte_concentration_unit='', save_dir = '', colorscheme = 'individual'):
 
     """
     Plot dose-response data points and corresponding error bars.
@@ -94,6 +102,9 @@ def plot_dose(self, y_name, y_axis_label='', save_name='', analyte_concentration
 
     :param save_name: str, optional
         The base filename to save the plots. Defaults to an empty string
+
+    :param save_dir: str, optional
+        The directory to save the plots. Defaults to an empty string medaning it gets saved in self.dataFrame['directory'].values[0]
 
     :param analyte_concentration_unit: str, optional
         The unit of concentration for the analyte. Defaults to an empty string.
@@ -159,10 +170,15 @@ def plot_dose(self, y_name, y_axis_label='', save_name='', analyte_concentration
         yaxis=dict(title=y_axis_label)
     )
 
-    plotting_style(fig)
+    plotting_style(fig, colorscheme)
     plotting_style(fig_errorbar)
-    pio.write_html(fig, file=self.dataFrame['directory'].values[0] + save_name  + '_dose_datapoints.html', auto_open=False)
-    pio.write_html(fig_errorbar, file=self.dataFrame['directory'].values[0] + save_name  + '_dose_errorbar.html', auto_open=False)
+
+    if save_dir == '':
+        save_dir = self.dataFrame['directory'].values[0]
+
+    pio.write_html(fig, os.path.join(save_dir, save_name)  + '_dose_datapoints.html', auto_open=False)
+    pio.write_html(fig_errorbar, os.path.join(save_dir, save_name)  + '_dose_errorbar.html', auto_open=False)
+
 
 
 
@@ -170,7 +186,7 @@ def plot_dose(self, y_name, y_axis_label='', save_name='', analyte_concentration
 def plot_measurements(self, x_name = 'measurement_up_potential', y_name ='measurement_up_current',
                                 x_axis_label = 'potential [V]', y_axis_label = 'current [A]',
                                x_range = [-0.5,0.3],
-                               save_name = '', color = 'individual', save_dir = '',
+                               save_name = '', colorscheme = 'individual', save_dir = '',
                                adapt_unit_x = 1, adapt_unit_y = 1):
     """
     Plots multiple curves into an interacive zoomable plotly graph.
@@ -195,11 +211,11 @@ def plot_measurements(self, x_name = 'measurement_up_potential', y_name ='measur
     :param save_name: str, optional
         The filename to save the plot. Defaults to an empty string.
 
-    :param color: str, optional
+    :param colorscheme: str, optional
         The color scheme for the plot. Defaults to 'individual'.
 
     :param save_dir: str, optional
-        The directory where the plot will be saved. Defaults to an empty string (current working directory).
+        The directory where the plot will be saved. Defaults to an empty string medaning it gets saved in self.dataFrame['directory'].values[0]
 
     :param adapt_unit_x: float, optional
         The scaling factor for the x-axis data. Defaults to 1.
@@ -235,7 +251,7 @@ def plot_measurements(self, x_name = 'measurement_up_potential', y_name ='measur
     else:
         label_buffer = 'legend_label'
 
-    color_list = get_color_list(color=color)
+    color_list = get_color_list(color=colorscheme)
     label_color_dict = {}
     legend_added_labels = set()
     ymin= 0
@@ -290,7 +306,7 @@ def plot_measurements(self, x_name = 'measurement_up_potential', y_name ='measur
 
     fig.update_xaxes(range=x_range)
     fig.update_yaxes(range=[ymin, ymax])
-    pio.write_html(fig, file=save_dir + save_name +'.html', auto_open=False)
+    pio.write_html(fig, file=os.path.join(save_dir, save_name) +'.html', auto_open=False)
 
 
 
@@ -331,7 +347,8 @@ def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measure
            The list of colors or the name of a column in the DataFrame for customizing data point colors. Defaults to an empty string.
 
        :param save_dir: str, optional
-           The directory where the plot will be saved. Defaults to an empty string (current working directory).
+           The directory where the plot will be saved. Defaults to an empty string medaning it gets saved in self.dataFrame['directory'].values[0]
+
 
        :param marker_list: list or str, optional
            The list of markers or the name of a column in the DataFrame for customizing data point markers. Defaults to an empty string.
@@ -506,7 +523,7 @@ def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measure
     
     if save_dir == '':
         save_dir = self.dataFrame['directory'].values[0]
-    fig.savefig(save_dir + save_name + '.png', format = 'png', dpi = 300, transparent=transparent)
+    fig.savefig(os.path.join(save_dir, save_name) + '.png', format = 'png', dpi = 300, transparent=transparent)
     plt.close()
 
 

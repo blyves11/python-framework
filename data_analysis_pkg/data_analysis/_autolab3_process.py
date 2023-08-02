@@ -6,6 +6,7 @@ from scipy.optimize import curve_fit
 import scipy
 from .objectives import f1, f2, f3, f12, f23, f123, objective, exp_only, gauss
 import warnings
+import os
 
 
 # =============================================================================
@@ -317,7 +318,7 @@ def normalize(self,y = 'measurement_up_current'):
     self.dataFrame = self.dataFrame.join(data_nomralized)
 
 
-def save_raw_data(self, csv_name = 'data.csv', columns=None, header=None):
+def save_raw_data(self, csv_name = 'data.csv', columns=None, header=None, save_dir = ''):
     """
     method to save desired columns (with desired header names) from the dataframe into a csv file
 
@@ -336,10 +337,13 @@ def save_raw_data(self, csv_name = 'data.csv', columns=None, header=None):
         columns = ['label', 'measurement_up_current_current_max', 'cathodic_potential_signal', 'weighted_signal',
                    'condition']
 
+    if save_dir == '':
+        save_dir = self.dataFrame['directory'].values[0]
+
     if header == None:
-        self.dataFrame.to_csv(self.dataFrame['directory'].values[0] + csv_name, columns=columns)
+        self.dataFrame.to_csv(os.path.join(save_dir, csv_name), columns=columns)
     else:
-        self.dataFrame.to_csv(self.dataFrame['directory'].values[0] + csv_name, columns=columns, header=header)
+        self.dataFrame.to_csv(os.path.join(save_dir, csv_name), columns=columns, header=header)
 
 
 def determine_mean_std(self, column_name):
