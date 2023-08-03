@@ -214,9 +214,11 @@ def add_data_measurement_device(self, new_directory, new_fname, label, concentra
     data = pd.read_csv(new_directory + new_fname, delimiter='\t')
     IDs = data['Sequence_id '].unique()
     plating_data = data[data['Sequence_id '] == IDs[-2]]
-    plating_data['Time[ms]'] = plating_data['Time[ms]'] - plating_data['Time[ms]'].values[0]
+    plating_data.loc[:, 'Time[ms]'] = plating_data['Time[ms]'] - plating_data['Time[ms]'].values[0]
+    #plating_data['Time[ms]'] = plating_data['Time[ms]'] - plating_data['Time[ms]'].values[0]
     CV_data = data[data['Sequence_id '] == IDs[-1]]
-    CV_data['Time[ms]'] = CV_data['Time[ms]'] - CV_data['Time[ms]'].values[0]
+    CV_data.loc[:,'Time[ms]'] = CV_data['Time[ms]'] - CV_data['Time[ms]'].values[0]
+    # CV_data['Time[ms]'] = CV_data['Time[ms]'] - CV_data['Time[ms]'].values[0]
 
     try:
         time = CV_data['Time[ms]'].values

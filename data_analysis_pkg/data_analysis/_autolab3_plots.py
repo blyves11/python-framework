@@ -11,7 +11,7 @@ import os
 import warnings
 
 
-def plot_bars(self, y, y_err, condition_list,concentration_list,y_label='', save_name='', save_dir = '' ,  bar_width = 0.2):
+def plot_bars(self, y, y_label='', save_name='', save_dir = ''):
 
 
     """
@@ -20,26 +20,12 @@ def plot_bars(self, y, y_err, condition_list,concentration_list,y_label='', save
     :param y: str
         The column name of the values to be plotted on the y-axis.
 
-    :param y_err: str
-        The column name of the error values corresponding to 'y'.
-
-    :param condition_list: list
-        A list containing the categories (conditions) for grouping the data.
-
-    :param concentration_list: list
-        A list containing the concentration values corresponding to each data point.
-
-    :param y_label: str, optional
-        Label for the y-axis. Defaults to an empty string.
-
     :param save_name: str, optional
         The filename to save the plot. Defaults to an empty string (no save).
 
     :param save_dir: str, optional
         The directory to save the plots. Defaults to an empty string medaning it gets saved in self.dataFrame['directory'].values[0]
 
-    :param bar_width: float, optional
-        Width of the bars in the bar chart. Defaults to 0.2.
 
     :type self: YourClass
         A reference to the instance of the class.
@@ -50,36 +36,40 @@ def plot_bars(self, y, y_err, condition_list,concentration_list,y_label='', save
     :note:
         - The function assumes that 'self.dataFrame' is a pandas DataFrame containing the data.
         - The DataFrame should have columns corresponding to 'y', 'y_err', 'condition', 'concentration', and 'directory'.
-        - The 'concentration' column should contain concentration values corresponding to each data point.
-        - The 'directory' column should contain a directory path where the plot will be saved.
-        - The function uses Matplotlib for plotting and relies on its 'bar_label' function to add CV labels to the bars.
     """
 
 
+    # Sorts by condition and then groups Group the data by legend_label
+    grouped = self.dataFrame.sort_values('condition').groupby(['legend_label', 'condition']).agg(
+        weighted_signal_mean=(y, 'mean'),
+        weighted_signal_std=('weighted_signal_std', 'mean'),
+        weighted_signal_cv=('weighted_signal_cv', 'mean')
+    ).reset_index()
+    # Sort the data by legend_label for a consistent plot
+    grouped = grouped.sort_values('legend_label')
+
+    conditions = self.dataFrame['condition'].unique()
 
 
-
-    x = sorted(set(condition_list), key=condition_list.index)
-    concentrations = sorted(set(concentration_list), key=concentration_list.index)
-    c = len(concentrations)
-    r = np.arange(len(x))
+    # Create the bar plot the for loop is for the colors
     fig, ax = plt.subplots()
+    for  condition in conditions:
+        condition_group = grouped[grouped['condition'] == condition]
+        bars = ax.bar(condition_group['legend_label'], condition_group['weighted_signal_mean'],
+           yerr=condition_group['weighted_signal_std'], capsize=5,  label=condition)
 
-    ax.set_xticks(r, x, fontsize=10)
-    ax.set_ylabel(y_label)
+        # Add CV labels to the bars
+        labels = ['CV\n{:.1%}'.format(cv) for cv in condition_group['weighted_signal_cv']]
+        ax.bar_label(bars, labels=labels, label_type='center', color='white')
 
-    for count, con in enumerate(concentrations):
-        df_buffer = self.dataFrame[self.dataFrame.concentration == con]
-        bar = ax.bar(r + ((count - c / 2) * bar_width + bar_width / 2), np.asarray(df_buffer[y]), bar_width,
-                     yerr=np.asarray(df_buffer[y_err]), label=f'{concentrations[count]} pM', color=f'C{count + 1}')
-        with warnings.catch_warnings():
-            warnings.filterwarnings("ignore", category=RuntimeWarning, message="divide by zero encountered in true_divide")
-            cv = np.around(100 * np.asarray(df_buffer[y_err]) / np.asarray(df_buffer[y]), decimals=1)
-        CV = []
-        for i in range(len(cv)):
-            CV.append("CV\n" + str(cv[i]) + " %")
-        ax.bar_label(bar, CV, fontsize=8)
-    ax.legend(markerscale=1, frameon=True, fontsize=10)
+
+    # Rotate the x-axis labels for better visibility
+    plt.xticks(rotation=90)
+
+    #add ylabel
+    plt.ylabel(y_label)
+
+
 
 
     if save_dir == '':

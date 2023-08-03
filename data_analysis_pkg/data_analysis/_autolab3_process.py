@@ -154,7 +154,8 @@ def smoothen_data(self, column_name, window_size=15):
     :param column_name : string
         column in the dataframe which will be smoothen.
     :param window_size : int, optional
-        defines the averaging window for each value. The default is 15.
+        defines the averaging window for each value. The default is 15.outtesttesttest
+
 
     :return    None
 
@@ -475,7 +476,7 @@ def determine_LOD(self,data_mean, data_std, LOD_fit_args=[0,1]):
 
         else:
             print('could not estimate LOD becasue no 0 concentration or not enough concentrations')
-
+            xLOD = 'None'
         #overwrite entries for the current condition with yLOD
         self.dataFrame.loc[self.dataFrame['condition'] == condition, data_mean+'_LOD'] = xLOD
 
