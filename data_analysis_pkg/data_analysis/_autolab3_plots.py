@@ -41,9 +41,9 @@ def plot_bars(self, y, y_label='', save_name='', save_dir = ''):
 
     # Sorts by condition and then groups Group the data by legend_label
     grouped = self.dataFrame.sort_values('condition').groupby(['legend_label', 'condition']).agg(
-        weighted_signal_mean=(y, 'mean'),
-        weighted_signal_std=('weighted_signal_std', 'mean'),
-        weighted_signal_cv=('weighted_signal_cv', 'mean')
+        signal_mean=(y, 'mean'),
+        signal_std=(y+'_std', 'mean'),
+        signal_cv=(y+'_cv', 'mean')
     ).reset_index()
     # Sort the data by legend_label for a consistent plot
     grouped = grouped.sort_values('legend_label')
@@ -55,18 +55,18 @@ def plot_bars(self, y, y_label='', save_name='', save_dir = ''):
     fig, ax = plt.subplots()
     for  condition in conditions:
         condition_group = grouped[grouped['condition'] == condition]
-        bars = ax.bar(condition_group['legend_label'], condition_group['weighted_signal_mean'],
-           yerr=condition_group['weighted_signal_std'], capsize=5,  label=condition)
+        bars = ax.bar(condition_group['legend_label'], condition_group['signal_mean'],
+           yerr=condition_group['signal_std'], capsize=5,  label=condition)
 
         # Add CV labels to the bars
-        labels = ['CV\n{:.1%}'.format(cv) for cv in condition_group['weighted_signal_cv']]
+        labels = ['CV\n{:.1%}'.format(cv) for cv in condition_group['signal_cv']]
         ax.bar_label(bars, labels=labels, label_type='center', color='white')
 
 
     # Rotate the x-axis labels for better visibility
     plt.xticks(rotation=90)
 
-    #add ylabel
+    #add ylabelfi
     plt.ylabel(y_label)
 
 

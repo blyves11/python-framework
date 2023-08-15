@@ -7,7 +7,7 @@ import scipy
 from .objectives import f1, f2, f3, f12, f23, f123, objective, exp_only, gauss
 import warnings
 import os
-
+from scipy.signal import butter, filtfilt
 
 # =============================================================================
 # Processing functions
@@ -35,7 +35,10 @@ def data_processing(self, window_size=15, cutoff=0.3, r=0.1, lower_pot = -0.4, i
 
     # preprocessing data
     self.smoothen_data('measurement_up_current', window_size=window_size)
+    #self.smoothen_data_butter('smooth_measurement_up_current', window_size=window_size)
+
     self.adjust_for_local_min(cutoff=cutoff,x = 'measurement_up_potential', y = 'smooth_measurement_up_current')
+    #self.adjust_for_local_min(cutoff=cutoff,x = 'measurement_up_potential', y = 'smooth_smooth_measurement_up_current')
     self.normalize('smooth_measurement_up_current')
 
     # computing anodic and cathodic signals
@@ -160,6 +163,13 @@ def smoothen_data(self, column_name, window_size=15):
     :return    None
 
     """
+
+
+
+
+
+
+
     smoothen_current_list = []
     for idx, stest in self.dataFrame.iterrows():
 
@@ -173,7 +183,34 @@ def smoothen_data(self, column_name, window_size=15):
     data_smoothen = pd.DataFrame({'smooth_'+column_name: smoothen_current_list})
     self.dataFrame = self.dataFrame.join(data_smoothen)
 
+    #
+    #
 
+def smoothen_data_butter(self, column_name, window_size=15):
+
+    #frequency filter did not really perfomr well
+    order = 10
+    smoothen_current_list = []
+    for idx, stest in self.dataFrame.iterrows():
+
+        data = pd.Series(stest[column_name])
+
+        # Sampling frequency can be estimated as the reciprocal of the time difference between two consecutive data points
+        sample_frequency = 1 / (stest['measurement_up_time'][1] - stest['measurement_up_time'][0])
+
+        # Apply the low-pass filter to the current data
+        cutoff_frequency = 5  # This is an arbitrary value; it can be adjusted based on the desired level of smoothing
+
+        nyquist = 0.5 * sample_frequency
+        normal_cutoff = cutoff_frequency / nyquist
+        b, a = butter(order, normal_cutoff, btype='low', analog=False)
+
+        # Apply the filter
+        y = filtfilt(b, a, data)
+        smoothen_current_list.append(y)
+
+    data_smoothen = pd.DataFrame({'smooth_'+column_name: smoothen_current_list})
+    self.dataFrame = self.dataFrame.join(data_smoothen)
 
 
 def adjust_for_local_min(self, cutoff=0.8, non_peak_value=0, x = 'measurement_up_potential', y = 'measurement_up_current'):
