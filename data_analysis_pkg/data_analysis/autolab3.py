@@ -62,7 +62,7 @@ class Autolab_Measurement(): #Autolab Main Class
     from ._autolab3_plots import (plot_dose,plot_bars, plot_measurements,plot_all_measurements, plot_multiple_measurements)
     from ._autolab3_process import (smoothen_data, adjust_for_local_min,find_peak_general, normalize, data_processing,
                                     cathodic_potential_signal, cathodic_integral, save_raw_data, determine_mean_std,
-                                    compute_weighted_signal, determine_LOD, lin_fit, smoothen_data_butter)
+                                    compute_weighted_signal, determine_LOD, lin_fit, smoothen_data_butter,pot_shift,adjust_for_local_min2, substract_background)
 
 
     def save_df(self, save_dir, df_name):

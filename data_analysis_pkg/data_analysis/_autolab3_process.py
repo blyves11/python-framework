@@ -38,10 +38,11 @@ def data_processing(self, window_size=15, cutoff=0.3, r=0.1, lower_pot = -0.4, i
     #self.smoothen_data_butter('smooth_measurement_up_current', window_size=window_size)
 
     self.adjust_for_local_min(cutoff=cutoff,x = 'measurement_up_potential', y = 'smooth_measurement_up_current')
-    #self.adjust_for_local_min(cutoff=cutoff,x = 'measurement_up_potential', y = 'smooth_smooth_measurement_up_current')
+    #self.adjust_for_local_min2(x = 'measurement_up_potential', y = 'smooth_measurement_up_current')
+    #self.pot_shift('smooth_measurement_up_current')
     self.normalize('smooth_measurement_up_current')
 
-    # computing anodic and cathodic signals
+    # computing anodic and cathodic signalst
     self.find_peak_general(cutoff=cutoff, x = 'measurement_up_potential', y = 'smooth_measurement_up_current')
     self.cathodic_integral(x_name = 'measurement_up_potential', y_name = 'normalized_smooth_measurement_up_current',lower_pot=lower_pot, interval_time=interval_time)
     self.cathodic_potential_signal(normalized_signal_current = normalized_signal_current, x_name = 'measurement_up_potential', y_name = 'normalized_smooth_measurement_up_current')
@@ -63,7 +64,6 @@ def data_processing(self, window_size=15, cutoff=0.3, r=0.1, lower_pot = -0.4, i
     self.determine_mean_std('cathodic_potential_signal')
     self.determine_mean_std('cathodic_potential_signal_background_subtracted')
     self.determine_mean_std('weighted_signal')
-
 
     self.determine_LOD(data_mean = 'smooth_measurement_up_current_current_max_mean', data_std = 'smooth_measurement_up_current_current_max_std', LOD_fit_args=LOD_fit_args)
     self.determine_LOD(data_mean = 'integrated_norm_signal_mean', data_std = 'integrated_norm_signal_std', LOD_fit_args=LOD_fit_args)
@@ -258,6 +258,85 @@ def adjust_for_local_min(self, cutoff=0.8, non_peak_value=0, x = 'measurement_up
 
 
 
+def adjust_for_local_min2(self,  non_peak_value=-0.2, x = 'measurement_up_potential', y = 'measurement_up_current'):
+    """
+    shifts the current of a measurement on the y axis such that there is well defined 0.
+    It overwrites the value in the dataframe with the new adjusted data
+    It does this by finding the minimum between the anodic peak and the subsequent increase current increase.
+    If no anodic peak is found the current value at teh potential non_peak_value is used to be as zero.
+
+
+    :param cutoff: float, optional
+        This parameter is imortant to find the peak. It starts looking for a peak only below cutoff. Defaul is 0.8
+
+    :param non_peak_value: float, optional
+        If no peak is found non_peak_value defines the potential at which the current is set to 0
+
+
+    :param x: str, optional
+        The column name for the x-axis data. Defaults to  'measurement_up_potential'.
+
+    :param y: str, optional
+        The column name for the y-axis data. Defaults to 'measurement_up_current'
+
+    :returns:
+        None
+
+
+    """
+
+
+
+    for i in range(self.dataFrame.shape[0]):
+
+        current = self.dataFrame.loc[i, y]
+        potential = self.dataFrame.loc[i, x]
+
+        current_corr = current - current[np.argmin(abs(potential - non_peak_value))]
+
+
+
+        self.dataFrame.at[i, y] = current_corr
+
+
+
+
+def pot_shift(self, y = 'measurement_up_current', pot_shift_cur = 0, pot_shift_final_potential = 0):
+    """
+    shifts the current of a measurement on the x-axis such that all plots have pot_shift_cur at pot_shift_final_potential
+    It overwrites the value in the dataframe with the new adjusted data
+
+
+    :param y: str, optional
+        The column name for the y-axis data. Defaults to 'measurement_up_current'
+
+
+
+    :param pot_shift_cur: float, optional
+        The current at which the potential is found which should be shifeted to
+
+    :param non_peak_value: float, optional
+        The potential to which the potential the pot_shift current is shifted
+
+
+    :returns:
+        None
+
+
+    """
+
+    for i in range(self.dataFrame.shape[0]):
+        if y+'_current_min_pp' != -1:
+            current = self.dataFrame.loc[i, y]
+            potential = self.dataFrame.loc[i, 'measurement_up_potential']
+            investigation_potential = potential[potential<self.dataFrame.loc[i,'measurement_up_potential_current_min_pp']-0.05]
+            investigation_current = current[potential<self.dataFrame.loc[i,'measurement_up_potential_current_min_pp']-0.05]
+            start_potential = investigation_potential[np.argmin(np.abs(investigation_current -pot_shift_cur))]
+            delta_pot = start_potential - pot_shift_final_potential
+
+            self.dataFrame.at[i, 'measurement_up_potential'] = potential - delta_pot
+
+
 def find_peak_general(self, cutoff=0.8,x = 'measurement_up_potential', y = 'measurement_up_current'):
     """
     Finds a peak in data. It finds it finds. Identifies current local maxima (ie current peak) belwo cutoff.
@@ -324,8 +403,8 @@ def find_peak_general(self, cutoff=0.8,x = 'measurement_up_potential', y = 'meas
                     break;
             else:
                 # Define what should we do if no peak is found
-                df.loc[idx, y+'_current_max'] = -1
-                df.loc[idx, x+'_current_max'] = -1
+                df.loc[idx, y+'_current_max'] = 0
+                df.loc[idx, x+'_current_max'] = 0
                 df.loc[idx, x+'_current_min_pp'] = -1
                 df.loc[idx, y+'_current_min_pp'] = -1
                 df.loc[idx, y+'_cutoff_adjusts'] = n_adjust
@@ -518,6 +597,26 @@ def determine_LOD(self,data_mean, data_std, LOD_fit_args=[0,1]):
         self.dataFrame.loc[self.dataFrame['condition'] == condition, data_mean+'_LOD'] = xLOD
 
     return
+
+
+def substract_background(self,data_name):
+
+
+    #make a new colum with LOD
+    self.dataFrame[data_name+'_substracted'] = None
+
+    for condition in self.dataFrame['condition'].unique():
+
+        concentration = self.dataFrame.loc[self.dataFrame['condition'] == condition,'concentration'].unique()
+        if concentration[0] == 0:
+            background = self.dataFrame[data_name + '_mean'].unique()[0]
+
+            # with warnings.catch_warnings():
+            #     warnings.filterwarnings("ignore", category=scipy.optimize.OptimizeWarning)
+
+        self.dataFrame.loc[self.dataFrame['condition'] == condition, data_name+'_substracted'] = self.dataFrame.loc[self.dataFrame['condition'] == condition, data_name] - background
+
+
 
 
 

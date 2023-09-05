@@ -249,6 +249,9 @@ def plot_measurements(self, x_name = 'measurement_up_potential', y_name ='measur
 
 
     for i in index_list:
+        ymin= 0
+        ymax = 0
+
         label = self.dataFrame[label_buffer].values[i]
 
         # if the label has not been encountered before, assign a color to it
