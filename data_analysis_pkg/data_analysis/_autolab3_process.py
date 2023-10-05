@@ -258,7 +258,7 @@ def adjust_for_local_min(self, cutoff=0.8, non_peak_value=0, x = 'measurement_up
 
 
 
-def adjust_for_local_min2(self,  non_peak_value=-0.2, x = 'measurement_up_potential', y = 'measurement_up_current'):
+def adjust_for_local_min2(self,  non_peak_value=-0.3, x = 'measurement_up_potential', y = 'measurement_up_current'):
     """
     shifts the current of a measurement on the y axis such that there is well defined 0.
     It overwrites the value in the dataframe with the new adjusted data

@@ -65,6 +65,94 @@ def add_data_dissolution(self,new_directory, new_fname, label, condition = ''):
     self.add_data(label,all_data)
 
 
+def add_direct(self,new_directory,new_fname, label, concentration = '', condition = '', legend_label=''):
+
+
+
+    data = pd.read_csv(new_directory + new_fname, delimiter='\t')
+
+
+
+    time = data['Time (s)'].values
+    # reset time bias
+    time_up_meas = time - time[0]
+    current_up_meas = data['WE(1).Current (A)'].values
+    potential_up_meas = data['WE(1).Potential (V)'].values
+
+
+
+    all_data = {'directory':                    new_directory,
+                'label':                        label,
+                'concentration':                concentration,
+                'condition':                    condition,
+                'legend_label':                 legend_label,
+                'measurment_fname':             new_fname,
+                'measurement_up_time':          time_up_meas,
+                'measurement_up_current':       current_up_meas,
+                'measurement_up_potential':     potential_up_meas}
+
+    self.add_data(label, all_data)
+
+
+def add_cycles(self,new_directory,new_fname, label, concentration = '', condition = '', legend_label=''):
+
+    all_data = {'directory':                    new_directory,
+                'label':                        label,
+                'concentration':                concentration,
+                'condition':                    condition,
+                'legend_label':                 legend_label,
+                'measurment_fname':             new_fname}
+
+    data = pd.read_csv(new_directory + new_fname, delimiter='\t')
+
+    time = data['Time (s)'].values
+
+    # Calculate the difference between successive entries
+    data['diff'] = data['WE(1).Potential (V)'].diff()
+
+    # Create a new column to track the phase (increasing or decreasing)
+    data['phase'] = 'constant'
+    data.loc[data['diff'] > 0, 'phase'] = 'increasing'
+    data.loc[data['diff'] < 0, 'phase'] = 'decreasing'
+
+    # Identify where the phase changes
+    data['phase_change'] = data['phase'] != data['phase'].shift()
+
+    # Split the dataframe based on phase changes
+    groups = data.groupby((data['phase_change']).cumsum())
+
+    # Now, `groups` is a groupby object where each group is a phase (either increasing or decreasing)
+    # We can loop through each group and extract the corresponding dataframes
+    phases = []
+    counter_up = 0
+    counter_down = 0
+    for _, group in groups:
+        phases.append(group)
+        if group['phase'].iloc[0] == 'increasing':
+            if counter_up == 0:
+                all_data['measurement_up_time'] = np.asarray(group['Time (s)'].tolist() - time[0])
+                all_data['measurement_up_current'] = np.asarray(group['WE(1).Current (A)'].tolist())
+                all_data['measurement_up_potential'] = np.asarray(group['WE(1).Potential (V)'].tolist())
+            else:
+                all_data['measurement_up_time'+ str(counter_up)] = np.asarray(group['Time (s)'].tolist() - time[0])
+                all_data['measurement_up_current'+ str(counter_up)] = np.asarray(group['WE(1).Current (A)'].tolist())
+                all_data['measurement_up_potential'+ str(counter_up)] = np.asarray(group['WE(1).Potential (V)'].tolist())
+            couter_up = counter_up + 1
+
+        if group['phase'].iloc[0] == 'decreasing':
+            if counter_down == 0:
+                all_data['measurement_down_time'] = np.asarray(group['Time (s)'].tolist() - time[0])
+                all_data['measurement_down_current'] = np.asarray(group['WE(1).Current (A)'].tolist())
+                all_data['measurement_down_potential'] = np.asarray(group['WE(1).Potential (V)'].tolist())
+            else:
+                all_data['measurement_down_time'+ str(counter_down)] = np.asarray(group['Time (s)'].tolist() - time[0])
+                all_data['measurement_down_current'+ str(counter_down)] = np.asarray(group['WE(1).Current (A)'].tolist())
+                all_data['measurement_down_potential'+ str(counter_down)] = np.asarray(group['WE(1).Potential (V)'].tolist())
+            couter_down = counter_down + 1
+
+        self.add_data(label, all_data)
+
+
 
 
 def add_data_measurement(self, new_directory, new_fname, label, concentration = '', condition = '', legend_label=''):
