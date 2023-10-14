@@ -5,32 +5,54 @@ import pims
 import os
 import trackpy as tp
 import trackpy.linking as tpl
+import trackpy.predict
 import pandas as pd
 from datetime import datetime
 import time
 from tqdm import tqdm
 import auxilliaries.plotting_library as pl
+from scipy.optimize import least_squares
 
 start = time.time()
-path = r'E:\Processed_Data\Mass_flow\reduced\230628\10x_snail_1to2785_SeraMP_ITO_d1_50mm_top_M4_f600to650_reduced\\'
+dist = 'no_magnet_2'
+path = r'E:\Processed_Data\231002_YC\\noMag\\10x_AP_1to1125_SeraMP_noM_2_0mms_t_f1to200_0\\'
 # path = r"C:\work\Master_Thesis\Data\Mass Flow\reduced\10x_30deg_160mm_1to2785_SeraMP_ITO_d1_50mm_top_noM_f2000to2200_reduced\\"
-path_tracking_data = r"C:\work\Master_Thesis\Data\Tracking_Data\tracking_data_29_06_2023_14_55_Mass_flow_top_M3_ps13_minmass1000000_max_dis30_mem5.csv"
+path_tracking_data = r"C:\work\Master_Thesis\Data\Tracking_Data\231002\tracking_data_f50_100_no_magnet_2_ps9_minmass30000_max_dis35_mem5.csv"
 # path_tracking_data = r'E:\Tracking_Data\tracking_data_26_06_2023_16_20_Mass_flow_Top_NoM_ps13_minmass1000000_max_dis40_mem5.csv'
-path_velocity_data = r'C:\work\Master_Thesis\Data\Tracking_Data\velocity_data_min_v50um_s_mframe20_29_06_2023_14_55_Mass_flow_top_M3_ps13_minmass1000000_max_dis30_mem5.csv'
+path_velocity_data = r'C:\work\Master_Thesis\Data\Tracking_Data\231002\velocity_data_min_v100um_s_mframe3_f50_100_no_magnet_2_ps9_minmass30000_max_dis35_mem5.csv'
 # save_path = r'E:\Tracking_Data'
-save_path = r'C:\work\Master_Thesis\Data\Tracking_Data'
-add_info = 'Mass_flow_top_M4'
-# frames = pims.open(path + '*.tif')
-pixel_size = 13
-minmass = 1e6
-max_travel = 30
+save_path = r'C:\work\Master_Thesis\Data\Tracking_Data\231002'
+frames = pims.open(path + '*.tif')
+pixel_size = 9
+minmass = 30000
+max_travel = 35
 memory = 5
-tpl.Linker.MAX_SUB_NET_SIZE = 40
-test_frame = 25
+tpl.Linker.MAX_SUB_NET_SIZE = 35
+test_frame = 50
 
-mframe = 20
+# for filtering
+mframe = 3
 
 tp.quiet()
+
+@trackpy.predict.predictor
+def predict(t1, particle):
+    # This is supposed to be close to the velocity in fakeframe().
+    # Note that the default order for coordinates in trackpy is (y, x).
+    # You will rarely have to know this unless you are doing something
+    # nerdy like making your own predictor.
+    velocity = np.array((0, 10))  # (v_y, v_x)
+    print(particle.pos, particle.t)
+    return particle.pos + velocity * (t1 - particle.t)
+
+@trackpy.predict.predictor
+def rhp_predictor(t1, particle):
+    return particle.pos + np.array((0, 10))
+
+@trackpy.predict.predictor
+def ch_predictor (t1, particle):
+    chp = trackpy.predict.ChannelPredict(0.5, 'x', minsamples=3)
+    return chp.predict(t1, particle)
 
 
 def adjust_tracking (test_frame, ps, m_mass = None):
@@ -49,14 +71,18 @@ def adjust_tracking (test_frame, ps, m_mass = None):
     plt.show()
 
 
-def track_particles(ps, m_mass, max_distance, mem, min_points):
+def track_particles(start_frame, end_frame, ps, m_mass, max_distance, mem, min_points, predictor = None, add_info = ''):
 
-    f = tp.batch(frames[1:], ps, minmass=m_mass, invert=True, processes=1, characterize = False, engine = 'numba')
-    t = tp.link(f, max_distance, memory=mem)
+    f = tp.batch(frames[start_frame:end_frame], ps, minmass=m_mass, invert=True, processes=1, characterize = False, engine = 'numba')
+    if predictor is None:
+        t = tp.link(f, max_distance, memory=mem)
+    else:
+        pred = predictor
+        t = pred.link_df(f, max_distance, memory=mem)
 
-    dt_string = datetime.now().strftime("%d_%m_%Y_%H_%M")
-    f.to_csv(save_path + '\\recognition_data_' + dt_string + '_' + add_info + '.csv')
-    t.to_csv(save_path + '\\tracking_data_' + dt_string + '_' + add_info + '_ps' + str(ps) +
+    # dt_string = datetime.now().strftime("%d_%m_%Y_%H_%M")
+    f.to_csv(save_path + '\\recognition_data_' + 'f' + str(start_frame) + '_' + str(end_frame) + '_' + add_info + '.csv')
+    t.to_csv(save_path + '\\tracking_data_' + 'f' + str(start_frame) + '_' + str(end_frame) + '_' + add_info + '_ps' + str(ps) +
              '_minmass' + str(int(m_mass)) + '_max_dis' + str(max_distance) + '_mem' + str(mem) + '.csv')
 
     t1 = tp.filter_stubs(t, min_points)
@@ -126,6 +152,9 @@ def particle_velocity (path_csv, min_frames,  path_save, pixel_density= 1628 ,fp
         v_y_tot = (t_i['y'].iloc[-1] - t_i['y'].iloc[0]) / tot_frame * fps / pixel_density
         v_tot = np.sqrt(v_x_tot ** 2 + v_y_tot ** 2)
 
+        # print(t_i['x'].iloc[-1] - t_i['x'].iloc[0])
+
+
         if v_tot >= min_velocity:
             filtered_particle_list.append(particles)
 
@@ -141,25 +170,41 @@ def particle_velocity (path_csv, min_frames,  path_save, pixel_density= 1628 ,fp
 
     t2.to_csv(path_save + '\\' + os.path.basename(path_csv).replace('tracking_data_', 'velocity_data_' + 'min_v'
                                                                         + str(int(min_velocity*1000)) + 'um_s_mframe'
-                                                                        + str(mframe) + '_'))
+                                                                        + str(min_frames) + '_'))
     return t2
 
 
-def plot_velocity_hist (path_velocity_data):
+def plot_velocity_hist (path_velocity_data,  subplot_title):
 
     t = pd.read_csv(path_velocity_data)
-    t_avg = t[t['abs_v_tot'] != 0]
-    t_avg = t_avg.groupby('particle').mean()
-    bin_size = int(len(t_avg) / 3)
+    t = t[t['abs_v_tot'] != 0]
+    t_median = t.groupby('particle').median()
+    t_avg = t.groupby('particle').mean()
+    bin_size = int(len(t_avg) / 20)
 
-    print(t_avg.loc[:, ['v_x', 'v_y', 'abs_v_tot']].mean())
-    fig, axs = plt.subplots(1, 3)
-    axs[0].hist(t_avg.v_x, bins=bin_size, edgecolor='black')
-    axs[0].set_title('Avg v_x')
-    axs[1].hist(t_avg.v_y, bins=bin_size, edgecolor='black')
-    axs[1].set_title('Avg v_y')
-    axs[2].hist(t_avg.abs_v_tot, bins=bin_size, edgecolor='black')
-    axs[2].set_title('Avg abs_v_tot')
+    print('Average velocity:\n',t_avg.loc[:, ['v_x', 'v_y']].mean())
+    print('Median velocity:\n',t_median.loc[:, ['v_x', 'v_y']].median())
+    print('Average total displacement velocity:\n', t_avg.loc[:, ['abs_v_tot']].mean())
+    fig, axs = plt.subplots(2, 3)
+    fig.suptitle(subplot_title)
+    axs[0, 0].hist(t_avg.v_x, bins=bin_size, edgecolor='black')
+    axs[0, 0].set_title('Avg v_x')
+    axs[0, 0].axvline(t_avg.loc[:, ['v_x']].mean()[0], c = 'red', linestyle = '--')
+    axs[0, 1].hist(t_avg.v_y, bins=bin_size, edgecolor='black')
+    axs[0, 1].set_title('Avg v_y')
+    axs[0, 1].axvline(t_avg.loc[:, ['v_y']].mean()[0], c = 'red', linestyle = '--')
+    axs[0, 2].hist(t_avg.abs_v_tot, bins=bin_size, edgecolor='black')
+    axs[0, 2].set_title('Avg abs_v_tot')
+    axs[0, 2].axvline(t_avg.loc[:, ['abs_v_tot']].mean()[0], c = 'red', linestyle = '--')
+    axs[1, 0].hist(t_median.v_x, bins=bin_size, edgecolor='black')
+    axs[1, 0].set_title('Median v_x')
+    axs[1, 0].axvline(t_median.loc[:, ['v_x']].median()[0], c = 'red', linestyle = '--')
+    axs[1, 1].hist(t_median.v_y, bins=bin_size, edgecolor='black')
+    axs[1, 1].set_title('Median v_y')
+    axs[1, 1].axvline(t_median.loc[:, ['v_y']].median()[0], c = 'red', linestyle = '--')
+    axs[1, 2].hist(t.particle, bins=bin_size, edgecolor='black')
+    axs[1, 2].set_title('unique particles: ' + str(len(t.particle.unique())))
+
 
 def plot_acc (path_velocity_data):
 
@@ -176,6 +221,57 @@ def plot_acc (path_velocity_data):
     h = sns.FacetGrid(data=t2, col='particle', col_wrap=8)
     h.map(sns.lineplot, 'frame', 'v_y')
     plt.subplots_adjust(left=0.05, bottom=0.05, top=0.98, right=0.98)
+
+def plot_velocity_p_frame (path_velocity_data, filter_negative_values = True):
+    t = pd.read_csv(path_velocity_data)
+
+    t2 = t[t['abs_v_tot'] != 0]
+
+    plt.tight_layout()
+    pl.figure_settings_documentation(colorscheme='color2')
+    if filter_negative_values:
+        t2 = t2[t2['v_x'] > 0]
+        plt.title('Without negative datapoints')
+    else:
+        plt.title('With negative datapoints')
+    v_median = t2.groupby('frame').median()
+    v_med_par = t2.groupby('particle').median()
+    # print(v_median.v_x)
+    v_med_avg = v_median.loc[:, 'v_x'].mean()
+    # 5
+
+    # df_bool = t.particle.value_counts()
+    # t2 = t2[t2.particle.isin(df_bool[df_bool > 3].index)]
+    # list_particles = list(t2.particle.unique())
+    #
+    # for particle in list_particles:
+    #     try:
+    #         par = t2[t2['particle'] == particle]
+    #         y = par['v_x'].to_numpy()
+    #         x = par['frame'].to_numpy()
+    #         # assemble matrix A
+    #         A = np.vstack([x, np.ones(len(x))]).T
+    #
+    #         # turn y into a column vector
+    #         y = y[:, np.newaxis]
+    #
+    #         alpha = np.dot((np.dot(np.linalg.inv(np.dot(A.T, A)), A.T)), y)
+    #         # plt.plot(x, y, 'b.')
+    #         plt.plot(x, alpha[0] * x + alpha[1], 'r')
+    #         # print(alpha)
+    #     except:
+    #         print('not working')
+
+    # print(t2.particle)
+
+    plt.plot(v_median.index, v_median.v_x, linestyle = '-')
+    # plt.boxplot(t2.v_x)
+    plt.axhline(v_med_avg, linestyle = '-.', color = 'red')
+    plt.text(len(v_median),v_med_avg, '$\mu$: ' + "{:.2f}".format(v_med_avg), color="red", ha="left", va="bottom")
+    plt.ylabel('v_x_median [mm/s]')
+    plt.xlabel('frame')
+
+    plt.tight_layout()
 
 
 def plot_trajectory (path_csv, min_frames ):
@@ -199,12 +295,15 @@ def plot_trajectory (path_csv, min_frames ):
 
 # adjust_tracking(test_frame, pixel_size)
 # adjust_tracking(test_frame, pixel_size, minmass)
-# track_particles(pixel_size, minmass, max_travel, memory, mframe)
-# plot_trajectory(path_tracking_data, mframe)
-# particle_velocity(path_tracking_data, min_frames= mframe, path_save= save_path, min_velocity= 0.05)
-plot_trajectory(path_velocity_data, mframe)
-# plot_velocity_hist(path_velocity_data)
+# track_particles(pixel_size, minmass, max_travel, memory, mframe , predictor = tp.predict.ChannelPredict(10, 'x', minsamples=3))
+# track_particles(50, 100, pixel_size, minmass, max_travel, memory, mframe, add_info = dist)
+# plot_trajectory(path_tracking_data, min_frames = mframe)
+# particle_velocity(path_tracking_data, min_frames= 3, path_save= save_path, min_velocity= 0.1)
+# plot_trajectory(path_velocity_data, min_frames = mframe)
+plot_velocity_hist(path_velocity_data, 'noMag_2mms')
+# plot_velocity_p_frame(path_velocity_data,filter_negative_values=False)
 # plot_acc (path_velocity_data)
-# tot_particle_velocity(path_tracking_data, min_frames= mframe, min_velocity = 0.05)
+# tot_particle_velocity(path_tracking_data, min_frames= mframe, min_velocity = 0.1)
 
 plt.show()
+
