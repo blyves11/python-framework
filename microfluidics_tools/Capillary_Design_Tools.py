@@ -53,7 +53,7 @@ def cap_resistance_plot (t, h, w_list, l_list = None, eta = eta, y_limit = None,
     plt.ylim([0, y_limit])
     plt.xlim([0, x_limit])
 
-    plt.show()
+    # plt.show()
 
 def plot_capillary(start_angle, stop_angle, step_size, x_limit = None, y_limit = None,  t=t, x_mode='time'
                    , y_mode='velocity', w=w, h=h, data_path = None, keyword = None):
@@ -73,7 +73,7 @@ def plot_capillary(start_angle, stop_angle, step_size, x_limit = None, y_limit =
         angle = np.deg2rad(i)
         # P = abs(pressure(angle, angle, np.deg2rad(95), np.deg2rad(95))) - (gamma*4/1.25e-3)
         #P = abs(pressure(angle, angle, np.deg2rad(95), np.deg2rad(95), w=w, h=h))
-        P = -pressure(np.deg2rad(60), np.deg2rad(72), np.deg2rad(95), np.deg2rad(95), w=w, h=h)
+        P = -pressure(np.deg2rad(5), np.deg2rad(95), np.deg2rad(95), np.deg2rad(95), w=w, h=h)
         print(P)
 
         if P < 0:
@@ -113,11 +113,12 @@ def plot_capillary(start_angle, stop_angle, step_size, x_limit = None, y_limit =
 
     # plt.show()
 
-# plot_capillary(85,90,1,x_limit= 120, y_limit = 50 ,x_mode= 'time', y_mode= 'length', data_path=path_xlsx, keyword= 'Su8')
+plot_capillary(85,90,1,x_limit= 0.16, y_limit = 10 ,x_mode= 'length', y_mode= 'velocity',
+data_path=path_xlsx, keyword= 'ITO_80um_3.0mm_60PCt0', h = 80e-6)
 # plot_capillary(80,81,1,x_limit= 30, y_limit = 100 ,x_mode= 'time', y_mode= 'length')
 # plot_capillary(10,81,10,x_limit= 120, y_limit = 50 ,x_mode= 'time', y_mode= 'length', w = 3e-3, h = 80e-6)
-# plot_capillary(80,81,1,x_limit= 15, y_limit = 100 ,x_mode= 'time', y_mode= 'length', w = 3e-3, h = 80e-6)
-# plt.show()
+# plot_capillary(80,81,1,x_limit= 15, y_limit = 100 ,x_mode= 'time', y_mode= 'length', w = 3e-3, h = 80e-6, data_path= None)
+plt.show()
 
 # print(time_to_travel(P=abs(P), l = 0.05))
 

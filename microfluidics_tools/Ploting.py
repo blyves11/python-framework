@@ -44,7 +44,6 @@ def streamline_plot(path, filter_value):
     t1 = tp.filter_stubs(t, filter_value)
     plt.figure()
     tp.plot_traj(t1)
-    plt.show()
 
 
 def contact_angle_boxplot (path):
@@ -66,7 +65,6 @@ def contact_angle_boxplot (path):
     plt.tight_layout()
     # plt.boxplot(['CA_ITO', df['CA_ITO'].values.tolist()])
 
-    plt.show()
 
 
 def contact_angle_boxplot_Kruss (path, keyword = None, y_lo = 0, y_up = 150):
@@ -119,8 +117,6 @@ def contact_angle_boxplot_Kruss (path, keyword = None, y_lo = 0, y_up = 150):
     plt.ylabel('Degree')
     plt.tight_layout()
 
-
-    plt.show()
 
 
 def capillary_velocity (path, keyword = None, index = None):
@@ -204,8 +200,8 @@ def capillary_velocity (path, keyword = None, index = None):
 
 
 # contact_angle_boxplot(path_xlsx)
-capillary_velocity(path_xlsx, keyword = 'ITO_80um')
-plt.show()
+# capillary_velocity(path_xlsx, keyword = 'ITO_80um')
+# plt.show()
 
 # print(mean_series(path_xlsx))
 # convert_strict_xml_to_spreadsheet(path_conv_folder)
