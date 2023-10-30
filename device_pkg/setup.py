@@ -8,7 +8,7 @@ import sys
 from setuptools import setup
 
 # name of the package
-PKGNAME = 'data_analysis'
+PKGNAME = 'device'
 # in case there is a collective super package, i.e. a mother namespace
 # if not PKGNAME_QUALIFIED = PKGNAME
 #PKGNAME_QUALIFIED = 'tools.' + PKGNAME
@@ -20,7 +20,7 @@ PKGNAME_QUALIFIED = PKGNAME
 MIN_PYTHON_VERSION = (3, )
 
 # what is needed for a user:  pip install -e .
-install_require = ['numpy','matplotlib','scipy', 'pandas']
+install_require = ['numpy','matplotlib','scipy', 'pandas','pyserial','dash']
 # what is needed for a tester:  pip install -e .[test]
 test_require = ['pytest', 'dill', 'tox']
 # what is needed for a developer: pip install -e .[dev]
