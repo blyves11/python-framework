@@ -4,14 +4,20 @@ import serial.tools.list_ports
 import time
 import dash
 from dash import dcc, html, Output, Input, dash
-from serial.serialutil import SeripipalException  # Import SerialException
+from serial.serialutil import SerialException  # Import SerialException
 
 
 def find_serial_port():
     serial_ports = list(serial.tools.list_ports.comports())
     port = None
     for p in serial_ports:
-        if "CH340" in p.description:
+        print(p.description)
+        if "Device" in p.description:
+            port = p
+            print(f'Using serial port {p.name}')
+            return p.name
+
+        elif "CH340" in p.description:
             port = p
             print(f'Using serial port {p.name}')
             return p.name
@@ -23,8 +29,8 @@ external_stylesheets = ['https://codepen.io/chriddyp/pen/bWLwgP.css']
 app = dash.Dash(__name__, external_stylesheets=external_stylesheets)
 
 app.layout = html.Div([
-    dcc.Graph(id='graph-wepo'),
-    dcc.Graph(id='graph-cepo'),
+    dcc.Graph(id='graph-WE_potential'),
+    dcc.Graph(id='graph-CE_potential'),
     dcc.Interval(
         id='interval-update',
         interval=100,
@@ -33,15 +39,15 @@ app.layout = html.Div([
 ])
 
 t_values = []
-wepo_values = []
-cepo_values = []
+WE_potential_values = []
+CE_potential_values = []
 
 @app.callback(
-    [Output('graph-wepo', 'figure'), Output('graph-cepo', 'figure')],
+    [Output('graph-WE_potential', 'figure'), Output('graph-CE_potential', 'figure')],
     [Input('interval-update', 'n_intervals')]
 )
 def update_graph(n):
-    global t_values, wepo_values, cepo_values
+    global t_values, WE_potential_values, CE_potential_values
 
     try:
         with serial.Serial(port_name, 115200, timeout=2) as serial_port:
@@ -52,35 +58,35 @@ def update_graph(n):
                 data_values[0] = data_values[0][1:]
 
                 t_values.append(float(data_values[0]))
-                wepo_values.append(float(data_values[1]))
-                cepo_values.append(float(data_values[2]))
+                WE_potential_values.append(float(data_values[1]))
+                CE_potential_values.append(float(data_values[2]))
 
     except (UnicodeDecodeError, NameError, SerialException):  # Catch SerialException
         pass
 
-    fig_wepo = {
+    fig_WE_potential = {
         'data': [
-            {'x': t_values, 'y': wepo_values, 'type': 'line', 'name': 'Wepo'},
+            {'x': t_values, 'y': WE_potential_values, 'type': 'line', 'name': 'WE Potential'},
         ],
         'layout': {
-            'title': 'Wepo vs Time',
+            'title': 'WE Potential vs Time',
             'xaxis': {'title': 'Time'},
-            'yaxis': {'title': 'Wepo'}
+            'yaxis': {'title': 'WE Potential'}
         }
     }
 
-    fig_cepo = {
+    fig_CE_potential = {
         'data': [
-            {'x': t_values, 'y': cepo_values, 'type': 'line', 'name': 'Cepo'},
+            {'x': t_values, 'y': CE_potential_values, 'type': 'line', 'name': 'CE Potential'},
         ],
         'layout': {
-            'title': 'Cepo vs Time',
+            'title': 'CE Potential vs Time',
             'xaxis': {'title': 'Time'},
-            'yaxis': {'title': 'Cepo'}
+            'yaxis': {'title': 'CE Potential'}
         }
     }
 
-    return fig_wepo, fig_cepo
+    return fig_WE_potential, fig_CE_potential
 
 if __name__ == "__main__":
     port_name = find_serial_port()
