@@ -1,0 +1,8 @@
+setup.py
+device/__init__.py
+device/live_plotting_device.py
+device.egg-info/PKG-INFO
+device.egg-info/SOURCES.txt
+device.egg-info/dependency_links.txt
+device.egg-info/requires.txt
+device.egg-info/top_level.txt
