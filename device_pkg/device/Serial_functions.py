@@ -1,0 +1,20 @@
+import csv
+import serial
+import serial.tools.list_ports
+
+def find_serial_port():
+    serial_ports = list(serial.tools.list_ports.comports())
+    port = None
+    for p in serial_ports:
+        print(p.description)
+        if "Device" in p.description:
+            port = p
+            print(f'Using serial port {p.name}')
+            return p.name
+
+        elif "CH340" in p.description:
+            port = p
+            print(f'Using serial port {p.name}')
+            return p.name
+    print("No port found.")
+    return None
