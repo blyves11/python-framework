@@ -2,9 +2,6 @@ import csv
 import serial
 import serial.tools.list_ports
 
-import asyncio
-import bleak
-from BLE_functions import BLE_read_data
 
 import time
 import dash
@@ -34,6 +31,7 @@ CE_potential_values = []
     [Output('graph-WE_potential', 'figure'), Output('graph-CE_potential', 'figure')],
     [Input('interval-update', 'n_intervals')]
 )
+
 def update_graph(n):
     global t_values, WE_potential_values, CE_potential_values
     if find_serial_port() != None:
@@ -51,7 +49,7 @@ def update_graph(n):
 
         except (UnicodeDecodeError, NameError, SerialException):  # Catch SerialException
             pass
-    if
+
     fig_WE_potential = {
         'data': [
             {'x': t_values, 'y': WE_potential_values, 'type': 'line', 'name': 'WE Potential'},
