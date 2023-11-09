@@ -13,14 +13,17 @@ async def read_one_data():
     devices = await discover()
     await asyncio.sleep(1)
     for d in devices:
-        print("d.name")
+        print(d.name)
         if "Potentiostat" == d.name:
-            print('Found Peripheral')
+            print("Found Peripheral:")
+            print(d.address)
             found = True
-            async with BleakClient(d.address) as client:
+            async with BleakClient(d.address, timeout = 60) as client:
                 print("connected")
+                value1 = await client.read_gatt_char("d61586d3-69d9-11ee-8c99-0242ac120002")
+                print(value1)
+            break
+    else:
+        print("No Peripheral")
 
-
-
-#asyncio.run(BLE_found('Potentiostat'))
 asyncio.run(read_one_data())
