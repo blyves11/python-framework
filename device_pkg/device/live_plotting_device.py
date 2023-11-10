@@ -5,7 +5,7 @@ import time
 import dash
 from dash import dcc, html, Output, Input, dash
 from serial.serialutil import SerialException  # Import SerialException
-
+from Serial_functions import find_serial_port
 
 def find_serial_port():
     serial_ports = list(serial.tools.list_ports.comports())
