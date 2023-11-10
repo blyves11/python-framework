@@ -50,6 +50,7 @@ class Autolab_Measurement(): #Autolab Main Class
                         'plating_fname','plating_time', 'plating_current', 'plating_potential', #plating
                         'measurment_fname', 'measurement_up_time', 'measurement_up_current', 'measurement_up_potential', # actual measurment
                         'measurement_down_time', 'measurement_down_current', 'measurement_down_potential', # actual measurment
+                        'OCP_time', 'OCP_potential'
 ]
 
         self.dataFrame = pd.DataFrame(columns = self.columns)
@@ -58,7 +59,7 @@ class Autolab_Measurement(): #Autolab Main Class
     # Import all methods from other files.
 
     from ._autolab3_add import (add_data_dissolution, add_data_plating,
-                                 add_data_measurement, add_data,add_data_measurement_device,add_direct, add_cycles)
+                                 add_data_measurement, add_data,add_data_measurement_device,add_direct, add_cycles, add_OCP)
     from ._autolab3_plots import (plot_dose,plot_bars, plot_measurements,plot_all_measurements, plot_multiple_measurements)
     from ._autolab3_process import (smoothen_data, adjust_for_local_min,find_peak_general, normalize, data_processing,
                                     cathodic_potential_signal, cathodic_integral, save_raw_data, determine_mean_std,
