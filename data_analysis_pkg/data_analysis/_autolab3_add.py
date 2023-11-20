@@ -278,7 +278,25 @@ def add_data_plating(self, new_directory, new_fname, label,condition = '',concen
     self.add_data(label, all_data)
 
 
+def add_OCP(self, new_directory, new_fname, label,condition = '',concentration=''):
 
+
+    data = pd.read_csv(new_directory + new_fname, delimiter=';')
+
+    time = data['Time (s)'].values
+    time = time - time[0]
+
+    potential = data['WE(1).Potential (V)'].values
+
+
+    all_data = {'directory':                    new_directory,
+                'label':                        label,
+                'concentration':                concentration,
+                'condition':                    condition,
+                'OCP_time':                     time,
+                'OCP_potential':                potential}
+
+    self.add_data(label, all_data)
 
 
 # # # # test
