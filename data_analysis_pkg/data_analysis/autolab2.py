@@ -75,16 +75,16 @@ class Autolab_Measurement(): #Autolab Main Class
     from ._autolab2_add import (add_data_dissolution, add_data_plating, add_target, add_gold_concentration, add_data_reference_measurement,
                                 add_data_impedance, add_data_measurement, add_data_prescan, add_mulitple_measurements,
                                 add_mulitple_measurements_multi_concentrations, add_data_measurement_switches,
-                                add_data_measurement_sqv, add_data_prescan_galv, add_data_OCP, add_data_plating_galv,
+                                add_data_measurement_sqv, add_data_prescan_galv, add_data_OCP, add_data_plating_galv,add_cycles,
                                 add_plating_potential, add_data_prescan_switches,add_data_measurement_TIM,add_data_measurement_full_current,add_data_measurement_device)
     from ._autolab2_plots import (plot_all_measurements, plot_all_measurements_impedance, plot_multiple_measurements,plot_multiple_measurements_normalized_to_plating,
                                   plot_multiple_measurements_normalized, plot_multiple_measurements_impedance, plot_measurement_comparison, plot_fits,
                                   plot_multiple_measurements_twoinone, plot_multiple_measurements_normalized_to_pos)
 
     from ._autolab2_process import (substract_prescans, find_max, smoothen_data, find_peak, find_charge_gauss, find_tot_max, evaluate_r_squared, fit_F12, adjust_for_local_min,
-                                    get_charge_F12, get_charge_F12_fix_peak, readoutv2_integrate, get_OCP_values, get_plating_potentials,
-                                    integrated_signal,integrated_signal_absolute, integrated_normalized_signal, readout_integrate_zeroing, readout_integrate_normalized,
-                                    find_peak_shift,substract_reference,find_peak_general, normalize, normalize_by_reference_peak, data_processing, cathodic_signal, save_raw_data)
+                                    get_charge_F12, get_charge_F12_fix_peak, readoutv2_integrate, get_OCP_values, get_plating_potentials,adjust_for_local_min,find_derivative,linear_substraction,find_peak_substracted,linear_gauss_substraction,
+                                    integrated_signal,integrated_signal_absolute, integrated_normalized_signal, readout_integrate_zeroing, readout_integrate_normalized,find_peak_general_paper_substraction,exponential_substraction,
+                                    find_peak_shift,substract_reference,find_peak_general, normalize, normalize_by_reference_peak, data_processing, cathodic_signal, save_raw_data,find_peak_derivative)
 
     from ._autolab2_explorations import (exploration_prescan_measurement_overlap, exploration_find_peak, exploration_fit, exploration_readoutv2_integrate, exploration_readoutv2_linear_reg)
 

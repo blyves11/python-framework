@@ -16,8 +16,8 @@ def levenes_test(data_1, data_2):
 
 sample_size_array = np.arange(12,40,12)
 #sample_size_array = [12]
-coeficient_of_variation_1 = 0.10
-coeficient_of_variation_2 = 0.20
+coeficient_of_variation_1 = 0.55
+coeficient_of_variation_2 = 0.1355
 alpha_array = np.linspace(0.01,0.2,20)
 Power = []
 # for alpha in alpha_array:

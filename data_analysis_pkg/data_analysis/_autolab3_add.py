@@ -200,7 +200,10 @@ def add_data_measurement(self, new_directory, new_fname, label, concentration = 
     potential_up_direction = np.empty(np.shape(potential_up))
     potential_up_direction[0] = 0
     potential_up_direction[1:] = potential_up[1:] - potential_up[:-1]
-    index_turn = np.argwhere(potential_up_direction < 0)[0][0]
+    try:
+        index_turn = np.argwhere(potential_up_direction < 0)[0][0]
+    except IndexError:
+        index_turn=len(potential_up)
 
     potential_up_meas = potential_up[:index_turn]
     current_up_meas = current_up[:index_turn]
@@ -219,6 +222,9 @@ def add_data_measurement(self, new_directory, new_fname, label, concentration = 
     potential_down_meas = potential_down[:index_turn]
     current_down_meas = current_down[:index_turn]
     time_down_meas = time_down[:index_turn]
+
+
+
 
 
 
