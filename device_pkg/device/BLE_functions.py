@@ -39,14 +39,22 @@ def callback4(sender, data):
     value4 = struct.unpack('I', data)[0]
     test_values4.append(value4)
 def callback6(sender, data):
-    if (data == 0):
+    state = struct.unpack('I', data)[0]
+    prestate = -1
+    print(prestate)
+    if (state == 0 and prestate !=state):
         print('Status: Idle')
-    if (data == 1):
+    if (state == 1 and prestate !=state):
         print('Status: Running')
-    if (data == 2):
+    if (state == 2 and prestate !=state):
         print('ASVReference in Progress')
-    if (data == 3):
+    if (state == 3 and prestate !=state):
+        BleakClient.disconnect()
         print('Status: Complete')
+    if (prestate != state):
+        prestate = state
+    else:
+        return -1
 
 #converts array to dictionnary
 def test_convert_dict(arr):
@@ -169,8 +177,8 @@ async def read_safe_data():
                 await client.start_notify("d61586d3-69d9-11ee-8c99-0242ac120002", callback1)
                 await client.start_notify("d61586d5-69d9-11ee-8c99-0242ac120002", callback2)
                 await client.start_notify("d61586d4-69d9-11ee-8c99-0242ac120002", callback3)
-                # await client.start_notify("d61586d7-69d9-11ee-8c99-0242ac120002", callback6)
-                await asyncio.sleep(15)
+                await client.start_notify("d61586d7-69d9-11ee-8c99-0242ac120002", callback6)
+                await asyncio.sleep(1500)
 
                 convert_dict(test_values1, test_values2, test_values3, test_values4, test_values5)
                 safe_data1_csv(convert_dict(test_values1, test_values2, test_values3, test_values4, test_values5))
