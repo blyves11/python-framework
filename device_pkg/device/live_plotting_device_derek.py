@@ -106,5 +106,10 @@ if __name__ == "__main__":
     loop.run_until_complete(task)
     # Retrieve the result from the future
     t = future.result()
+
+    task = loop.create_task(read_data())
+    task = loop.create_task(start_app())
+    loop.run_forever()
+
     app.run_server(debug=True)
 
