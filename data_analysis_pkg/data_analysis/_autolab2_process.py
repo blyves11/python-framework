@@ -579,10 +579,10 @@ def find_peak_substracted(self,cutoff=[-0.1,0.3], non_peak_value = 0,x = 'measur
             # self.dataFrame.loc[idx,'linSubstract_'+ x+'_current_max'] = potential_analized[peaks]
             # current_peak_list.append(current_analized[peaks])
         else:
-            current_subanalized = current_analized[potential_analized<0.05]
-            potential_subanalized = potential_analized[potential_analized<0.05]
-            current_subanalized = current_subanalized[potential_subanalized>-0.05]
-            potential_subanalized = potential_subanalized[potential_subanalized>-0.05]
+            current_subanalized = current_analized[potential_analized<0.053]
+            potential_subanalized = potential_analized[potential_analized<0.053]
+            current_subanalized = current_subanalized[potential_subanalized>0.003]
+            potential_subanalized = potential_subanalized[potential_subanalized>0.003]
 
             cur_peak = np.max(current_subanalized)
             pot_peak = potential_subanalized[np.argmax(current_subanalized)]
@@ -590,9 +590,9 @@ def find_peak_substracted(self,cutoff=[-0.1,0.3], non_peak_value = 0,x = 'measur
         self.dataFrame.loc[idx, y+'_current_max'] = cur_peak
         self.dataFrame.loc[idx,'linSubstract_'+ x+'_current_max'] = pot_peak
         current_peak_list.append(cur_peak)
-        #
+        # #
         # plt.plot(potential_analized,current_analized)
-        # plt.plot(pot_peak,cur_peak, color = 'C4')
+        # plt.plot(pot_peak,cur_peak, color = 'C4',label = stest['label']+ ' ' + str(round(cur_peak*1e8,2)))
         # plt.legend()
         # plt.show()
 
@@ -862,7 +862,7 @@ def find_peak(self, cutoff=0.8):
                 break;
 
     return self.dataFrame.i_current_max.values
-def linear_substraction(self, cutoff=[-0.15,0.2], x = 'measurement_up_potential', y = 'measurement_up_current',original_bounds = ([0,0], [0.5e-6,0.5e-6])):
+def linear_substraction(self, cutoff=[-0.147,0.203], x = 'measurement_up_potential', y = 'measurement_up_current',original_bounds = ([0,0], [0.5e-6,0.5e-6])):
 
 
     current_linSubstract_list = []

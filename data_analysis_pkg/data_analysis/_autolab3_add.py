@@ -155,7 +155,7 @@ def add_cycles(self,new_directory,new_fname, label, concentration = '', conditio
 
 
 
-def add_data_measurement(self, new_directory, new_fname, label, concentration = '', condition = '', legend_label=''):
+def add_data_measurement(self, new_directory, new_fname, label, concentration = '', condition = '', legend_label='', potential_label = 'WE(1).Potential (V)'):
     """
 
     adds measurement data to the dataframe
@@ -178,7 +178,7 @@ def add_data_measurement(self, new_directory, new_fname, label, concentration = 
 
     time = data['Time (s)'].values
     current = data['WE(1).Current (A)'].values
-    potential = data['WE(1).Potential (V)'].values
+    potential = data[potential_label].values
 
 
 
