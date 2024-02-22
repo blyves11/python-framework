@@ -4,6 +4,8 @@ import numpy as np
 import pandas as pd
 from scipy.optimize import curve_fit
 from .objectives import f1, f2, f3, f12, f23, f123, objective, exp_only, gauss
+from scipy.signal import find_peaks
+from sklearn.preprocessing import StandardScaler
 
 
 # =============================================================================
@@ -428,6 +430,51 @@ def smoothen_data(self, column_name, window_size=15):
         if len(data) == len(data_smoothen):
             self.dataFrame[column_name][idx] = data_smoothen
 
+def find_derivative(self, cutoff=0.8, non_peak_value=0, x = 'measurement_up_potential', y = 'measurement_up_current'):
+
+    """
+   shifts the measurement so all are around 0
+   It finds the min and sets it to 0
+   if it does not find a minimum the value at non_peak_value is used
+
+
+
+   :param self:
+   :return:1
+   """
+    """
+   shifts the measurement so all are around 0
+   It finds the min and sets it to 0
+   if it does not find a minimum the value at non_peak_value is used
+
+
+
+   :param self:
+   :return:1
+   """
+
+
+
+
+
+    current_diff_list = []
+    potential_list = []
+    for i in range(self.dataFrame.shape[0]):
+
+        current = self.dataFrame.loc[i, y]
+        potential = self.dataFrame.loc[i, x]
+
+        current = np.diff(current)
+        potential = potential[:-1]
+
+        current_diff_list.append(current)
+        potential_list.append(potential)
+
+    # self.dataFrame[y] = current_diff_list
+    # self.dataFrame[x] = potential_list
+    data_current_diff= pd.DataFrame({'current_diff_'+y: current_diff_list})
+    self.dataFrame = self.dataFrame.join(data_current_diff)
+
 
 def adjust_for_local_min(self, cutoff=0.8, non_peak_value=0, x = 'measurement_up_potential', y = 'measurement_up_current'):
     """
@@ -457,6 +504,213 @@ def adjust_for_local_min(self, cutoff=0.8, non_peak_value=0, x = 'measurement_up
         self.dataFrame[y][i] = current_corr
 
 
+
+def find_peak_derivative(self, cutoff=[-0.2,0.3], x = 'measurement_up_potential', y = 'current_diff_measurement_up_current'):
+
+
+
+    for idx, stest in self.dataFrame.iterrows():
+        current = stest[y]
+        potential = stest[x][:-1]
+
+        real_current = stest['measurement_up_current'][:-1]
+
+
+        pot_dif = potential[1]-potential[0]
+
+        current_analized = current[potential< cutoff[1]]
+        real_current = real_current[potential< cutoff[1]]
+        potential_analized = potential[potential< cutoff[1]]
+
+        current_analized  = current_analized [potential_analized > cutoff[0]]
+        real_current = real_current[potential_analized > cutoff[0]]
+        potential_analized = potential_analized [potential_analized >cutoff[0]]
+
+        peaks, _ = find_peaks(current_analized, distance = 0.3//pot_dif, width = 0.03//pot_dif)
+        if peaks == 'none':
+            self.dataFrame.loc[idx,'current_diff_'+ y+'_current_max'] = current_analized[peaks]
+            self.dataFrame.loc[idx,'current_diff_'+ x+'_current_max'] = potential_analized[peaks]
+        else:
+            self.dataFrame.loc[idx,'current_diff_'+ y+'_current_max'] = 'none'
+            self.dataFrame.loc[idx,'current_diff_'+ x+'_current_max'] = 'none'
+
+        # plt.plot(potential_analized,real_current)
+        # plt.plot(potential_analized[peaks],real_current[peaks])
+        # plt.legend()
+        # plt.show()
+
+
+
+    return
+
+
+def find_peak_substracted(self,cutoff=[-0.1,0.3], non_peak_value = 0,x = 'measurement_up_potential', y ='linSubstract_measurement_up_current'):
+
+
+    current_peak_list = []
+
+    for idx, stest in self.dataFrame.iterrows():
+        current = stest[y]
+        potential = stest[x]
+
+        real_current = stest['measurement_up_current']
+
+
+        pot_dif = potential[1]-potential[0]
+
+        current_analized = current[potential< cutoff[1]]
+        real_current = real_current[potential< cutoff[1]]
+        potential_analized = potential[potential< cutoff[1]]
+
+        current_analized  = current_analized [potential_analized > cutoff[0]]
+        real_current = real_current[potential_analized > cutoff[0]]
+        potential_analized = potential_analized [potential_analized >cutoff[0]]
+
+        peaks, _ = find_peaks(current_analized, distance = 0.3//pot_dif, width = 0.03//pot_dif)
+
+
+
+
+
+        if len(peaks) == 1:
+            cur_peak = current_analized[peaks][0]
+            pot_peak = potential_analized[peaks][0]
+            # self.dataFrame.loc[idx,y+'_current_max'] = current_analized[peaks]
+            # self.dataFrame.loc[idx,'linSubstract_'+ x+'_current_max'] = potential_analized[peaks]
+            # current_peak_list.append(current_analized[peaks])
+        else:
+            current_subanalized = current_analized[potential_analized<0.053]
+            potential_subanalized = potential_analized[potential_analized<0.053]
+            current_subanalized = current_subanalized[potential_subanalized>0.003]
+            potential_subanalized = potential_subanalized[potential_subanalized>0.003]
+
+            cur_peak = np.max(current_subanalized)
+            pot_peak = potential_subanalized[np.argmax(current_subanalized)]
+
+        self.dataFrame.loc[idx, y+'_current_max'] = cur_peak
+        self.dataFrame.loc[idx,'linSubstract_'+ x+'_current_max'] = pot_peak
+        current_peak_list.append(cur_peak)
+        # #
+        # plt.plot(potential_analized,current_analized)
+        # plt.plot(pot_peak,cur_peak, color = 'C4',label = stest['label']+ ' ' + str(round(cur_peak*1e8,2)))
+        # plt.legend()
+        # plt.show()
+
+    return current_peak_list
+def find_peak_general_paper_substraction(self, cutoff=0.8, negative_fit_potential_value = -0.2, positive_fit_potential_value = 0.2 , x = 'measurement_up_potential', y = 'measurement_up_current'):
+
+    """
+        Extended find max function.
+            - Identifies current local maxima (ie current peak)
+            - Identifies current local minima post peak
+
+        DataFrame storage params:
+            i_current_max: current of local maxima
+            v_current_max: voltage of local maxima
+            v_current_min_pp: voltage of local minima post peak
+            n_cutoff_adjusts: how many cutoff adjusts needed to find local maxima (maybe interesting, yet unknown)
+    """
+    df = self.dataFrame
+    current_linSubstract_list = []
+
+    for idx, stest in self.dataFrame.iterrows():
+
+        # sys.stdout.write('\rExecute find_peak {}/{}'.format(idx + 1, df.shape[0]))
+
+        current = stest[y]
+        potential = stest[x]
+
+        stest_cutoff = cutoff
+        n_adjust = 0
+
+        # Redefine stest_cutoff as long as current peak is not in range (±50mV).
+        while True:
+            current_in_range = current[(potential > -0.2) & (potential < stest_cutoff)]
+            potential_in_range = potential[(potential > -0.2) & (potential < stest_cutoff)]
+
+            if len(potential_in_range) > 10:
+                # check if max current is close the stest_cutoff
+                arg_max_current = current_in_range.argmax()
+                potential_max_current = potential_in_range[current_in_range.argmax()]
+                if potential_max_current + 0.05 > stest_cutoff:
+
+                    stest_cutoff -= 0.05
+                    n_adjust += 1
+
+                else:
+                    df.loc[idx, y+'_current_max'] = current_in_range.max()
+                    df.loc[idx, x+'_current_max'] = potential_max_current
+                    df.loc[idx, y+'_cutoff_adjusts'] = n_adjust
+
+                    # Find the minimal current post peak
+                    current_post_peak = current_in_range[potential_in_range > potential_max_current]
+                    potential_post_peak = potential_in_range[potential_in_range > potential_max_current]
+                    potential_min_current_pp = potential_post_peak[current_post_peak.argmin()]
+                    current_min_current_pp = current_post_peak[current_post_peak.argmin()]
+                    df.loc[idx, x+'_current_min_pp'] = potential_min_current_pp
+                    df.loc[idx, y+'_current_min_pp'] = current_min_current_pp
+
+                    x1 = potential[np.argmin(np.abs(potential-negative_fit_potential_value))]
+                    x2 = potential_min_current_pp
+
+                    y1 = current[np.argmin(np.abs(potential-negative_fit_potential_value))]
+                    y2 = current_min_current_pp
+
+
+                    m = (y2 - y1) / (x2 - x1)
+                    b = y1 - m * x1
+
+                    current_linSubstract = current - (m * potential + b)
+                    current_linSubstract_list.append(current_linSubstract)
+
+
+                    df.loc[idx,'linSubstract_'+ y+'_current_max'] = current_in_range.max() - m * potential_max_current + b
+
+
+
+
+                    break;
+            else:
+                # Define what should we do if no peak is found
+                df.loc[idx, y+'_current_max'] = -1
+                df.loc[idx, x+'_current_max'] = -1
+                df.loc[idx, x+'_current_min_pp'] = -1
+                df.loc[idx, y+'_current_min_pp'] = -1
+                df.loc[idx, y+'_cutoff_adjusts'] = n_adjust
+                # print('No peak found for {}'.format(stest.label))
+
+
+
+
+                x1 = potential[np.argmin(np.abs(potential-negative_fit_potential_value))]
+                x2 = potential[np.argmin(np.abs(potential-positive_fit_potential_value))]
+
+                y1 = current[np.argmin(np.abs(potential-negative_fit_potential_value))]
+                y2 = current[np.argmin(np.abs(potential-positive_fit_potential_value))]
+
+                m = (y2 - y1) / (x2 - x1)
+                b = y1 - m * x1
+
+                current_linSubstract = current - (m * potential + b)
+                current_linSubstract_list.append(current_linSubstract)
+
+
+                current_analysis = current_linSubstract[potential<x2]
+                potential_analysis = potential[potential<x2]
+                current_analysis = current_analysis[potential_analysis>x1]
+                df.loc[idx,'linSubstract_'+ y+'_current_max'] = np.max(current_analysis)
+
+
+
+
+                break;
+
+    data_linSubstract= pd.DataFrame({'linSubstract_'+y: current_linSubstract_list})
+    self.dataFrame = self.dataFrame.join(data_linSubstract)
+
+
+
+    return
 
 def find_peak_general(self, cutoff=0.8,x = 'measurement_up_potential', y = 'measurement_up_current'):
     """
@@ -543,6 +797,278 @@ def normalize_by_reference_peak(self,y = 'measurement_up_current'):
     self.dataFrame = self.dataFrame.join(data_nomralized)
 
 
+
+
+def find_peak(self, cutoff=0.8):
+    """
+        Extended find max function.
+            - Identifies current local maxima (ie current peak)
+            - Identifies current local minima post peak
+
+        DataFrame storage params:
+            i_current_max: current of local maxima
+            v_current_max: voltage of local maxima
+            v_current_min_pp: voltage of local minima post peak
+            n_cutoff_adjusts: how many cutoff adjusts needed to find local maxima (maybe interesting, yet unknown)
+    """
+    df = self.dataFrame
+    for idx, stest in self.dataFrame.iterrows():
+
+        # sys.stdout.write('\rExecute find_peak {}/{}'.format(idx + 1, df.shape[0]))
+
+        current = stest['measurement_up_current']
+        potential = stest['measurement_up_potential']
+
+        stest_cutoff = cutoff
+        n_adjust = 0
+
+        # Redefine stest_cutoff as long as current peak is not in range (±50mV).
+        while True:
+            current_in_range = current[(potential > -0.2) & (potential < stest_cutoff)]
+            potential_in_range = potential[(potential > -0.2) & (potential < stest_cutoff)]
+
+            if len(potential_in_range) > 10:
+                # check if max current is close the stest_cutoff
+                arg_max_current = current_in_range.argmax()
+                potential_max_current = potential_in_range[current_in_range.argmax()]
+                if potential_max_current + 0.05 > stest_cutoff:
+
+                    stest_cutoff -= 0.05
+                    n_adjust += 1
+
+                else:
+                    df.loc[idx, 'i_current_max'] = current_in_range.max()
+                    df.loc[idx, 'v_current_max'] = potential_max_current
+                    df.loc[idx, 'n_cutoff_adjusts'] = n_adjust
+
+                    # Find the minimal current post peak
+                    current_post_peak = current_in_range[potential_in_range > potential_max_current]
+                    potential_post_peak = potential_in_range[potential_in_range > potential_max_current]
+                    potential_min_current_pp = potential_post_peak[current_post_peak.argmin()]
+                    current_min_current_pp = current_post_peak[current_post_peak.argmin()]
+                    df.loc[idx, 'v_current_min_pp'] = potential_min_current_pp
+                    df.loc[idx, 'i_current_min_pp'] = current_min_current_pp
+
+                    break;
+            else:
+                # Define what should we do if no peak is found
+                df.loc[idx, 'i_current_max'] = -1
+                df.loc[idx, 'v_current_max'] = -1
+                df.loc[idx, 'v_current_min_pp'] = -1
+                df.loc[idx, 'i_current_min_pp'] = -1
+                df.loc[idx, 'n_cutoff_adjusts'] = n_adjust
+                # print('No peak found for {}'.format(stest.label))
+
+                break;
+
+    return self.dataFrame.i_current_max.values
+def linear_substraction(self, cutoff=[-0.147,0.203], x = 'measurement_up_potential', y = 'measurement_up_current',original_bounds = ([0,0], [0.5e-6,0.5e-6])):
+
+
+    current_linSubstract_list = []
+    for idx, stest in self.dataFrame.iterrows():
+        current = stest[y]
+        potential = stest[x]
+
+
+        current_analyzed= current[potential< cutoff[1]]
+        potential_analyzed= potential[potential< cutoff[1]]
+
+        current_analyzed  = current_analyzed [potential_analyzed > cutoff[0]]
+        potential_analyzed = potential_analyzed [potential_analyzed >cutoff[0]]
+
+        # p = np.polyfit(potential_analyzed,current_analyzed, 1)
+        # current_bg = np.polyval(p, current_analyzed)
+
+
+        scaler_x = StandardScaler()
+        scaler_y = StandardScaler()
+        potential_analyzed_scaled = scaler_x.fit_transform(potential_analyzed.reshape(-1, 1)).flatten()
+        current_analyzed_scaled = scaler_y.fit_transform(current_analyzed.reshape(-1, 1)).flatten()
+
+        # Adjust bounds for scaled data
+
+        scaled_bounds = (original_bounds[0] * scaler_x.scale_ / scaler_y.scale_,
+                         original_bounds[1] * scaler_x.scale_ / scaler_y.scale_)
+
+        # Fit the scaled data
+        p, conv = curve_fit(lin_fit, potential_analyzed_scaled, current_analyzed_scaled, bounds=scaled_bounds)
+
+        # Unscale the parameters
+        a_unscaled = p[0] * (scaler_y.scale_ / scaler_x.scale_)
+        b_unscaled = scaler_y.mean_ - a_unscaled * scaler_x.mean_
+
+        # Apply the unscaled parameters to your original data
+        current_bg_analyzed = lin_fit(potential_analyzed, a_unscaled, b_unscaled)
+        current_sub_analyzed = current_analyzed - current_bg_analyzed
+
+        # Assuming 'potential' and 'current' are other data sets you're working with
+        current_bg = lin_fit(potential, a_unscaled, b_unscaled)
+        current_sub = current - current_bg - np.min(current_sub_analyzed)
+        current_linSubstract_list.append(current_sub)
+
+
+        # bounds = (0,1e-6)
+        # p, conv = curve_fit(lin_fit,potential_analyzed,current_analyzed, bounds = bounds)
+        #
+        # #current_bg = lin_fit(potential_analyzed,p[0],p[1])
+        # current_bg_analyzed = lin_fit(potential_analyzed,p[0],p[1])
+        # current_sub_analyzed = current_analyzed-current_bg_analyzed
+        #
+        # current_bg = lin_fit(potential,p[0],p[1])
+        # current_sub = current - current_bg-np.min(current_sub_analyzed)
+        # current_linSubstract_list.append(current_sub)
+        #
+        # plt.plot(potential_analyzed,current_analyzed,label ='data')
+        # plt.plot(potential,current_bg, label = 'bg: '+str(np.round(a_unscaled *1e6,4))+' ' +str(np.round(b_unscaled *1e6,4)))
+        # plt.plot(potential,current_sub, label ='substraced')
+        # plt.xlim([-0.2,0.2])
+        # plt.ylim([np.min(current_sub), 2* np.max(current_analyzed)])
+        # plt.legend()
+        # plt.show()
+
+    data_linSubstract= pd.DataFrame({'linSubstract_'+y: current_linSubstract_list})
+    self.dataFrame = self.dataFrame.join(data_linSubstract)
+
+
+def exponential_substraction(self, cutoff=[-0.2,0.15], x = 'measurement_up_potential', y = 'measurement_up_current'):
+
+
+    current_linSubstract_list = []
+    for idx, stest in self.dataFrame.iterrows():
+        current = stest[y]
+        potential = stest[x]
+
+
+        current_analyzed= current[potential< cutoff[1]]
+        potential_analyzed= potential[potential< cutoff[1]]
+
+        current_analyzed  = current_analyzed [potential_analyzed > cutoff[0]]
+        potential_analyzed = potential_analyzed [potential_analyzed >cutoff[0]]
+
+        # p = np.polyfit(potential_analyzed,current_analyzed, 1)
+        # current_bg = np.polyval(p, current_analyzed)
+
+
+        scaler_x = StandardScaler()
+        scaler_y = StandardScaler()
+        potential_analyzed_scaled = scaler_x.fit_transform(potential_analyzed.reshape(-1, 1)).flatten()
+        current_analyzed_scaled = scaler_y.fit_transform(current_analyzed.reshape(-1, 1)).flatten()
+
+        # # Adjust bounds for scaled data
+        # original_bounds = ([0,0], [1e-6,1e-6])
+        # scaled_bounds = (original_bounds[0] * scaler_x.scale_ / scaler_y.scale_,
+        #                  original_bounds[1] * scaler_x.scale_ / scaler_y.scale_)
+
+
+        p0_unscaled = [1e-6, 5, 1e-6, 1e-6]
+
+        # Scale the parameters
+        p0_scaled = [
+            p0_unscaled[0] / scaler_y.scale_,                # Scale 'a'
+            p0_unscaled[1] / scaler_x.scale_,                # Scale 'b'
+            p0_unscaled[2] * scaler_x.scale_ / scaler_y.scale_,  # Scale 'm'
+            p0_unscaled[3] / scaler_y.scale_                # Scale 'c'
+        ]
+
+        # Fit the scaled data
+        p, conv = curve_fit(exp_lin_fit, potential_analyzed_scaled, current_analyzed_scaled, p0 = p0_scaled)
+
+        # Unscale the parameters
+        # This step may need adjustment based on your specific data and scaling
+        a_unscaled = p[0] / np.exp(p[1] * scaler_x.mean_)
+        b_unscaled = p[1] / scaler_x.scale_
+
+        # Apply the unscaled parameters to your original data
+        current_bg_analyzed = exp_fit(potential_analyzed, a_unscaled, b_unscaled)
+        current_sub_analyzed = current_analyzed - current_bg_analyzed
+
+        # Assuming 'potential' and 'current' are other data sets you're working with
+        current_bg = exp_fit(potential, a_unscaled, b_unscaled)
+        current_sub = current - current_bg - np.min(current_sub_analyzed)
+        current_linSubstract_list.append(current_sub)
+
+
+
+
+        plt.plot(potential_analyzed,current_analyzed,label ='data')
+        plt.plot(potential,current_bg, label = 'bg: '+str(round(p[0]*1e6,4))+' ' +str(round(p[1]*1e6,4)))
+        plt.plot(potential,current_sub, label ='substraced')
+        plt.xlim([-0.2,0.2])
+        plt.ylim([np.min(current_sub), 2* np.max(current_analyzed)])
+        plt.legend()
+        plt.show()
+
+    data_linSubstract= pd.DataFrame({'linSubstract_'+y: current_linSubstract_list})
+    self.dataFrame = self.dataFrame.join(data_linSubstract)
+
+
+def linear_gauss_substraction(self, cutoff=[-0.2,0.25], x = 'measurement_up_potential', y = 'measurement_up_current'):
+
+
+    current_linSubstract_list = []
+    for idx, stest in self.dataFrame.iterrows():
+        current = stest[y]
+        potential = stest[x]
+
+
+        current_analyzed= current[potential< cutoff[1]]
+        potential_analyzed= potential[potential< cutoff[1]]
+
+        current_analyzed  = current_analyzed [potential_analyzed > cutoff[0]]
+        potential_analyzed = potential_analyzed [potential_analyzed >cutoff[0]]
+
+        # p = np.polyfit(potential_analyzed,current_analyzed, 1)
+        # current_bg = np.polyval(p, current_analyzed)
+
+
+
+        # Initialize scalers and scale the data
+        scaler_x = StandardScaler()
+        scaler_y = StandardScaler()
+        potential_analyzed_scaled = scaler_x.fit_transform(potential_analyzed.reshape(-1, 1)).flatten()
+        current_analyzed_scaled = scaler_y.fit_transform(current_analyzed.reshape(-1, 1)).flatten()
+
+        # Set initial guess for the parameters
+        guess = np.array([1e-7, 1e-7, 1e-6, 0, 0.1])  # Adjust this as needed
+
+        # Fit the scaled data
+        p, conv = curve_fit(combined_fit, potential_analyzed_scaled, current_analyzed_scaled, p0=guess)
+
+        # Unscale only the linear parameters
+        m_unscaled = p[0] * (scaler_y.scale_ / scaler_x.scale_)
+        b_unscaled = scaler_y.mean_ - m_unscaled * scaler_x.mean_
+
+        # Use the unscaled linear parameters and original Gaussian parameters
+        current_bg_analyzed = combined_fit(potential_analyzed, m_unscaled, b_unscaled, p[2], p[3], p[4])
+        current_sub_analyzed = current_analyzed - current_bg_analyzed
+
+        current_bg = combined_fit(potential, m_unscaled, b_unscaled, p[2], p[3], p[4])
+        current_sub = current - current_bg - np.min(current_sub_analyzed)
+        current_linSubstract_list.append(current_sub)
+
+        # guess = np.asarray([[1e-7,1e-7,1e-6,0,0.1]])
+        # p, conv = curve_fit(combined_fit,potential_analyzed,current_analyzed, p0=guess)
+        # #
+        # current_bg = lin_fit(potential_analyzed,p[0],p[1])
+        # current_bg_analyzed = lin_fit(potential_analyzed,p[0],p[1])
+        # current_sub_analyzed = current_analyzed-current_bg_analyzed
+        # #
+        # current_bg = lin_fit(potential,p[0],p[1])
+        # current_sub = current - current_bg-np.min(current_sub_analyzed)
+        # current_linSubstract_list.append(current_sub)
+
+        plt.plot(potential_analyzed,current_analyzed,label ='data')
+        plt.plot(potential,current_bg, label = 'bg')
+        plt.plot(potential,current_sub, label ='substraced')
+        plt.xlim([-0.2,0.2])
+        plt.ylim([np.min(current_sub), 2* np.max(current_analyzed)])
+        plt.legend()
+        plt.show()
+
+    data_linSubstract= pd.DataFrame({'linSubstract_'+y: current_linSubstract_list})
+    self.dataFrame = self.dataFrame.join(data_linSubstract)
+
 def find_peak(self, cutoff=0.8):
     """
         Extended find max function.
@@ -607,6 +1133,18 @@ def find_peak(self, cutoff=0.8):
 
     return self.dataFrame.i_current_max.values
 
+
+def lin_fit(x,a,b):
+    return a*x+b
+def exp_lin_fit(x,a,b,m,c):
+    return a*np.exp(b*x)+m*x + c
+def exp_fit(x,a,b):
+    return a*np.exp(b*x)
+
+def combined_fit(x, m, b, A, B, C):
+    linear_part = m * x + b
+    gaussian_part = A * np.exp(-0.5 * ((x - B) / C) ** 2)
+    return linear_part + gaussian_part
 
 def fit_F12(self):
     """

@@ -14,7 +14,7 @@ from scipy.signal import butter, filtfilt
 # =============================================================================
 
 
-def data_processing(self, window_size=15, cutoff=0.3, r=0.1, lower_pot = -0.4, interval_time = 0.0244, threshold=0,
+def data_processing(self, window_size=15, cutoff =0.3, cutoff_evaluate = '', r=0.1, lower_pot = -0.4, interval_time = 0.0244, threshold=0,
                     standard_cathodic_background_potential = -0.38, normalized_signal_current = 0.05, LOD_fit_args = [0,1]):
     """
     Preprocesses data by calling smoothen_data, adjust_for_local_min, and normalize, sequentially.
@@ -23,7 +23,8 @@ def data_processing(self, window_size=15, cutoff=0.3, r=0.1, lower_pot = -0.4, i
     The mean, median, std, and CV for anodic, cathodic, and weighted signal are summarized by condition
     :param self:
     :param window_size: window size for smoothen_data function
-    :param cutoff: cutoff potential for finding anodic peak
+    :param cutoff: cutoff potential for finding anodic peak_used for adjusting the curve to local min
+    :param cutoff_evaluate: if there should be a different cutoff for adjusting the curve to local and for evaluating the peak at the cuttof for evaluating here
     :param r: weight factor when computing weighted signal, r is the weight of the cathodic signal
     :param lower_pot: lower potential boundary when integrating for cathodic signal
     :param interval_time: interval time constant to take into account autolab protocol, to be adjusted if parameters of CV scan are changed.
@@ -43,7 +44,9 @@ def data_processing(self, window_size=15, cutoff=0.3, r=0.1, lower_pot = -0.4, i
     self.normalize('smooth_measurement_up_current')
 
     # computing anodic and cathodic signalst
-    self.find_peak_general(cutoff=cutoff, x = 'measurement_up_potential', y = 'smooth_measurement_up_current')
+    if cutoff_evaluate == '':
+        cutoff_evaluate = cutoff
+    self.find_peak_general(cutoff=cutoff_evaluate, x = 'measurement_up_potential', y = 'smooth_measurement_up_current')
     self.cathodic_integral(x_name = 'measurement_up_potential', y_name = 'normalized_smooth_measurement_up_current',lower_pot=lower_pot, interval_time=interval_time)
     self.cathodic_potential_signal(normalized_signal_current = normalized_signal_current, x_name = 'measurement_up_potential', y_name = 'normalized_smooth_measurement_up_current')
 
@@ -393,8 +396,8 @@ def find_peak_general(self, cutoff=0.8,x = 'measurement_up_potential', y = 'meas
                     df.loc[idx, y+'_cutoff_adjusts'] = n_adjust
 
                     # Find the minimal current post peak
-                    current_post_peak = current_in_range[potential_in_range > potential_max_current]
-                    potential_post_peak = potential_in_range[potential_in_range > potential_max_current]
+                    current_post_peak = current[potential > potential_max_current]
+                    potential_post_peak = potential[potential > potential_max_current]
                     potential_min_current_pp = potential_post_peak[current_post_peak.argmin()]
                     current_min_current_pp = current_post_peak[current_post_peak.argmin()]
                     df.loc[idx, x+'_current_min_pp'] = potential_min_current_pp

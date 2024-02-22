@@ -1,4 +1,5 @@
 setup.py
+data_analysis/LOD_calculator.py
 data_analysis/__init__.py
 data_analysis/_autolab2_add.py
 data_analysis/_autolab2_explorations.py
@@ -11,11 +12,13 @@ data_analysis/autolab2.py
 data_analysis/autolab3.py
 data_analysis/data_analysis3.py
 data_analysis/datapoints.py
+data_analysis/different people.py
 data_analysis/live_plotting_device.py
 data_analysis/live_plotting_device_Roger.py
 data_analysis/multiplexer.py
 data_analysis/objectives.py
 data_analysis/optical_analysis.py
+data_analysis/test_zoomble_plot.py
 data_analysis/yves.py
 data_analysis.egg-info/PKG-INFO
 data_analysis.egg-info/SOURCES.txt
