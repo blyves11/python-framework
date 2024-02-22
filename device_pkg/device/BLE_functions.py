@@ -4,10 +4,7 @@ from bleak import discover, BleakClient, BleakScanner
 import numpy as np
 import pandas as pd
 
-# def BLE_send_Data(int value):
-# create a server
-# create characteristic(read,notify)
-# set the value
+
 
 counter1 = 0
 counter2 = 0
@@ -19,6 +16,8 @@ test_values3 = []
 test_values4 = []
 test_values5 = []
 
+#those functions are called whenever the value of the characteristic changes
+#the value is appended in the array test_values
 def callback1(sender, data):
     global test_values1
     value1 = struct.unpack('i', data)[0]
@@ -39,6 +38,8 @@ def callback4(sender, data):
     global test_values4
     value4 = struct.unpack('I', data)[0]
     test_values4.append(value4)
+
+#this callback should prints at which states it is and updates whenever the characteristics changes states
 def callback6(sender, data):
 
     state = struct.unpack('I', data)[0]
@@ -64,6 +65,7 @@ def test_convert_dict(arr):
     print(d)
     return d
 
+#converts into the dataframe
 def convert_dict(arr1, arr2, arr3, arr4, arr5):
 
     len_array1, len_array2, len_array3, len_array4, len_array5 = len(arr1), len(arr2), len(arr3), len(arr4), len(arr5)
@@ -84,19 +86,21 @@ def convert_dict(arr1, arr2, arr3, arr4, arr5):
     data = pd.DataFrame(df, columns=['Time [ms]', 'CE.Potential', 'WO.Potential', 'RE.Potential', 'Current'])
     print(df)
     return data
-
+# converts into excel file for time
 def safe_data1_excel(d):
     path = r"C:\Users\derek\OneDrive\Desktop\Test_excel\time1.xlsx"
     df = pd.DataFrame([d])
     with pd.ExcelWriter(path) as tulip:
         df.to_excel(excel_writer=tulip,sheet_name='alpha')
 
+# converts into excel file for ce_pot values
 def safe_data2_excel(d):
     path = r"C:\Users\derek\OneDrive\Desktop\Test_excel\ce_pot2.xlsx"
     df = pd.DataFrame([d])
     with pd.ExcelWriter(path) as tulip:
         df.to_excel(excel_writer=tulip, sheet_name='alpha')
 
+# the data that was converted into dataframe is now converted into a csv file
 def safe_data1_csv(d):
     path = r"C:\Users\derek\OneDrive\Desktop\Test_csv\time.txt"
     (d.to_csv(path, sep='\t'))
@@ -137,7 +141,8 @@ async def read_one_data():
             #print(counter1)
             #print(counter2)
 
-#creates a queue where you can put some values in
+# used in live_plotting_device_bluetooth
+# creates a queue where you can put some values in
 
 async def connect():
     print("Searching")
@@ -150,9 +155,8 @@ async def connect():
             return d
     return 0
 
-
+# a variant of read_safe_data, used for live_plotting_device_bluetooth
 async def read_data(d):
-
     print('trying to connect')
     async with BleakClient(d.address, timeout=12000) as client:
         print("connected")
@@ -165,6 +169,10 @@ async def read_data(d):
     t = await connect()
     await read_data(t)
 """
+
+# this function searches for the device with the right name.
+# when discovered connects to it and waits for a notification then connection is set for a certain duration then disconneczs
+# whenever there is a notification the callback function is called.
 async def read_safe_data():
     global state
     print("Searching")
