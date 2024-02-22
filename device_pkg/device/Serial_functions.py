@@ -18,3 +18,5 @@ def find_serial_port():
             return p.name
     print("No port found.")
     return None
+if __name__ == "__main__":
+    find_serial_port()

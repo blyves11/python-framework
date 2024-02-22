@@ -11,6 +11,7 @@ import pandas as pd
 
 counter1 = 0
 counter2 = 0
+prestate = -1
 
 test_values1 = []
 test_values2 = []
@@ -39,17 +40,17 @@ def callback4(sender, data):
     value4 = struct.unpack('I', data)[0]
     test_values4.append(value4)
 def callback6(sender, data):
+
     state = struct.unpack('I', data)[0]
-    prestate = -1
-    print(prestate)
+    global prestate
     if (state == 0 and prestate !=state):
         print('Status: Idle')
+        prestate = state
     if (state == 1 and prestate !=state):
         print('Status: Running')
     if (state == 2 and prestate !=state):
         print('ASVReference in Progress')
-    if (state == 3 and prestate !=state):
-        BleakClient.disconnect()
+    if (state == 4 and prestate !=state):
         print('Status: Complete')
     if (prestate != state):
         prestate = state
@@ -71,7 +72,7 @@ def convert_dict(arr1, arr2, arr3, arr4, arr5):
     if not max_len == len_array1:
         arr1.extend(['0'] * (max_len - len_array1))
     if not max_len == len_array2:
-        arr2.extend(['0'] * (max_len - len_array1))
+        arr2.extend(['0'] * (max_len - len_array2))
     if not max_len == len_array3:
         arr3.extend(['0'] * (max_len - len_array3))
     if not max_len == len_array4:
@@ -117,6 +118,7 @@ def callback_BLE1(sender, data):
 # allows the central to read data from a arduino device and prints it
 #
 async def read_one_data():
+    global state
     print("Searching")
     devices = await discover()
     await asyncio.sleep(5)
@@ -128,8 +130,9 @@ async def read_one_data():
             found = True
             async with BleakClient(d.address, timeout = 60) as client:
                 print("connected")
-                await client.start_notify("d61586d3-69d9-11ee-8c99-0242ac120002", callback1)
-                await asyncio.sleep(10)
+                if state != 3:
+                    await client.start_notify("d61586d3-69d9-11ee-8c99-0242ac120002", callback1)
+                    await asyncio.sleep(10)
 
             #print(counter1)
             #print(counter2)
@@ -163,7 +166,7 @@ async def read_data(d):
     await read_data(t)
 """
 async def read_safe_data():
-
+    global state
     print("Searching")
     devices = await discover()
     await asyncio.sleep(5)
@@ -176,14 +179,11 @@ async def read_safe_data():
                 print("connected")
                 await client.start_notify("d61586d3-69d9-11ee-8c99-0242ac120002", callback1)
                 await client.start_notify("d61586d5-69d9-11ee-8c99-0242ac120002", callback2)
-                await client.start_notify("d61586d4-69d9-11ee-8c99-0242ac120002", callback3)
-                await client.start_notify("d61586d7-69d9-11ee-8c99-0242ac120002", callback6)
-                await asyncio.sleep(1500)
-
-                convert_dict(test_values1, test_values2, test_values3, test_values4, test_values5)
-                safe_data1_csv(convert_dict(test_values1, test_values2, test_values3, test_values4, test_values5))
-                break
-    return 0
+                #await client.start_notify("d61586d4-69d9-11ee-8c99-0242ac120002", callback3)
+                #notifies status
+                #await client.start_notify("d61586d7-69d9-11ee-8c99-0242ac120002", callback6)
+                await asyncio.sleep(120)
 
 if __name__ == "__main__":
     asyncio.run(read_safe_data())
+    safe_data1_csv(convert_dict(test_values1, test_values2, test_values3, test_values4, test_values5))
