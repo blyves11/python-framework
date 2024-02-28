@@ -13,7 +13,7 @@ import os
 port_name = find_serial_port()  # Get the serial port dynamically
 
 #directory = input("Enter the directory path: ")
-directory = r'C:\Users\blyve\Downloads\test\\'
+directory = r'Z:\alex_yves\Experiments_confidential\_group_project23\Jakub_Kosior_Hemetron_Potentiostat_v3.1_python'
 
 # Initialize the Dash app
 app = dash.Dash(__name__)
@@ -133,4 +133,5 @@ def update(interval):
 
 # Run the app
 if __name__ == '__main__':
+    #directory = input("Enter the directory path: ")
     app.run_server(debug=True)
