@@ -1,0 +1,136 @@
+import serial
+import threading
+import dash
+from dash import dcc, html, Output, Input
+from dash.exceptions import PreventUpdate
+from Serial_functions import find_serial_port
+from serial.serialutil import SerialException
+import numpy as np
+import os
+
+
+
+port_name = find_serial_port()  # Get the serial port dynamically
+
+#directory = input("Enter the directory path: ")
+directory = r'C:\Users\blyve\Downloads\test\\'
+
+# Initialize the Dash app
+app = dash.Dash(__name__)
+
+# Define the layout
+app.layout = html.Div([
+    dcc.Graph(id='graph'),
+    dcc.Interval(id='interval', interval=1000, n_intervals=0)
+])
+
+# Global variables
+data_lock = threading.Lock()
+t_values = []
+WE_current_values = []
+WE_potential_values = []
+CE_potential_values = []
+sequence_id_values = []
+stop_application = False
+
+# Function to read serial data
+def read_serial():
+    global t_values, WE_potential_values, WE_current_values, stop_application, CE_potential_values, sequence_id_values
+
+    try:
+        with serial.Serial(port_name, 115200, timeout=2) as ser:
+            while not stop_application:
+                line = ser.readline().strip().decode()
+                print(line)
+                if line.startswith('@'):
+                    with data_lock:
+                        data_values = line[1:].split('\t')
+                        t_values.append(float(data_values[0]))
+                        WE_potential_values.append(float(data_values[1]))
+                        WE_current_values.append(float(data_values[2]))
+                        CE_potential_values.append(float(data_values[3]))
+                        sequence_id_values.append(float(data_values[6]))
+
+                elif "end of protocol" in line:
+                    stop_application = True
+                    save_data()
+
+    except (UnicodeDecodeError, NameError, SerialException):
+        pass
+
+
+def create_next_folder(directory):
+    # Get list of folders
+    folders = [name for name in os.listdir(directory) if os.path.isdir(os.path.join(directory, name))]
+
+    # Filter folders with integer names
+    number_folders = [int(name) for name in folders if name.isdigit()]
+
+    if number_folders:
+        # Find the highest integer folder name
+        next_folder_name = str(max(number_folders) + 1)
+    else:
+        # If no integer folders exist, create folder with name "1"
+        next_folder_name = "1"
+
+    # Create the next folder
+    next_folder_path = os.path.join(directory, next_folder_name)
+    os.makedirs(next_folder_path)
+
+    return next_folder_path
+
+# Function to save data to a file
+def save_data():
+    global t_values, WE_potential_values, WE_current_values, stop_application, CE_potential_values, sequence_id_values, directory
+    with data_lock:
+        if t_values and WE_current_values:
+
+            t_array = np.array(t_values)
+            WE_current_values_array = np.array(WE_current_values)
+            WE_potential_array = np.array(WE_potential_values)
+            sequence_id_values_array = np.array(sequence_id_values)
+
+            # Stack arrays as columns
+            data_array = np.column_stack((t_array, WE_potential_array, WE_current_values_array, sequence_id_values_array ))
+
+            header = 'Time[ms]\tWE.Potential[mV]\tWE.Current[nA]\tSequence_id'
+            save_directory = create_next_folder(directory)
+
+            np.savetxt(save_directory + '\CSV.txt', data_array, delimiter='\t', header=header)
+            t_values.clear()
+            WE_current_values.clear()
+            WE_potential_values.clear()
+            sequence_id_values.clear()
+
+
+            t_values = []
+            WE_current_values = []
+            WE_potential_values = []
+            CE_potential_values = []
+            sequence_id_values = []
+
+# Function to update the graph
+def update_graph():
+    global t_values, WE_current_values
+    with data_lock:
+        return {
+            'data': [
+                {'x': t_values, 'y': WE_current_values, 'type': 'line', 'name': 'WE Current'}
+            ],
+            'layout': {
+                'title': 'WE Current vs Time',
+                'xaxis': {'title': 'Time [ms]'},
+                'yaxis': {'title': 'WE Current [nA]'}
+            }
+        }
+
+# Callback to update the graph
+@app.callback(Output('graph', 'figure'), [Input('interval', 'n_intervals')])
+def update(interval):
+    t = threading.Thread(target=read_serial)
+    t.start()
+    return update_graph()
+
+# Run the app
+if __name__ == '__main__':
+    app.run_server(debug=True)
