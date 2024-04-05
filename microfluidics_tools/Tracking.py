@@ -7,26 +7,27 @@ import trackpy as tp
 import trackpy.linking as tpl
 import trackpy.predict
 import pandas as pd
-from datetime import datetime
 import time
 from tqdm import tqdm
 import auxilliaries.plotting_library as pl
-from scipy.optimize import least_squares
+from mpl_toolkits.axes_grid1.anchored_artists import AnchoredSizeBar
+import matplotlib.font_manager as fm
+
+
 
 start = time.time()
-dist = 'no_magnet_2'
-path = r'E:\Processed_Data\231002_YC\\noMag\\10x_AP_1to1125_SeraMP_noM_2_0mms_t_f1to200_0\\'
+dist = 'no_magnet_speed'
+path = r'E:\Processed_Data\231127_YC\noMag_Speed\10x_AP_4to1125_SeraMP_noM_4_0mms_t_f1to200_0\\'
 # path = r"C:\work\Master_Thesis\Data\Mass Flow\reduced\10x_30deg_160mm_1to2785_SeraMP_ITO_d1_50mm_top_noM_f2000to2200_reduced\\"
-path_tracking_data = r"C:\work\Master_Thesis\Data\Tracking_Data\231002\tracking_data_f50_100_no_magnet_2_ps9_minmass30000_max_dis35_mem5.csv"
+path_tracking_data = r"C:\work\MA\Processed_Data\Tracking_Data\tracking_data_f11_199_no_magnet_speed_ps19_minmass15000_max_dis35_mem3.csv"
 # path_tracking_data = r'E:\Tracking_Data\tracking_data_26_06_2023_16_20_Mass_flow_Top_NoM_ps13_minmass1000000_max_dis40_mem5.csv'
-path_velocity_data = r'C:\work\Master_Thesis\Data\Tracking_Data\231002\velocity_data_min_v100um_s_mframe3_f50_100_no_magnet_2_ps9_minmass30000_max_dis35_mem5.csv'
+path_velocity_data = r'C:\work\MA\Processed_Data\Tracking_Data\velocity_data_min_v100um_s_mframe3_f11_199_no_magnet_speed_ps19_minmass15000_max_dis35_mem3.csv'
 # save_path = r'E:\Tracking_Data'
-save_path = r'C:\work\Master_Thesis\Data\Tracking_Data\231002'
-frames = pims.open(path + '*.tif')
-pixel_size = 9
-minmass = 30000
+save_path = r'C:\work\MA\Processed_Data\Tracking_Data'
+pixel_size = 17
+minmass = 7000
 max_travel = 35
-memory = 5
+memory = 3
 tpl.Linker.MAX_SUB_NET_SIZE = 35
 test_frame = 50
 
@@ -55,25 +56,44 @@ def ch_predictor (t1, particle):
     return chp.predict(t1, particle)
 
 
-def adjust_tracking (test_frame, ps, m_mass = None):
+def adjust_tracking (test_frame, path, ps, m_mass = None, scalebar=False):
+    fontprops = fm.FontProperties(size=18)
 
-    f = tp.locate(frames[test_frame], ps, invert=True, minmass= m_mass, characterize = False, engine = 'numba')
-    tp.annotate(f, frames[test_frame])
+    frames = pims.open(path + '*.tif')
+    fig, ax = plt.subplots()
+    f = tp.locate(frames[test_frame], ps, invert=False, minmass= m_mass, characterize = False, engine = 'numba')
+    tp.annotate(f, frames[test_frame], plot_style={'markersize': 1.1, 'alpha': 0.3, 'linewidth':1, 'color':'darkred'}, ax = ax)
+    ax.set_axis_off()
+    if scalebar:
+        scalebar = AnchoredSizeBar(ax.transData,
+                                   400, '$250 \mu m$', 'lower right',
+                                   pad=0.5,
+                                   color='white',
+                                   frameon=False,
+                                   size_vertical=10,
+                                   fontproperties=fontprops)
+
+        ax.add_artist(scalebar)
+
+    # plt.savefig(r'F:\MA\Processed_Data\231121_YC\noMag\Seg_noMag_4_0mms.png', dpi=300, bbox_inches='tight', pad_inches=0)
+
     #
     print(len(f))
 
-    fig, ax = plt.subplots()
+
     ax.hist(f['mass'], bins=20)
 
     # Optionally, label the axes.
     ax.set(xlabel='mass', ylabel='count')
 
-    plt.show()
+
+    plt.savefig(fname= f'{path}\segmented\{test_frame}.png', dpi=200,bbox_inches='tight', pad_inches = 0)
+    # plt.show()
 
 
 def track_particles(start_frame, end_frame, ps, m_mass, max_distance, mem, min_points, predictor = None, add_info = ''):
 
-    f = tp.batch(frames[start_frame:end_frame], ps, minmass=m_mass, invert=True, processes=1, characterize = False, engine = 'numba')
+    f = tp.batch(frames[start_frame:end_frame], ps, minmass=m_mass, invert=False, processes=1, characterize = False, engine = 'numba')
     if predictor is None:
         t = tp.link(f, max_distance, memory=mem)
     else:
@@ -125,7 +145,7 @@ def tot_particle_velocity(path_csv, min_frames, pixel_density= 1628 ,fps = 100, 
     return t2
 
 
-def particle_velocity (path_csv, min_frames,  path_save, pixel_density= 1628 ,fps = 100, min_velocity = 0.01):
+def particle_velocity (path_csv, min_frames,  path_save, pixel_density= 1600 ,fps = 100, min_velocity = 0.01):
 
     t = pd.read_csv(path_csv)
     t[['v_x', 'v_y', 'abs_v_tot']] = 0
@@ -141,7 +161,7 @@ def particle_velocity (path_csv, min_frames,  path_save, pixel_density= 1628 ,fp
 
     list_particles = list(t_red.particle.unique())
     filtered_particle_list = list()
-    t2 = pd.DataFrame()
+    t2 = pd.DataFrame().astype('float')
 
     for particles in tqdm(list_particles):
         t_i = t_red[t_red['particle'] == particles].sort_values(by='frame', ascending= True)
@@ -160,6 +180,7 @@ def particle_velocity (path_csv, min_frames,  path_save, pixel_density= 1628 ,fp
 
             for i in range (len(t_i)-1):
                 delta_frame = (t_i['frame'].iloc[i+1] - t_i['frame'].iloc[i])
+                t_i= t_i.astype(float)
                 v_x = (t_i['x'].iloc[i+1] - t_i['x'].iloc[i])/delta_frame*fps/pixel_density
                 v_y = (t_i['y'].iloc[i + 1] - t_i['y'].iloc[i]) / delta_frame * fps / pixel_density
                 t_i.iloc[[i+1]] = t_i.iloc[[i+1]].assign(v_x=v_x, v_y=v_y, abs_v_tot=v_tot)
@@ -296,14 +317,26 @@ def plot_trajectory (path_csv, min_frames ):
 # adjust_tracking(test_frame, pixel_size)
 # adjust_tracking(test_frame, pixel_size, minmass)
 # track_particles(pixel_size, minmass, max_travel, memory, mframe , predictor = tp.predict.ChannelPredict(10, 'x', minsamples=3))
-# track_particles(50, 100, pixel_size, minmass, max_travel, memory, mframe, add_info = dist)
+# track_particles(11, 199, pixel_size, minmass, max_travel, memory, mframe, add_info = dist)
 # plot_trajectory(path_tracking_data, min_frames = mframe)
 # particle_velocity(path_tracking_data, min_frames= 3, path_save= save_path, min_velocity= 0.1)
 # plot_trajectory(path_velocity_data, min_frames = mframe)
-plot_velocity_hist(path_velocity_data, 'noMag_2mms')
+# plot_velocity_hist(path_velocity_data, 'noMag_1.5mms')
 # plot_velocity_p_frame(path_velocity_data,filter_negative_values=False)
 # plot_acc (path_velocity_data)
 # tot_particle_velocity(path_tracking_data, min_frames= mframe, min_velocity = 0.1)
 
-plt.show()
+
+# source = r"E:\Processed_Data\231211_YC"
+source = r'F:\MA\Processed_Data\231121_YC'
+# source = r'F:\MA\\Data\231121_YC'
+sub_dir = r"\noMag\\"
+# print (alldirlist)
+pixel_size = 15
+minmass = 8000
+# list_folder =['noMag_Speed', 'noMag', 'Cube5', 'Cube12P','Cube12PerpP', 'Cube12Axis', 'Cuboid10','Cuboid30', 'Cube12P_Speed', 'Cuboid10_Speed']
+for i in range (0,189):
+    adjust_tracking(i, source +sub_dir+'10x_AP_4to1125_SeraMP_noM_0_75mms_t_f1to200_0\\' ,pixel_size, minmass, scalebar=True)
+
+# plt.show()
 

@@ -8,18 +8,19 @@ import cv2
 from skimage.filters import difference_of_gaussians
 
 
-main_path = r"E:\Data\231117_YC\\"
-channel_width = 1.8
+main_path = r"E:\Data\231211_YC\\"
+# main_path = r'C:\work\MA\Data\231117_YC\\'
+channel_width = 2
 # folder = '10x_AP_cube12_1to44_SeraMP_Pole_M_2mms'
 # path = r"E:\Data\231002_YC\Cube12P" + folder + '\\'
 # save_path = r'E:\Processed_Data\\231002_YC\\Cube12P\\'
 # prefix = 'image122'
 start = 1
-stop = 200
+stop = 2000
 # ['noMag',  'Cube12P', 'Noise', 'Distance', 'Cube12P_Speed', 'Cube12PerpP', 'Cube12Axis', 'Cube5', 'Cuboid10',
 # 'Cuboid30', 'Cuboid10_Speed', 'Distance_Speed', 'noMag_Speed']
-list_folder = ['noMag',  'Cube12P', 'Cube12P_Speed', 'Cube12PerpP', 'Cube12Axis', 'Cube5', 'Cuboid10',
-'Cuboid30', 'Cuboid10_Speed', 'noMag_Speed']
+# ['Noise', 'Distance_Speed', 'noMag_Speed_10mm', 'noMag_Speed_20mm', 'noMag_Speed_30mm', 'noMag_Speed_50mm', 'noMag_Speed_1to1125', 'noMag_Speed_2to1125', 'noMag_Speed_10to1125']
+list_folder = [ 'Distance_Speed', 'noMag_Speed_10mm', 'noMag_Speed_20mm', 'noMag_Speed_30mm', 'noMag_Speed_50mm', 'noMag_Speed_1to1125', 'noMag_Speed_2to1125', 'noMag_Speed_10to1125']
 
 
 def get_path_prefix (directory, path):
@@ -68,42 +69,36 @@ def check_cuda ():
         print("CUDA is not available on this system. Proceed with processing via CPU")
         return False
 
-def background_subtraction (path_background,  source_path ,path_save , dir , prefix_image, start_frame = start, frame_end = stop):
+def simple_subtraction (source_path, path_save, dir, prefix_image,start_frame = start, frame_end = stop):
     save_dir = new_dir(path_save + dir)
 
-    # width in pixel for gaussian filter (w - 1)/2 = int(truncate*std + 0.5)
-    std = 2.5
-    truncate = 4
+    try:
+        for i in tqdm(range(start_frame + 10, frame_end)):
+            # open image as int32 for negative values and take the differences
+            kernel_size = 5
+            # back = cv2.imread(source_path + prefix_image + '_' + f"{i:04}" + '.tif', cv2.IMREAD_UNCHANGED)
+            back = cv2.imread(source_path + prefix_image + '_' + f"{i}" + '.tif', cv2.IMREAD_UNCHANGED)
+            back = cv2.GaussianBlur(back, (kernel_size, kernel_size), cv2.BORDER_DEFAULT)
+            # main = cv2.imread(source_path + prefix_image + '_' + f"{i-10:04}" + '.tif', cv2.IMREAD_UNCHANGED)
+            main = cv2.imread(source_path + prefix_image + '_' + f"{i-10}" + '.tif', cv2.IMREAD_UNCHANGED)
+            main = cv2.GaussianBlur(main, (kernel_size, kernel_size), cv2.BORDER_DEFAULT)
 
-    I1 = Image.open(path_background)
-    back = np.array(I1).astype('int32')
-    back = np.interp(back, (back.min(), back.max()), (0, 65535))
-    back = gaussian_filter(back, sigma=std, mode='nearest', truncate=truncate)
+            diff = cv2.subtract(main, back)
 
-    for i in tqdm(range (start_frame + 1, frame_end)):
+            # Revert to PIL Image and save
+            Image.fromarray(diff).save(str(save_dir) + '\\' + str(i) + '.tif')
+            # cv2.imwrite(str(save_dir) + '\\' + str(i) + '.tif', diff)
 
-        I_m = Image.open(source_path + prefix_image + '_' + str(i) + '.tif')
-        main = np.array(I_m).astype('int32')
-        main = np.interp(main, (main.min(), main.max()), (0, 65535))
-        main = gaussian_filter(main, sigma=std, mode='nearest', truncate=truncate)
+    except:
+        print(dir)
 
+simple_subtraction(r'D:\_Microfluidics\_Magnetic_Separation\Zeiss_Hamatsu_Orca\230403_YC\4x_13_6mul_min_ry_uin_2\\', r'F:\MA\Processed_Data\\', '4x_13_6mul_min_ry_uin_2', 'Image30')
 
-        # Calculate difference with saturation
-        diff = np.clip(main - back, 0, 65535)
-        diff = np.invert(diff.astype(np.uint16))
-        # diff[diff > 1000] = 65535
-        # diff = median_filter(diff, size=3)
-
-        # Revert to PIL Image and save
-        Image.fromarray(diff.astype(np.uint16)).save(str(save_dir) + '\\' + str(i) + '.tif')
-
-
-
-def cv2_imgsub (source_path, path_save, dir, prefix_image,start_frame = start, frame_end = stop , channel_width = 2, px_to_mm = 1635):
+def cv2_imgsub (source_path, path_save, dir, prefix_image,start_frame = start, frame_end = stop , channel_width = 2, px_to_mm = 1600):
     save_dir = new_dir(path_save + dir)
 
-    if channel_width < 2.5:
-        px = int((2.5 - channel_width)*px_to_mm/2)
+    if channel_width < 2.56:
+        px = int((2.56 - channel_width - 0.1)*px_to_mm/2)
     else:
         px = 0
 
@@ -123,7 +118,7 @@ def cv2_imgsub (source_path, path_save, dir, prefix_image,start_frame = start, f
         px_e = 2048
 
     try:
-        for i in tqdm(range (start_frame + 4, frame_end)):
+        for i in tqdm(range (start_frame + 10, frame_end)):
 
             # open image as int32 for negative values and take the differences
             kernel_size = 5
@@ -134,7 +129,7 @@ def cv2_imgsub (source_path, path_save, dir, prefix_image,start_frame = start, f
             back = cv2.GaussianBlur(back, (kernel_size, kernel_size), cv2.BORDER_DEFAULT)
             # back = bandpass(back)
             # back = gaussian_filter(back, sigma=1,mode='nearest')
-            main = cv2.imread(source_path + prefix_image + '_' + str(i-4) + '.tif', cv2.IMREAD_UNCHANGED)
+            main = cv2.imread(source_path + prefix_image + '_' + str(i-10) + '.tif', cv2.IMREAD_UNCHANGED)
             main = main[px_0:px_e]
             # main = gaussian_filter(main, sigma=1.6, mode='nearest')
             # main = cv2.normalize(main, None, 0, 65535, cv2.NORM_MINMAX, cv2.CV_16U)
@@ -161,9 +156,9 @@ def cv2_imgsub (source_path, path_save, dir, prefix_image,start_frame = start, f
             # diff = difference_of_gaussians(diff, 1)
 
             # im1 = gaussian_filter(diff, sigma=1,mode='nearest')
-            #
+            # #
             # im2 = gaussian_filter(diff, sigma=1.6, mode='nearest')
-            #
+            # #
             # diff = cv2.subtract(im1,im2)
 
 
@@ -189,15 +184,16 @@ for folders in list_folder:
 print('there are no empty folders, proceed with subtraction')
 
 
-for folders in list_folder:
-    info = get_path_prefix(folders, main_path)
-    for j in range (len(info[2])):
-        try:
-            new_save_path = info[0][j].replace('Data', 'Processed_Data')
-            cv2_imgsub(source_path=info[0][j], prefix_image=info[1][j], dir=info[2][j],
-                                      path_save=new_save_path.replace(str(info[2][j]), ''), channel_width= channel_width)
-        except:
-            print( info[3][j], 'did not work')
+# for folders in list_folder:
+#     info = get_path_prefix(folders, main_path)
+#     for j in range (len(info[2])):
+#         try:
+#             new_save_path = info[0][j].replace('Data', 'Processed_Data')
+#             # new_save_path = new_save_path.replace('C:\work\MA\\','E:\\')
+#             cv2_imgsub(source_path=info[0][j], prefix_image=info[1][j], dir=info[2][j],
+#                                       path_save=new_save_path.replace(str(info[2][j]), ''), channel_width= channel_width)
+#         except:
+#             print( info[3][j], 'did not work')
 
 # check_cuda()
 
