@@ -49,7 +49,6 @@ t_measure_i_ADC_values = []
 t_print_i_ADC_values = []
 t_print_sequence_no_values = []
 stop_application = False
-measure_all_electrodes = False
 
 def open_browser():
     if not os.environ.get("WERKZEUG_RUN_MAIN"):
