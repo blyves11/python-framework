@@ -52,7 +52,7 @@ def analysis(filenames, c_list, l_list,smoothing = 'True'):
     #plt.xlim([2.5,6])
     plt.xlim([0,crop_x])
     #fig.savefig('optical raw data SI' + '.png', format = 'png', dpi = 1200)
-    plt.legnd()
+    plt.legend()
     fig.savefig('optical raw data' + '.png', format = 'png', dpi = 300)
 
     return signal
