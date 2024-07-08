@@ -12,7 +12,7 @@ import os
 directory = r'Y:\alex_yves\Experiments_confidential\_parallel_multichannel\240531_RL_shorted_D'
 
 port_name = find_serial_port()  # Get the serial port dynamically
-#port_name = 'COM7'
+
 # Initialize the Dash app
 app = dash.Dash(__name__)
 # Define the layout
