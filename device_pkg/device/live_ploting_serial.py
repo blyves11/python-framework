@@ -2,61 +2,40 @@ import serial
 import threading
 import dash
 from dash import dcc, html, Output, Input
+from dash.exceptions import PreventUpdate
 from Serial_functions import find_serial_port
 from serial.serialutil import SerialException
 import numpy as np
-import webbrowser
 import os
 
-# Change directory here:
-directory = r'Y:\alex_yves\Experiments_confidential\_parallel_multichannel\240531_RL_shorted_D'
+
 
 port_name = find_serial_port()  # Get the serial port dynamically
 
+#directory = input("Enter the directory path: ")
+directory = r'Z:\alex_yves\Experiments_confidential\_group_project23\Jakub_Kosior_Hemetron_Potentiostat_v3.1_python'
+
 # Initialize the Dash app
 app = dash.Dash(__name__)
-# Define the layout
-app.layout = html.Div(className='row', children=[
-    html.H1("Graph"),
-    dcc.Dropdown(),
-    html.Div(children=[
-        dcc.Graph(id="graph1", style={'display': 'inline-block'}),
-        dcc.Graph(id="graph2", style={'display': 'inline-block'}),
-        # dcc.Graph(id="graph3", style={'display': 'inline-block'}),
-        #dcc.Graph(id="graph4", style={'display': 'inline-block'}),
 
-        dcc.Interval(id='interval', interval=1000, n_intervals=0)
-    ]),
-    html.Button('Stop & Clear', id='stop_button', n_clicks=0)
+# Define the layout
+app.layout = html.Div([
+    dcc.Graph(id='graph'),
+    dcc.Interval(id='interval', interval=1000, n_intervals=0)
 ])
 
 # Global variables
 data_lock = threading.Lock()
 t_values = []
-WE_potential_applied_values = []
 WE_current_values = []
 WE_potential_values = []
 CE_potential_values = []
 sequence_id_values = []
-t_first_print_values = []
-t_calculate_v_DAC_values = []
-t_measure_all_values = []
-t_set_v_DAC_values = []
-t_print_time_values = []
-t_measure_v_ADC_values = []
-t_print_v_ADC_values = []
-t_measure_i_ADC_values = []
-t_print_i_ADC_values = []
-t_print_sequence_no_values = []
 stop_application = False
-timestamps = False
-def open_browser():
-    if not os.environ.get("WERKZEUG_RUN_MAIN"):
-        webbrowser.open_new(f"http://localhost:{8050}")
 
 # Function to read serial data
 def read_serial():
-    global t_values, WE_potential_values, WE_current_values, stop_application, CE_potential_values, sequence_id_values, stop_application
+    global t_values, WE_potential_values, WE_current_values, stop_application, CE_potential_values, sequence_id_values
 
     try:
         with serial.Serial(port_name, 115200, timeout=2) as ser:
@@ -67,25 +46,14 @@ def read_serial():
                     with data_lock:
                         data_values = line[1:].split('\t')
                         t_values.append(float(data_values[0]))
-                        WE_potential_applied_values.append(float(data_values[1]))
-                        WE_potential_values.append(float(data_values[2]))
-                        WE_current_values.append(float(data_values[3]))
-                        CE_potential_values.append(float(data_values[4]))
-                        sequence_id_values.append(float(data_values[7]))
-                        if timestamps:
-                            t_first_print_values.append(float(data_values[9]))  ## after printing '@'
-                            t_calculate_v_DAC_values.append(float(data_values[10]))  ## after calculating dac voltage
-                            t_measure_all_values.append(float(data_values[11]))  ## after voltage_measurement_read_all_channels()
-                            t_set_v_DAC_values.append(float(data_values[12]))  ## after set the output voltage for dac
-                            t_print_time_values.append(float(data_values[13]))  ## after serial printing the stamp
-                            t_measure_v_ADC_values.append(float(data_values[14]))  ## after measuring the WE potential
-                            t_print_v_ADC_values.append(float(data_values[15]))  ## after printing the WE potential
-                            t_measure_i_ADC_values.append(float(data_values[16]))  ## after measuring the WE current
-                            t_print_i_ADC_values.append(float(data_values[17]))  ## after printing WE current
-                            t_print_sequence_no_values.append(float(data_values[18]))  ## after printing sequence number
+                        WE_potential_values.append(float(data_values[1]))
+                        WE_current_values.append(float(data_values[2]))
+                        CE_potential_values.append(float(data_values[3]))
+                        sequence_id_values.append(float(data_values[6]))
+
                 elif "end of protocol" in line:
-                    save_data()
                     stop_application = True
+                    save_data()
 
     except (UnicodeDecodeError, NameError, SerialException):
         pass
@@ -111,7 +79,6 @@ def create_next_folder(directory):
 
     return next_folder_path
 
-
 # Function to save data to a file
 def save_data():
     global t_values, WE_potential_values, WE_current_values, stop_application, CE_potential_values, sequence_id_values, directory
@@ -122,37 +89,29 @@ def save_data():
             WE_current_values_array = np.array(WE_current_values)
             WE_potential_array = np.array(WE_potential_values)
             sequence_id_values_array = np.array(sequence_id_values)
-            CE_potential_values_array = np.array(CE_potential_values)
 
             # Stack arrays as columns
-            data_array = np.column_stack((t_array, WE_potential_array, WE_current_values_array, sequence_id_values_array, CE_potential_values_array ))
+            data_array = np.column_stack((t_array, WE_potential_array, WE_current_values_array, sequence_id_values_array ))
 
-            header = 'Time[ms]\tWE.Potential[mV]\tWE.Current[nA]\tSequence_id \tCE.Potential[mV]'
+            header = 'Time[ms]\tWE.Potential[mV]\tWE.Current[nA]\tSequence_id'
             save_directory = create_next_folder(directory)
 
             np.savetxt(save_directory + '\CSV.txt', data_array, delimiter='\t', header=header)
+            t_values.clear()
+            WE_current_values.clear()
+            WE_potential_values.clear()
+            sequence_id_values.clear()
 
-            # timestamp arrays
-            if timestamps:
-                t_first_print_array = np.array(t_first_print_values)
-                t_calculate_v_DAC_array = np.array(t_calculate_v_DAC_values)
-                t_measure_all_array = np.array(t_measure_all_values)
-                t_set_v_DAC_array = np.array(t_set_v_DAC_values)
-                t_print_time_array = np.array(t_print_time_values)
-                # t_measure_v_ADC_array = np.array(t_measure_v_ADC_values)
-                # t_print_v_ADC_array = np.array(t_print_v_ADC_values)
-                t_measure_i_ADC_array = np.array(t_measure_i_ADC_values)
-                t_print_i_ADC_array = np.array(t_print_i_ADC_values)
-                t_print_sequence_no_array = np.array(t_print_sequence_no_values)
 
-                # stack timestamp arrays as columns
-                timestamp_array = np.column_stack((t_first_print_array,t_calculate_v_DAC_array,t_measure_all_array,t_set_v_DAC_array,t_print_time_array,t_measure_i_ADC_array,t_print_i_ADC_array,t_print_sequence_no_array))
-                header = 'print_@[ms]\tcalc_v[ms]\tmeasure_all[ms]\tset_v[ms]\tprint_t[ms]\tmeasure_i[ms]\tprint_i[ms]\tprint_seq_no[ms]'
-                np.savetxt(save_directory + '\Timestamp.csv', timestamp_array, delimiter='\t', header=header)
+            t_values = []
+            WE_current_values = []
+            WE_potential_values = []
+            CE_potential_values = []
+            sequence_id_values = []
 
 # Function to update the graph
-def update_graph1():
-    global t_values, WE_current_values, WE_potential_values
+def update_graph():
+    global t_values, WE_current_values
     with data_lock:
         return {
             'data': [
@@ -164,81 +123,15 @@ def update_graph1():
                 'yaxis': {'title': 'WE Current [nA]'}
             }
         }
-def update_graph2():
-    global WE_current_values, WE_potential_values
-    with data_lock:
-        return {
-            'data': [
-                {'x': WE_potential_applied_values, 'y': WE_current_values, 'type': 'line', 'name': 'WE Current'}
-            ],
-            'layout': {
-                'title': 'WE Current vs WE Potential',
-                'xaxis': {'title': 'WE Potential [mV]', 'range': (-1200, 650), 'autorange': False},
-                'yaxis': {'title': 'WE Current [nA]'}
-            }
-        }
-
-def update_graph3():
-    global t_values, WE_current_values, WE_potential_values
-    with data_lock:
-        return {
-            'data': [
-                {'x': t_values, 'y': WE_potential_values, 'type': 'line', 'name': 'WE Current'}
-            ],
-            'layout': {
-                'title': 'WE Potential vs Time',
-                'xaxis': {'title': 'Time [ms]'},
-                'yaxis': {'title': 'WE Potential [mV]'}
-            }
-        }
-
-def update_graph4():
-    global t_values, WE_current_values, WE_potential_values, CE_potential_values
-    with data_lock:
-        return {
-            'data': [
-                {'x': t_values, 'y': CE_potential_values, 'type': 'line', 'name': 'CE Current'}
-            ],
-            'layout': {
-                'title': 'CE Potential vs Time',
-                'xaxis': {'title': 'Time [ms]'},
-                'yaxis': {'title': 'CE Potential [mV]'}
-            }
-        }
-
-@app.callback(
-    Output('stop_button', 'n_clicks'),
-    [Input('stop_button', 'n_clicks')])
-
-def clicks(n_clicks):
-    global stop_application, t_values, WE_potential_values, WE_current_values, stop_application, CE_potential_values, sequence_id_values, directory
-    if n_clicks > 0:
-        stop_application = True
-
-        t_values.clear()
-        WE_current_values.clear()
-        WE_potential_values.clear()
-        sequence_id_values.clear()
-
-        t_values = []
-        WE_current_values = []
-        WE_potential_values = []
-        CE_potential_values = []
-        sequence_id_values = []
-
-        print(f'stop button clicked n_click value = {n_clicks}')
-
 
 # Callback to update the graph
-@app.callback([Output('graph1', 'figure'), Output('graph2', 'figure')], [Input('interval', 'n_intervals')])
+@app.callback(Output('graph', 'figure'), [Input('interval', 'n_intervals')])
 def update(interval):
     t = threading.Thread(target=read_serial)
     t.start()
-    return update_graph1(), update_graph2()
-
+    return update_graph()
 
 # Run the app
 if __name__ == '__main__':
-    threading.Timer(1, open_browser).start()
-    app.run_server(debug=True, port=8050)
-
+    #directory = input("Enter the directory path: ")
+    app.run_server(debug=True)
