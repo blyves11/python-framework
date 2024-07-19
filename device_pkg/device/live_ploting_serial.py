@@ -202,4 +202,3 @@ def update(interval):
 if __name__ == '__main__':
     threading.Timer(1, open_browser).start()
     app.run_server(debug=True, port=8050)
-
