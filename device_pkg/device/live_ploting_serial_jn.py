@@ -9,7 +9,7 @@ import webbrowser
 import os
 
 # Change directory here:
-directory = r'Z:\alex_yves\Experiments_confidential\Jiahui Ni\test'
+directory = r'Y:\alex_yves\Experiments_confidential\_parallel_multichannel\240531_RL_shorted_D'
 
 port_name = find_serial_port()  # Get the serial port dynamically
 
