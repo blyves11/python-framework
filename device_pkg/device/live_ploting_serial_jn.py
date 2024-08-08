@@ -9,7 +9,7 @@ import webbrowser
 import os
 
 # Change directory here:
-directory = r'Y:\alex_yves\Experiments_confidential\_parallel_multichannel\240531_RL_shorted_D'
+directory = r'Z:\alex_yves\Experiments_confidential\Jiahui Ni\test'
 
 port_name = find_serial_port()  # Get the serial port dynamically
 
@@ -35,6 +35,7 @@ data_lock = threading.Lock()
 t_values = []
 WE_potential_applied_values = []
 WE_current_values = []
+WE_current_values_1 = []
 WE_potential_values = []
 CE_potential_values = []
 sequence_id_values = []
@@ -51,7 +52,7 @@ t_print_sequence_no_values = []
 t_serial_print_values = []
 t_storage_values = []
 stop_application = False
-timestamps = True
+timestamps = True #Disable if running ADC output data rate higher than 180SPS
 def open_browser():
     if not os.environ.get("WERKZEUG_RUN_MAIN"):
         webbrowser.open_new(f"http://localhost:{8050}")
@@ -74,6 +75,7 @@ def read_serial():
                         WE_current_values.append(float(data_values[3]))
                         CE_potential_values.append(float(data_values[4]))
                         sequence_id_values.append(float(data_values[7]))
+                        #WE_current_values_1.append(float(data_values[22]))
                         if timestamps:
                             t_first_print_values.append(float(data_values[9]))  ## after printing '@'
                             t_calculate_v_DAC_values.append(float(data_values[10]))  ## after calculating dac voltage
@@ -124,12 +126,13 @@ def save_data():
 
             t_array = np.array(t_values)
             WE_current_values_array = np.array(WE_current_values)
+            #WE_current_values_1_array = np.array(WE_current_values_1)
             WE_potential_array = np.array(WE_potential_applied_values)
             sequence_id_values_array = np.array(sequence_id_values)
             CE_potential_values_array = np.array(CE_potential_values)
 
             # Stack arrays as columns
-            data_array = np.column_stack((t_array, WE_potential_array, WE_current_values_array, sequence_id_values_array, CE_potential_values_array ))
+            data_array = np.column_stack((t_array, WE_potential_array,WE_current_values_array, sequence_id_values_array, CE_potential_values_array ))
 
             header = 'Time[ms]\tWE.Potential[mV]\tWE.Current[nA]\tSequence_id \tCE.Potential[mV]'
             save_directory = create_next_folder(directory)
@@ -153,8 +156,8 @@ def save_data():
 
                 # stack timestamp arrays as columns
                 timestamp_array = np.column_stack((t_first_print_array,t_calculate_v_DAC_array,t_measure_all_array,t_set_v_DAC_array,t_print_time_array,t_measure_i_ADC_array,t_print_i_ADC_array,t_print_sequence_no_array,t_serial_print_array,t_storage_array))
-                header = 'print_@[ms]\tcalc_v[ms]\tmeasure_all[ms]\tset_v[ms]\tprint_t[ms]\tmeasure_i[ms]\tprint_i[ms]\tprint_seq_no[ms]\tserial_print[ms]\tstorage[ms'
-                np.savetxt(save_directory + '\Timestamp.csv', timestamp_array, delimiter='\t', header=header)
+                header = 'print_@[ms]\tcalc_v[ms]\tmeasure_all[ms]\tset_v[ms]\tprint_t[ms]\tmeasure_i[ms]\tprint_i[ms]\tprint_seq_no[ms]\tserial_print[ms]\tstorage[ms]'
+                np.savetxt(save_directory + '\Timestamp.csv', timestamp_array, delimiter='\t', header=header, comments = '')
 
 # Function to update the graph
 def update_graph1():
