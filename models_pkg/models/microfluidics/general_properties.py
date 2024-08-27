@@ -2,7 +2,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 viscosity = 1*10**-3   #Ns/m^2  dynamic viscosity
-h = 0.1e-3 #m
+h = 0.8e-3 #m
 w = 3e-3 #,
 flow_rate = 10/60 *1e-9 #m^3/s
 density = 1000 #kg/m^3
@@ -29,7 +29,7 @@ def resistance_rectangualar(L,h,w,viscosity):
 
 
 
-print(reynolds_number(flow_rate,h,w,viscosity,density))
+print("reynoldsnumber", reynolds_number(flow_rate,h,w,viscosity,density))
 print(wall_shear_stress(viscosity, flow_rate,h,w))
 
 h = 0.081e-3
@@ -45,7 +45,6 @@ L3 = 2.687e-3
 res_dis =resistance_rectangualar(L1,h,0.5e-3,viscosity)+resistance_rectangualar(L2,h,1e-3,viscosity)+resistance_rectangualar(L3,h,2e-3,viscosity)
 res_dis =resistance_rectangualar(L1,h,0.5e-3,viscosity)+resistance_rectangualar(L2,h,1e-3,viscosity)
 print("resistnace dis and sep channel : ", res_dis)
-
 
 
 print(25.634e-3-L*(res_sam-res_dis)/res_sam)

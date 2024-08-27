@@ -6,7 +6,7 @@ import dash
 from dash import dcc, html, Output, Input, dash
 from serial.serialutil import SerialException  # Import SerialException
 from Serial_functions import find_serial_port
-
+import os
 def find_serial_port():
     serial_ports = list(serial.tools.list_ports.comports())
     port = None
@@ -23,6 +23,10 @@ def find_serial_port():
             return p.name
     print("No port found.")
     return None
+
+
+
+
 
 external_stylesheets = ['https://codepen.io/chriddyp/pen/bWLwgP.css']
 
@@ -88,7 +92,13 @@ def update_graph(n):
 
     return fig_WE_potential, fig_CE_potential
 
+
+
+
+
+
 if __name__ == "__main__":
+
     port_name = find_serial_port()
     if port_name is not None:
         app.run_server(debug=True)

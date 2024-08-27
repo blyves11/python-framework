@@ -155,7 +155,7 @@ def add_cycles(self,new_directory,new_fname, label, concentration = '', conditio
 
 
 
-def add_data_measurement(self, new_directory, new_fname, label, concentration = '', condition = '', legend_label=''):
+def add_data_measurement(self, new_directory, new_fname, label, concentration = '', condition = '', legend_label='', potential_label = 'WE(1).Potential (V)'):
     """
 
     adds measurement data to the dataframe
@@ -178,7 +178,7 @@ def add_data_measurement(self, new_directory, new_fname, label, concentration = 
 
     time = data['Time (s)'].values
     current = data['WE(1).Current (A)'].values
-    potential = data['WE(1).Potential (V)'].values
+    potential = data[potential_label].values
 
 
 
@@ -200,7 +200,10 @@ def add_data_measurement(self, new_directory, new_fname, label, concentration = 
     potential_up_direction = np.empty(np.shape(potential_up))
     potential_up_direction[0] = 0
     potential_up_direction[1:] = potential_up[1:] - potential_up[:-1]
-    index_turn = np.argwhere(potential_up_direction < 0)[0][0]
+    try:
+        index_turn = np.argwhere(potential_up_direction < 0)[0][0]
+    except IndexError:
+        index_turn=len(potential_up)
 
     potential_up_meas = potential_up[:index_turn]
     current_up_meas = current_up[:index_turn]
@@ -219,6 +222,9 @@ def add_data_measurement(self, new_directory, new_fname, label, concentration = 
     potential_down_meas = potential_down[:index_turn]
     current_down_meas = current_down[:index_turn]
     time_down_meas = time_down[:index_turn]
+
+
+
 
 
 
@@ -320,18 +326,18 @@ def add_data_measurement_device(self, new_directory, new_fname, label, concentra
     data = pd.read_csv(new_directory + new_fname, delimiter='\t')
     IDs = data['Sequence_id '].unique()
     plating_data = data[data['Sequence_id '] == IDs[-2]]
-    plating_data.loc[:, 'Time[ms]'] = plating_data['Time[ms]'] - plating_data['Time[ms]'].values[0]
+    plating_data.loc[:, '# Time[ms]'] = plating_data['# Time[ms]'] - plating_data['# Time[ms]'].values[0]
     #plating_data['Time[ms]'] = plating_data['Time[ms]'] - plating_data['Time[ms]'].values[0]
     CV_data = data[data['Sequence_id '] == IDs[-1]]
-    CV_data.loc[:,'Time[ms]'] = CV_data['Time[ms]'] - CV_data['Time[ms]'].values[0]
+    CV_data.loc[:,'# Time[ms]'] = CV_data['# Time[ms]'] - CV_data['# Time[ms]'].values[0]
     # CV_data['Time[ms]'] = CV_data['Time[ms]'] - CV_data['Time[ms]'].values[0]
 
     try:
-        time = CV_data['Time[ms]'].values
+        time = CV_data['# Time[ms]'].values
         potential = CV_data['WE.Potential[mV]'].values * 1e-3 # V
         current = CV_data['WE.Current[nA]'].values * 1e-9 # A
         sequence = data['Sequence_id '].values
-        plating_time = plating_data['Time[ms]'].values * 1e-3 # s
+        plating_time = plating_data['# Time[ms]'].values * 1e-3 # s
         plating_potential = plating_data['WE.Potential[mV]'].values * 1e-3  # V
         plating_current = plating_data['WE.Current[nA]'].values * 1e-9  # A
     except:

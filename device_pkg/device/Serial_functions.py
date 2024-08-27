@@ -7,7 +7,7 @@ def find_serial_port():
     port = None
     for p in serial_ports:
         print(p.description)
-        if "Device" in p.description:
+        if "Device" or "Serielles USB-Gerät" in p.description:
             port = p
             print(f'Using serial port {p.name}')
             return p.name
@@ -18,3 +18,13 @@ def find_serial_port():
             return p.name
     print("No port found.")
     return None
+
+
+
+def save_data():
+
+    print("saving data")
+
+
+if __name__ == "__main__":
+    find_serial_port()

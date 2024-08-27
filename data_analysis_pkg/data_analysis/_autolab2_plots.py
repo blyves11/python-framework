@@ -190,7 +190,7 @@ def plot_multiple_measurements_normalized_to_pos(self, x = 'measurement_up_poten
 def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measurement_up_current',
                                x_axis_label = 'potential [V]', y_axis_label = 'current [A]',
                                pot_region = '', save_name = '', index_list = '', label_list = '', color_list = '', save_dir = '', marker_list = '', group_by_condition = False,
-                               color_by_concentration = False, adapt_unit_x = 1, adapt_unit_y = 1, legend = True, transparent = False):
+                               color_by_concentration = False, adapt_unit_x = 1, adapt_unit_y = 1, unit_x_offset = 0, legend = True, transparent = False):
     """plots multiple curves into one plot in the first directory"""
 
     fig = plt.figure()
@@ -235,7 +235,7 @@ def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measure
 
             current = [x * adapt_unit_y for x in current]
             current = np.array(current)
-            potential = [x * adapt_unit_x for x in potential]
+            potential = [x * adapt_unit_x + unit_x_offset for x in potential]
             potential = np.array(potential)
 
 
@@ -296,7 +296,7 @@ def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measure
 
             current = [x * adapt_unit_y for x in current]
             current = np.array(current)
-            potential = [x * adapt_unit_x for x in potential]
+            potential = [x * adapt_unit_x + adapt_unit_x for x in potential]
             potential = np.array(potential)
 
 
