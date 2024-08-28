@@ -266,7 +266,7 @@ def smoothen_data_wavelet(self, column_name, wavelet='bior4.4', level=3,pad_widt
     :param mode: string, optional
         mode to pad the signal at the edge. default to symmetric
     :param threshold_scaling: float, optional
-        the function implements level-dependent filtering. detail coefficients at higher levels are thresholded more aggressively.
+        the function implements level-dependent thresholding. detail coefficients at higher levels are thresholded more aggressively.
         increasing this value increases the aggressiveness in smoothening. can be tuned.
 
 
