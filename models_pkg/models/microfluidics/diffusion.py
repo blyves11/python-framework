@@ -49,7 +49,7 @@ def simulate_diffusion(grid_size, L, diffusion_coefficient, dt, num_steps):
 
 # Simulation parameters
 grid_size = 300
-L = 2e-3  # Length of the domain in mm
+L = 0.2e-3  # Length of the domain in mm
 
 #diffusion coefficients:https://www.sciencedirect.com/science/article/pii/S0006349507712444
 #BSA = 7e-11, trito seems to be similar
