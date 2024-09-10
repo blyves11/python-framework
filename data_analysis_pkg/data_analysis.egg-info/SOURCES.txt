@@ -13,6 +13,8 @@ data_analysis/autolab3.py
 data_analysis/data_analysis3.py
 data_analysis/datapoints.py
 data_analysis/different people.py
+data_analysis/fft.py
+data_analysis/gausiianfit.py
 data_analysis/live_plotting_device.py
 data_analysis/live_plotting_device_Roger.py
 data_analysis/multiplexer.py

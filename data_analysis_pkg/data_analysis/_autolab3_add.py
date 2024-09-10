@@ -267,8 +267,10 @@ def add_data_scanDown(self, new_directory, new_fname, label,condition = '',conce
     data = pd.read_csv(new_directory + new_fname, delimiter='\t')
     time = data['Time (s)'].values
     current = data['WE(1).Current (A)'].values
-    potential = data['WE(1).Potential (V)'].values
-
+    try:
+        potential = data['WE(1).Potential (V)'].values
+    except KeyError:
+        potential = data['Potential applied (V)'].values
     
     # normalize the time:
     time = time - time[0]
