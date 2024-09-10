@@ -8,7 +8,7 @@ from .objectives import f1, f2, f3, f12, f23, f123, objective, exp_only, gauss
 import warnings
 import os
 from scipy.signal import butter, filtfilt
-import pywt
+
 
 # =============================================================================
 # Processing functions

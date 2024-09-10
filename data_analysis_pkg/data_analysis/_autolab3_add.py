@@ -245,7 +245,7 @@ def add_data_measurement(self, new_directory, new_fname, label, concentration = 
     self.add_data(label, all_data)
 
 
-def add_data_plating(self, new_directory, new_fname, label,condition = '',concentration=''):
+def add_data_scanDown(self, new_directory, new_fname, label,condition = '',concentration=''):
     """
     Add plating measurement dataa from autlab measurement. 
     Columns names are: [Time (s), WE(1).Potential (V), WE(1).Current (A)]
@@ -267,8 +267,50 @@ def add_data_plating(self, new_directory, new_fname, label,condition = '',concen
     data = pd.read_csv(new_directory + new_fname, delimiter='\t')
     time = data['Time (s)'].values
     current = data['WE(1).Current (A)'].values
-    #potential = data['WE(1).Potential (V)'].values
+    potential = data['WE(1).Potential (V)'].values
+
     
+    # normalize the time:
+    time = time - time[0]
+
+
+    all_data = {'directory':                    new_directory,
+                'label':                        label,
+                'concentration':                concentration,
+                'condition':                    condition,
+                'scanDown_current':             current,
+                'scanDown_time':                time,
+                'scanDown_potential':           potential,
+                'scanDown_fname':               new_fname}
+
+    self.add_data(label, all_data)
+
+
+
+def add_data_plating(self, new_directory, new_fname, label,condition = '',concentration=''):
+    """
+    Add plating measurement dataa from autlab measurement.
+    Columns names are: [Time (s), WE(1).Potential (V), WE(1).Current (A)]
+
+    Parameters
+    ----------
+    new_directory : string
+        Path to the measurement data.
+    new_fname : string
+        Filename of measurement data.
+    label : string
+        label of measurement.
+
+    Returns
+    -------
+    None.
+
+    """
+    data = pd.read_csv(new_directory + new_fname, delimiter='\t')
+    time = data['Time (s)'].values
+    current = data['WE(1).Current (A)'].values
+    #potential = data['WE(1).Potential (V)'].values
+
     # normalize the time:
     time = time - time[0]
 
