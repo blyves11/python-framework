@@ -4,6 +4,7 @@ from PIL import Image
 import cv2
 from skimage import filters
 from tqdm import tqdm
+import scipy
 
 def get_prefix (path, pattern = '_'):
     file_name = os.listdir(path)[0]
@@ -133,11 +134,18 @@ def merge_video(path_top, path_bottom, blockSize=9, C=-3, window_size=15, k = 0.
         # cv2.imwrite(str(save_dir) + '\\' + str(i) + '.tif', combined)
 
 
+def D_coef_est (r):
+    # r = atom radius
+    return (scipy.constants.k*293.15) /(6*np.pi*1e-3*r)
+
+# print(D_coef_est(135e-12))
+
+print(((90e-6)**2)/1e-9)
 # Source directory containing folders whose names you want to copy
 # start_source = r"E:\Data\231127_YC"
-start_source = r'E:\Data\231204_YC'
+# start_source = r'E:\Data\231204_YC'
 # Destination directory where you want to copy the folder names
-end_source = r"E:\Data\231211_YC"
+# end_source = r"E:\Data\231211_YC"
 # copy_dir(start_source, end_source)
 
 # h = 80*10**-6   # in m
