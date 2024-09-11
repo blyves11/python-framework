@@ -3,18 +3,18 @@ import numpy as np
 
 avgoadro = 6.0221408e23 #1/nmol
 rate = 0.434 #ul/min
-volume = 1 #min
+time = 1 #min
 
 
 
-volume = rate * rate #ul
+volume = rate * time #ul
 volume = volume * 1e-6 #l
 
 concentration = 1e-6 #mol/l
 
 atoms = volume * concentration * avgoadro
 
-z = 1
+z = 3 #charge per atom
 charge = 1.502e-19 #C
 
 charge = z*atoms*charge

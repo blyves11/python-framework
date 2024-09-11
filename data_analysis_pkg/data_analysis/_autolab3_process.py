@@ -9,6 +9,7 @@ import warnings
 import os
 from scipy.signal import butter, filtfilt
 
+
 # =============================================================================
 # Processing functions
 # =============================================================================
@@ -213,6 +214,72 @@ def smoothen_data_butter(self, column_name, window_size=15):
         smoothen_current_list.append(y)
 
     data_smoothen = pd.DataFrame({'smooth_'+column_name: smoothen_current_list})
+    self.dataFrame = self.dataFrame.join(data_smoothen)
+    
+    
+
+def pad_signal(signal, pad_width, mode='symmetric'):
+    return np.pad(signal, pad_width, mode=mode)
+
+def wavelet_denoising(signal, wavelet='bior4.4', level=3, pad_width=20, mode='symmetric',threshold_scaling=2.8):
+    
+    padded_signal = pad_signal(signal, pad_width=pad_width, mode=mode) # pad the signal at the edges
+    
+    # Decompose the padded signal using biorthogonal wavelet
+    coeffs = pywt.wavedec(padded_signal, wavelet, level=level)
+    # Estimate noise level and apply level-dependent thresholding
+    denoised_coeffs = []
+    for i, coeff in enumerate(coeffs):
+        if i == 0:  # Do not threshold the approximation coefficients
+            denoised_coeffs.append(coeff)
+        else:
+            sigma = np.median(np.abs(coeff)) / 0.6745
+            scale_factor = threshold_scaling * np.sqrt(2 * np.log(len(coeff)))
+            uthresh = sigma * scale_factor / (i + 1)
+            if i < level - 1:
+                denoised_coeffs.append(pywt.threshold(coeff, value=uthresh, mode='hard')) 
+            else:
+                denoised_coeffs.append(pywt.threshold(coeff, value=uthresh, mode='soft')) # threshold less aggressively at the first level of detail coefficients
+    
+    # Reconstruct the signal from the thresholded coefficients
+    denoised_padded_signal = pywt.waverec(denoised_coeffs, wavelet)
+    
+    # Remove padding to restore the original signal length
+    denoised_signal = denoised_padded_signal[pad_width:-pad_width]
+
+    return denoised_signal
+
+
+
+def smoothen_data_wavelet(self, column_name, wavelet='bior4.4', level=3,pad_width=20, mode='symmetric',threshold_scaling=2.8):
+    """
+    Perform wavelet denoising on a 1D signal. Perform better on sharper peaks.
+
+    :param column_name : string
+        column in the dataframe which will be smoothen.
+    :param wavelet : string, optional
+        wavelet used to decompose the signal. default to 'bior4.4' as it does not bring in discontinuity
+    :param level: int, optional
+        number of levels of decomposition. higher level of decomposition produces smoother signal but more attenuation
+    :param pad_width: int, optional
+        pad length at the edges of the signal to avoid ripples. can be tuned.
+    :param mode: string, optional
+        mode to pad the signal at the edge. default to symmetric
+    :param threshold_scaling: float, optional
+        the function implements level-dependent thresholding. detail coefficients at higher levels are thresholded more aggressively.
+        increasing this value increases the aggressiveness in smoothening. can be tuned.
+
+
+    :return    None
+
+    """
+    smoothen_current_list = []
+    for idx, stest in self.dataFrame.iterrows():
+        data = pd.Series(stest[column_name])
+        data_smoothen = wavelet_denoising(data)
+        if len(data) == len(data_smoothen):
+            smoothen_current_list.append(data_smoothen)
+    data_smoothen = pd.DataFrame({f'smooth_wavelet_'+column_name: smoothen_current_list})
     self.dataFrame = self.dataFrame.join(data_smoothen)
 
 

@@ -245,7 +245,7 @@ def add_data_measurement(self, new_directory, new_fname, label, concentration = 
     self.add_data(label, all_data)
 
 
-def add_data_plating(self, new_directory, new_fname, label,condition = '',concentration=''):
+def add_data_scanDown(self, new_directory, new_fname, label,condition = '',concentration=''):
     """
     Add plating measurement dataa from autlab measurement. 
     Columns names are: [Time (s), WE(1).Potential (V), WE(1).Current (A)]
@@ -267,8 +267,52 @@ def add_data_plating(self, new_directory, new_fname, label,condition = '',concen
     data = pd.read_csv(new_directory + new_fname, delimiter='\t')
     time = data['Time (s)'].values
     current = data['WE(1).Current (A)'].values
-    #potential = data['WE(1).Potential (V)'].values
+    try:
+        potential = data['WE(1).Potential (V)'].values
+    except KeyError:
+        potential = data['Potential applied (V)'].values
     
+    # normalize the time:
+    time = time - time[0]
+
+
+    all_data = {'directory':                    new_directory,
+                'label':                        label,
+                'concentration':                concentration,
+                'condition':                    condition,
+                'scanDown_current':             current,
+                'scanDown_time':                time,
+                'scanDown_potential':           potential,
+                'scanDown_fname':               new_fname}
+
+    self.add_data(label, all_data)
+
+
+
+def add_data_plating(self, new_directory, new_fname, label,condition = '',concentration=''):
+    """
+    Add plating measurement dataa from autlab measurement.
+    Columns names are: [Time (s), WE(1).Potential (V), WE(1).Current (A)]
+
+    Parameters
+    ----------
+    new_directory : string
+        Path to the measurement data.
+    new_fname : string
+        Filename of measurement data.
+    label : string
+        label of measurement.
+
+    Returns
+    -------
+    None.
+
+    """
+    data = pd.read_csv(new_directory + new_fname, delimiter='\t')
+    time = data['Time (s)'].values
+    current = data['WE(1).Current (A)'].values
+    #potential = data['WE(1).Potential (V)'].values
+
     # normalize the time:
     time = time - time[0]
 
@@ -307,6 +351,65 @@ def add_OCP(self, new_directory, new_fname, label,condition = '',concentration='
 
 # # # # test
 def add_data_measurement_device(self, new_directory, new_fname, label, concentration='', condition='', legend_label=''):
+    """
+
+    adds measurement data to the dataframe
+    not clean implementation be aware that there could be problems
+
+    :param new_directory: directory where the data is saved
+    :type new_directory: string
+    :param new_filename: name of the saved data
+    :type new_filename: string
+    :param label: label for the data this is specific for each measurement. But the same for different parts of a measurement (dissultion, plating, measurment)
+    :type label: string
+    :param condition: A condition of this data can be a concentration of a target or another specific condition. It can be used like a label for a group (what is displayed in the plot data).
+    :type condition: string
+    :param legend_label: A legend_label is the combination of a concentration and condition to differentiate plotted data for multiple concentrations and conditions in one plot.
+    :type legend_label: string
+    """
+    data = pd.read_csv(new_directory + new_fname, delimiter='\t')
+    IDs = data['Sequence_id'].unique()
+    plating_data = data[data['Sequence_id'] == IDs[-2]]
+    plating_data.loc[:, 'Time[ms]'] = plating_data['Time[ms]'] - plating_data['Time[ms]'].values[0]
+    #plating_data['Time[ms]'] = plating_data['Time[ms]'] - plating_data['Time[ms]'].values[0]
+    CV_data = data[data['Sequence_id'] == IDs[-1]]
+    CV_data.loc[:,'Time[ms]'] = CV_data['Time[ms]'] - CV_data['Time[ms]'].values[0]
+    # CV_data['Time[ms]'] = CV_data['Time[ms]'] - CV_data['Time[ms]'].values[0]
+
+    try:
+        time = CV_data['Time[ms]'].values
+        potential = CV_data['WE.Potential[mV]'].values * 1e-3 # V
+        current = CV_data['WE.Current[nA]'].values * 1e-9 # A
+        sequence = data['Sequence_id'].values
+        plating_time = plating_data['Time[ms]'].values * 1e-3 # s
+        plating_potential = plating_data['WE.Potential[mV]'].values * 1e-3  # V
+        plating_current = plating_data['WE.Current[nA]'].values * 1e-9  # A
+    except:
+        print('No Standard measurement. -> Columns names differ from [WE.Potential[mV], WE.Current[nA], Sequence_id]')
+        print('Try to import from add_data_measurement_sqv')
+        self.add_data_measurement_sqv(new_directory, new_fname, label, concentration)
+        return
+
+
+    all_data = {'directory': new_directory,
+                'label': label,
+                'concentration': concentration,
+                'condition': condition,
+                'legend_label': legend_label,
+                'measurment_fname': new_fname,
+                'measurement_up_time': time,
+                'measurement_up_current': current,
+                'measurement_up_potential': potential,
+                'plating_current': plating_current,
+                'plating_time': plating_time,
+                'plating_fname': new_fname,
+
+                }
+
+    self.add_data(label, all_data)
+
+
+def add_data_measurement_device_philippe(self, new_directory, new_fname, label, concentration='', condition='', legend_label=''):
     """
 
     adds measurement data to the dataframe

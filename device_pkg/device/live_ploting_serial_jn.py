@@ -9,7 +9,7 @@ import webbrowser
 import os
 
 # Change directory here:
-directory = r'Z:\alex_yves\Experiments_confidential\Jiahui Ni\test'
+directory = r'Z:\alex_yves\Experiments_confidential\_characterization_electrochemistry\240829_YB_imaging'
 
 port_name = find_serial_port()  # Get the serial port dynamically
 
@@ -49,7 +49,7 @@ t_print_sequence_no_values = []
 t_serial_print_values = []
 t_storage_values = []
 stop_application = False
-timestamps = True # Disable if running ADC output data rate higher than 180SPS
+timestamps = False # Disable if running ADC output data rate higher than 180SPS
 def open_browser():
     if not os.environ.get("WERKZEUG_RUN_MAIN"):
         webbrowser.open_new(f"http://localhost:{8050}")

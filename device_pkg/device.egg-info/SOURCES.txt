@@ -1,6 +1,14 @@
 setup.py
+device/BLE_functions.py
+device/Serial_functions.py
 device/__init__.py
-device/live_plotting_device.py
+device/live_ploting_serial.py
+device/live_ploting_serial_jn.py
+device/live_plotting_device_bluetooth.py
+device/live_plotting_device_serial_old.py
+device/plotting BLE.py
+device/print_serial.py
+device/test.py
 device.egg-info/PKG-INFO
 device.egg-info/SOURCES.txt
 device.egg-info/dependency_links.txt
