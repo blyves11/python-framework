@@ -59,7 +59,7 @@ class Autolab_Measurement(): #Autolab Main Class
 
     # Import all methods from other files.
 
-    from ._autolab3_add import (add_data_dissolution, add_data_plating, add_data_scanDown, add_data_scanDown_device,
+    from ._autolab3_add import (add_data_dissolution, add_data_plating, add_data_scanDown, add_data_scanDown_device,add_data_measurement_device_hashtag,
                                  add_data_measurement, add_data,add_data_measurement_device,add_direct, add_cycles, add_OCP)
     from ._autolab3_plots import (plot_dose,plot_bars, plot_measurements,plot_all_measurements, plot_multiple_measurements)
     from ._autolab3_process import (smoothen_data, adjust_for_local_min,find_peak_general, normalize, data_processing,
