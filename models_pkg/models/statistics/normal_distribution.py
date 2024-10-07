@@ -9,7 +9,7 @@ import matplotlib.pylab as plt
 
 
 
-for starting_cv in [0.12]:
+for starting_cv in [0.05,0.12,0.2]:
     cv = []
     s_tot = np.zeros(10000)
 

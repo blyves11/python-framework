@@ -409,6 +409,61 @@ def add_data_measurement_device(self, new_directory, new_fname, label, concentra
     self.add_data(label, all_data)
 
 
+
+def add_data_scanDown_device(self, new_directory, new_fname, label, concentration='', condition='', legend_label=''):
+    """
+
+    adds measurement data to the dataframe
+    not clean implementation be aware that there could be problems
+
+    :param new_directory: directory where the data is saved
+    :type new_directory: string
+    :param new_filename: name of the saved data
+    :type new_filename: string
+    :param label: label for the data this is specific for each measurement. But the same for different parts of a measurement (dissultion, plating, measurment)
+    :type label: string
+    :param condition: A condition of this data can be a concentration of a target or another specific condition. It can be used like a label for a group (what is displayed in the plot data).
+    :type condition: string
+    :param legend_label: A legend_label is the combination of a concentration and condition to differentiate plotted data for multiple concentrations and conditions in one plot.
+    :type legend_label: string
+    """
+    data = pd.read_csv(new_directory + new_fname, delimiter='\t')
+    IDs = data['Sequence_id'].unique()
+    scanDown_data = data[data['Sequence_id'] == IDs[0]]
+    scanDown_data.loc[:, 'Time[ms]'] = scanDown_data['Time[ms]'] - scanDown_data['Time[ms]'].values[0]
+
+
+    try:
+        time = scanDown_data['Time[ms]'].values
+        potential = scanDown_data['WE.Potential[mV]'].values * 1e-3 # V
+        current = scanDown_data['WE.Current[nA]'].values * 1e-9 # A
+
+    except:
+        print('No Standard measurement. -> Columns names differ from [WE.Potential[mV], WE.Current[nA], Sequence_id]')
+        print('Try to import from add_data_measurement_sqv')
+        self.add_data_measurement_sqv(new_directory, new_fname, label, concentration)
+        return
+
+
+    all_data = {'directory':                    new_directory,
+                'label':                        label,
+                'concentration':                concentration,
+                'condition':                    condition,
+                'scanDown_current':             current,
+                'scanDown_time':                time,
+                'scanDown_potential':           potential,
+                'scanDown_fname':               new_fname}
+
+
+    self.add_data(label, all_data)
+
+
+
+
+
+
+
+
 def add_data_measurement_device_philippe(self, new_directory, new_fname, label, concentration='', condition='', legend_label=''):
     """
 
