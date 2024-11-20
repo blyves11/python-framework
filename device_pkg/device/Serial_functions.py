@@ -7,8 +7,13 @@ def find_serial_port():
     port = None
     for p in serial_ports:
         print(p.description)
-        if "Bluetooth" in p.description:
+    for p in serial_ports:
+        print(p.description)
+        # do not take other ports on some computers it selects wrong ports
+        # this line is there to avoid other ports that have been a problem in the past
+        if "Bluetooth" in p.description or "Intel(R)" in p.description or "Prolific" in p.description or "ThinkPad" in p.description:
             continue
+
         if "Serial Device" or "Serielles USB-Gerät" in p.description:
             port = p
             print(f'Using serial port {p.name}')
