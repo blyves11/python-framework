@@ -128,7 +128,12 @@ def save_data():
             data_array = np.column_stack((t_array, WE_potential_array,WE_current_values_array, sequence_id_values_array, CE_potential_values_array ))
 
             header = 'Time[ms]\tWE.Potential[mV]\tWE.Current[nA]\tSequence_id\tCE.Potential[mV]'
-            save_directory = create_next_folder(directory)
+
+            if os.path.isdir(directory):
+                save_directory = create_next_folder(directory)
+
+            else:
+                save_directory = create_next_folder(os.getcwd())
 
             np.savetxt(save_directory + '\CSV.txt', data_array, delimiter='\t', header=header, comments = '')
 
