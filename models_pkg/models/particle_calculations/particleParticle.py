@@ -71,11 +71,41 @@ def percentage_non_singles(T_0,P_1,P_2,K_1,K_2,m_1,m_2):
 
     return (1 - probablility_singlets_1), (1 - probablility_singlets_2)
 
+#4.5 *10^9 * 1000/(6.02214076*10^23)/2/3
+
+K_1=3e-8
+K_2=1.3e-9
+P_1 = 1/3*1e-12
+P_2 = 1/3*1e-12
+
+m_1 = 1200
 
 
+for m_1 in [240,600,840,1200]:
+#for P_1 in [1e-9,100e-12,10e-12,1e-12,0.1e-12]:
+#m_1 = 1200
+# for K_1 in [1e-9,10e-9,100e-9]:
+    m_2 = m_1
+    #P_1=P_1/3
+    #P_2 = P_1
+    #K_2 = K_1
 
+    T_0 = np.logspace(-3,-15,100)
+    plt.plot(T_0,percentage_non_singles(T_0,P_1,P_2,K_1,K_2,m_1,m_2)[0])
+    plt.semilogx()
+plt.show()
 
-
+# K_1=3e-8
+# K_2=1.3e-9
+# P_1 = 1e-12
+# P_2 = 1e-12
+# for m_1 in [240,600,840,1200]:
+#     m_2=m_1
+#     T_0 = np.logspace(-3,-15,100)
+#     plt.plot(T_0,percentage_non_singles(T_0,P_1,P_2,K_1,K_2,m_1,m_2)[0])
+#     plt.semilogx()
+#
+# plt.show()
 #particle particl not mediated binding
 
 fig = plt.figure()

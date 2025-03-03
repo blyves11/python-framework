@@ -48,8 +48,8 @@ def simulate_diffusion(grid_size, L, diffusion_coefficient, dt, num_steps):
     plot_concentration(concentration, L)
 
 # Simulation parameters
-grid_size = 300
-L = 0.2e-3  # Length of the domain in mm
+grid_size = 900
+L = 6e-3  # Length of the domain in mm
 
 #diffusion coefficients:https://www.sciencedirect.com/science/article/pii/S0006349507712444
 #BSA = 7e-11, trito seems to be similar
@@ -59,7 +59,7 @@ L = 0.2e-3  # Length of the domain in mm
 diffusion_coefficient = 1e-9# m2/s. Standard diffusion coefficient of the protein
 dt = 0.01  # s Time step
 
-num_steps = 3000
+num_steps = 600*100
 print('total time [s]: ', dt*num_steps)
 # Run the simulation
 simulate_diffusion(grid_size, L, diffusion_coefficient, dt, num_steps)

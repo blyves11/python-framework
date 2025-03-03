@@ -60,11 +60,11 @@ class Autolab_Measurement(): #Autolab Main Class
     # Import all methods from other files.
 
     from ._autolab3_add import (add_data_dissolution, add_data_plating, add_data_scanDown, add_data_scanDown_device,
-                                 add_data_measurement, add_data,add_data_measurement_device,add_direct, add_cycles, add_OCP)
+                                 add_data_measurement, add_data,add_data_measurement_device,add_direct, add_cycles, add_OCP,add_data_impedance)
     from ._autolab3_plots import (plot_dose,plot_bars, plot_measurements,plot_all_measurements, plot_multiple_measurements)
     from ._autolab3_process import (smoothen_data, adjust_for_local_min,find_peak_general, normalize, data_processing,
                                     cathodic_potential_signal, cathodic_integral, save_raw_data, determine_mean_std,
-                                    compute_weighted_signal, determine_LOD, lin_fit, smoothen_data_butter,pot_shift,adjust_for_local_min2, substract_background)
+                                    compute_weighted_signal, determine_LOD, lin_fit, smoothen_data_butter,pot_shift,adjust_for_local_min2, substract_background, fit_line)
 
 
     def save_df(self, save_dir, df_name):

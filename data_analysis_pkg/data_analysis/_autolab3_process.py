@@ -8,6 +8,7 @@ from .objectives import f1, f2, f3, f12, f23, f123, objective, exp_only, gauss
 import warnings
 import os
 from scipy.signal import butter, filtfilt
+from sklearn.preprocessing import StandardScaler
 
 
 # =============================================================================
@@ -16,7 +17,7 @@ from scipy.signal import butter, filtfilt
 
 
 def data_processing(self, window_size=15, cutoff =0.3, cutoff_evaluate = '', r=0.1, lower_pot = -0.4, interval_time = 0.0244, threshold=0,
-                    standard_cathodic_background_potential = -0.38, normalized_signal_current = 0.05, LOD_fit_args = [0,1]):
+                    standard_cathodic_background_potential = -0.38, normalized_signal_current = 0.05, LOD_fit_args = [0,1], enable_linear_substraction = False, pot_low  = 0.05):
     """
     Preprocesses data by calling smoothen_data, adjust_for_local_min, and normalize, sequentially.
     Then computes the anodic, cathodic, and weighted signal for all data.
@@ -42,12 +43,16 @@ def data_processing(self, window_size=15, cutoff =0.3, cutoff_evaluate = '', r=0
     self.adjust_for_local_min(cutoff=cutoff,x = 'measurement_up_potential', y = 'smooth_measurement_up_current')
     #self.adjust_for_local_min2(x = 'measurement_up_potential', y = 'smooth_measurement_up_current')
     #self.pot_shift('smooth_measurement_up_current')
+    if enable_linear_substraction:
+        linear_substraction(self, pot_low  = pot_low, x = 'measurement_up_potential', y = 'smooth_measurement_up_current')
+
     self.normalize('smooth_measurement_up_current')
 
     # computing anodic and cathodic signalst
     if cutoff_evaluate == '':
         cutoff_evaluate = cutoff
     self.find_peak_general(cutoff=cutoff_evaluate, x = 'measurement_up_potential', y = 'smooth_measurement_up_current')
+
     self.cathodic_integral(x_name = 'measurement_up_potential', y_name = 'normalized_smooth_measurement_up_current',lower_pot=lower_pot, interval_time=interval_time)
     self.cathodic_potential_signal(normalized_signal_current = normalized_signal_current, x_name = 'measurement_up_potential', y_name = 'normalized_smooth_measurement_up_current')
 
@@ -706,6 +711,79 @@ def substract_background(self,data_name):
 
 
 
+def linear_substraction(self, pot_low = 0.05, pot_high = 0.45,x = 'measurement_up_potential', y = 'measurement_up_current',original_bounds = ([0,0], [0.5e-6,0.5e-6])):
+
+
+    current_linSubstract_list = []
+    for idx, stest in self.dataFrame.iterrows():
+        current = stest[y]
+        potential = stest[x]
+        pot_min = stest[x+'_current_min_pp']
+        cur_min = stest[y+'_current_min_pp']
+
+
+        #points for the linerar fit (low is at the lower potential, high is at the higer potential which should be at current minimum)
+
+        if ((pot_min != -1) and (cur_min != -1)):
+            pot_high = pot_min
+
+
+
+        cur_high = current[np.argmin(np.abs(potential-pot_high))]
+
+        cur_low= current[np.argmin(np.abs(potential-pot_low))]
+
+
+        p = self.fit_line(pot_low, cur_low, pot_high, cur_high)
+
+
+
+        #p, conv = curve_fit(self.lin_fit, [pot_low,pot_high], [cur_low,cur_high])
+
+        # # Unscale the parameters
+        # a_unscaled = p[0] * (scaler_y.scale_ / scaler_x.scale_)
+        # b_unscaled = scaler_y.mean_ - a_unscaled * scaler_x.mean_
+
+        # Apply the unscaled parameters to your original data
+        current_bg_analyzed = self.lin_fit(potential,p[0], p[1]) #a_unscaled, b_unscaled)
+        # current_sub_analyzed = current - current_bg_analyzed
+
+        # Assuming 'potential' and 'current' are other data sets you're working with
+        current_bg = self.lin_fit(potential,p[0], p[1])# a_unscaled, b_unscaled)
+        current_sub = current - current_bg
+        current_linSubstract_list.append(current_sub)
+
+        self.dataFrame.at[idx, y] = current_sub
+
+
+        # bounds = (0,1e-6)
+        # p, conv = curve_fit(lin_fit,potential_analyzed,current_analyzed, bounds = bounds)
+        #
+        # #current_bg = lin_fit(potential_analyzed,p[0],p[1])
+        # current_bg_analyzed = lin_fit(potential_analyzed,p[0],p[1])
+        # current_sub_analyzed = current_analyzed-current_bg_analyzed
+        #
+        # current_bg = lin_fit(potential,p[0],p[1])
+        # current_sub = current - current_bg-np.min(current_sub_analyzed)
+        # current_linSubstract_list.append(current_sub)
+        #
+        # plt.plot(potential_analyzed,current_analyzed,label ='data')
+        # plt.plot(potential,current_bg, label = 'bg: '+str(np.round(a_unscaled *1e6,4))+' ' +str(np.round(b_unscaled *1e6,4)))
+        # plt.plot(potential,current_sub, label ='substraced')
+        # plt.xlim([-0.2,0.2])
+        # plt.ylim([np.min(current_sub), 2* np.max(current_analyzed)])
+        # plt.legend()
+        # plt.show()
+
+    data_linSubstract= pd.DataFrame({'linSubstract_'+y: current_linSubstract_list})
+    self.dataFrame = self.dataFrame.join(data_linSubstract)
+
+
+
+
+
+
+
 def lin_fit(self,x,a,b):
     """returns line following a*x + b
 
@@ -721,3 +799,11 @@ def lin_fit(self,x,a,b):
     """
 
     return a * x + b
+
+
+def fit_line(self,x_min, y_min, x_max, y_max):
+    # Calculate the slope (a)
+    a = (y_max - y_min) / (x_max - x_min)
+    # Calculate the intercept (b)
+    b = y_min - a * x_min
+    return a, b

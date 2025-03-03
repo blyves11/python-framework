@@ -459,7 +459,30 @@ def add_data_scanDown_device(self, new_directory, new_fname, label, concentratio
 
 
 
+def add_data_impedance(self, new_directory, new_fname, label, concentration = '', condition = '', legend_label=''):
 
+    data = pd.read_csv(new_directory + new_fname, delimiter='\t')
+    frequency = data['Frequency (Hz)'].values
+    Z_1 = data['Z\' (Ω)'].values
+    Z_2 = data['-Z\'\' (Ω)'].values
+    Z   = data['Z (Ω)'].values
+    phase = data['-Phase (°)'].values
+
+
+
+    all_data = {'directory':                    new_directory,
+                'label':                        label,
+                'legend_label':                 legend_label,
+                'measurment_fname':             new_fname,
+                'concentration':                concentration,
+                'condition':                    condition,
+                'frequency':                    frequency,
+                'Z_1':                          Z_1,
+                'Z_2':                          Z_2,
+                'Z':                            Z,
+                'phase':                        phase}
+
+    self.add_data(label, all_data)
 
 
 

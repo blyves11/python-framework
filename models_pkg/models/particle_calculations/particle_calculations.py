@@ -160,5 +160,23 @@ class Particle_Calculations():
         MP_conc = self.MP_concentration()
         p_conc = MP_conc * cov
         return p_conc
-i
 
+
+
+diameter = 50
+area_particle = surface(diameter)
+print(area_particle)
+BSA_area = 5*5
+
+OD = 10* 5.53/505.5
+
+p = Particle_Calculations()
+p.add_AuNP(diameter, OD)
+
+BSA_per_particle = area_particle/BSA_area
+print(p.gold_concentration())
+BSA_concentration = BSA_per_particle * p.gold_concentration()
+
+
+print(BSA_per_particle)
+print(BSA_concentration)
