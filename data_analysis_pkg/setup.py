@@ -20,7 +20,7 @@ PKGNAME_QUALIFIED = PKGNAME
 MIN_PYTHON_VERSION = (3, )
 
 # what is needed for a user:  pip install -e .
-install_require = ['numpy','matplotlib','scipy', 'pandas','pywt']
+install_require = ['numpy','matplotlib','scipy', 'pandas','PyWavelets']
 # added pywt for wavelet denoising
 # what is needed for a tester:  pip install -e .[test]
 test_require = ['pytest', 'dill', 'tox']

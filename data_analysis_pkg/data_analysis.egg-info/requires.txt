@@ -2,7 +2,7 @@ numpy
 matplotlib
 scipy
 pandas
-pywt
+PyWavelets
 
 [dev]
 pytest
