@@ -269,7 +269,6 @@ def plot_measurements(self, x_name = 'measurement_up_potential', y_name ='measur
             label_color_dict[label] = color_list[index_color]
             index_color = (index_color + 1) % len(color_list)  # avoid going beyond the color list
 
-
         y = self.dataFrame[y_name].values[i]
         x = self.dataFrame[x_name].values[i]
 
