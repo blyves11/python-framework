@@ -72,28 +72,42 @@ def percentage_non_singles(T_0,P_1,P_2,K_1,K_2,m_1,m_2):
     return (1 - probablility_singlets_1), (1 - probablility_singlets_2)
 
 #4.5 *10^9 * 1000/(6.02214076*10^23)/2/3
+#
+# K_1=3e-8
+# K_2=1.3e-9
+# P_1 = 1/3*1e-12
+# P_2 = 1/3*1e-12
+#
+# m_1 = 1200
+#
+#
+# for m_1 in [240,600,840,1200]:
+# #for P_1 in [1e-9,100e-12,10e-12,1e-12,0.1e-12]:
+# #m_1 = 1200
+# # for K_1 in [1e-9,10e-9,100e-9]:
+#     m_2 = m_1
+#     #P_1=P_1/3
+#     #P_2 = P_1
+#     #K_2 = K_1
+#
+#     T_0 = np.logspace(-3,-15,100)
+#     plt.plot(T_0,percentage_non_singles(T_0,P_1,P_2,K_1,K_2,m_1,m_2)[0])
+#     plt.semilogx()
+# plt.show()
 
-K_1=3e-8
-K_2=1.3e-9
-P_1 = 1/3*1e-12
-P_2 = 1/3*1e-12
-
-m_1 = 1200
 
 
-for m_1 in [240,600,840,1200]:
-#for P_1 in [1e-9,100e-12,10e-12,1e-12,0.1e-12]:
-#m_1 = 1200
-# for K_1 in [1e-9,10e-9,100e-9]:
-    m_2 = m_1
-    #P_1=P_1/3
-    #P_2 = P_1
-    #K_2 = K_1
 
-    T_0 = np.logspace(-3,-15,100)
-    plt.plot(T_0,percentage_non_singles(T_0,P_1,P_2,K_1,K_2,m_1,m_2)[0])
-    plt.semilogx()
-plt.show()
+
+
+
+
+
+
+
+
+
+
 
 # K_1=3e-8
 # K_2=1.3e-9
@@ -107,55 +121,55 @@ plt.show()
 #
 # plt.show()
 #particle particl not mediated binding
-
-fig = plt.figure()
-
-P_1 = 1 * 10**(-12)
-P_2 = 10 * 10**(-15)
-K_1 = 30 * 10**-12
-K_2 = 30 * 10**-12
-m_1 = 50
-m_2 = 1000
-K_ns = 10**-9
-
-# T_0 = np.linspace(10**-12,10**-3)
-T_0 = np.logspace(-13,-10,50)
-
-p_s = percentage_non_singles(T_0,P_1,P_2,K_1,K_2,m_1,m_2)
-p_ns = percentage_non_singles_RR(P_1,P_2,K_ns,m_1,m_2)
-#print(p)
-p_s = p_s[0]
-p_ns = p_ns[0]
-print(p_ns)
-# plt.plot(T_0,p_s,label = 's 1000')
-plt.semilogx(T_0,p_s,label = 's 300')
-plt.axhline(p_ns, color = 'C3', label = 'ns 300')
-# plt.plot(T_0,p_ns,label = 's 1200')
-
-
-
-m_old = m_1
-m_1 = 1
-P_1 = P_1 *m_old/m_1
-m_2 = 1000
-
-
-
-
-p_s = percentage_non_singles(T_0,P_1,P_2,K_1,K_2,m_1,m_2)
-p_ns = percentage_non_singles_RR(P_1,P_2,K_ns,m_1,m_2)
-#print(p)
-p_s = p_s[0]
-p_ns = p_ns[0]
-print(p_ns)
-# plt.plot(T_0,p_s,label = 's 100')
-plt.semilogx(T_0,p_s,label = 's 100')
-plt.axhline(p_ns, color = 'C4',label = 'ns 100')
-# plt.plot(T_0,p_ns,label = 's 1200')
-plt.legend()
-plt.show()
-
-
+#
+# fig = plt.figure()
+#
+# P_1 = 1 * 10**(-12)
+# P_2 = 10 * 10**(-15)
+# K_1 = 30 * 10**-12
+# K_2 = 30 * 10**-12
+# m_1 = 50
+# m_2 = 1000
+# K_ns = 10**-9
+#
+# # T_0 = np.linspace(10**-12,10**-3)
+# T_0 = np.logspace(-13,-10,50)
+#
+# p_s = percentage_non_singles(T_0,P_1,P_2,K_1,K_2,m_1,m_2)
+# p_ns = percentage_non_singles_RR(P_1,P_2,K_ns,m_1,m_2)
+# #print(p)
+# p_s = p_s[0]
+# p_ns = p_ns[0]
+# print(p_ns)
+# # plt.plot(T_0,p_s,label = 's 1000')
+# plt.semilogx(T_0,p_s,label = 's 300')
+# plt.axhline(p_ns, color = 'C3', label = 'ns 300')
+# # plt.plot(T_0,p_ns,label = 's 1200')
+#
+#
+#
+# m_old = m_1
+# m_1 = 1
+# P_1 = P_1 *m_old/m_1
+# m_2 = 1000
+#
+#
+#
+#
+# p_s = percentage_non_singles(T_0,P_1,P_2,K_1,K_2,m_1,m_2)
+# p_ns = percentage_non_singles_RR(P_1,P_2,K_ns,m_1,m_2)
+# #print(p)
+# p_s = p_s[0]
+# p_ns = p_ns[0]
+# print(p_ns)
+# # plt.plot(T_0,p_s,label = 's 100')
+# plt.semilogx(T_0,p_s,label = 's 100')
+# plt.axhline(p_ns, color = 'C4',label = 'ns 100')
+# # plt.plot(T_0,p_ns,label = 's 1200')
+# plt.legend()
+# plt.show()
+#
+#
 
 
 ##############################
