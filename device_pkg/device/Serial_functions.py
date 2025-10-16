@@ -17,9 +17,11 @@ def find_serial_port():
         if "Bluetooth" in p.description or "Intel(R)" in p.description or "Prolific" in p.description or "ThinkPad" in p.description or "n/a" in p.description:
             continue
 
-        if (("Serial Device" or "Serielles USB-Gerät" in p.description) or "cu.usbmodem2060355752461" in p.name):
+        if ("Serial Device" or "Serielles USB-Gerät" or "GENERIC_WB55CGUX" in p.description):
             port = p
             print(f'Using serial port name: {p.name} and description: {p.description}')
+            if 'cu.' in p.name:
+                p.name = p.name.replace('cu.', '/dev/tty.')
             return p.name
 
         elif "CH340" in p.description:

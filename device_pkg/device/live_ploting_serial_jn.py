@@ -9,9 +9,10 @@ import webbrowser
 import os
 
 # Change directory here:
-directory = r'Z:\alex_yves\Experiments_confidential\_triple_channel_fluidics\241119_YC_C2MP811_MP818'
+directory = r'/Users/lenahirzel/Library/CloudStorage/OneDrive-HemetronAG/Dateien von Alex Tanno - HemetronData/Experiments_confidential/Lena Hirzel/251015_LH_check_measuring_on_mac'
 
 port_name = find_serial_port()  # Get the serial port dynamically
+print(f'port_name: {port_name}')
 
 # Initialize the Dash app
 app = dash.Dash(__name__)
@@ -22,7 +23,7 @@ app.layout = html.Div(className='row', children=[
     html.Div(children=[
         dcc.Graph(id="graph1", style={'display': 'inline-block'}),
         dcc.Graph(id="graph2", style={'display': 'inline-block'}),
-        # dcc.Graph(id="graph3", style={'display': 'inline-block'}),
+        #dcc.Graph(id="graph3", style={'display': 'inline-block'}),
         #dcc.Graph(id="graph4", style={'display': 'inline-block'}),
 
         dcc.Interval(id='interval', interval=1000, n_intervals=0)
@@ -59,7 +60,8 @@ def read_serial():
     global t_values, WE_potential_values, WE_current_values, stop_application, CE_potential_values, sequence_id_values, stop_application
 
     try:
-        with serial.Serial(port_name, 115200, timeout=2) as ser:
+        with serial.Serial(port_name, 115200, timeout=1, bytesize=serial.EIGHTBITS, parity=serial.PARITY_NONE, stopbits=serial.STOPBITS_ONE, xonxoff=False, rtscts=False, dsrdtr=False, exclusive=True) as ser:
+            ser.reset_input_buffer()
             while not stop_application:
                 line = ser.readline().strip().decode()
                 print(line)

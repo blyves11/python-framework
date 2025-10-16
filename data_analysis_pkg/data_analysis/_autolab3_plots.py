@@ -79,7 +79,7 @@ def plot_bars(self, y, y_label='', save_name='', save_dir = ''):
                     dpi=300)
 
 
-def plot_dose(self, y_name, y_axis_label='', save_name='', analyte_concentration_unit='', save_dir = '', colorscheme = 'individual', png = False):
+def plot_dose(self, y_name, y_axis_label='', save_name='', analyte_concentration_unit='', save_dir = '', colorscheme = 'individual'):
 
     """
     Plot dose-response data points and corresponding error bars.
@@ -122,16 +122,6 @@ def plot_dose(self, y_name, y_axis_label='', save_name='', analyte_concentration
     for cond in self.dataFrame['condition'].unique():
         indices = self.dataFrame.loc[self.dataFrame.condition == cond].index
 
-        if png:
-            figpng, ax = plt.subplots()
-            plt.errorbar(self.dataFrame.loc[self.dataFrame.condition == cond,'concentration'],self.dataFrame.loc[self.dataFrame.condition == cond, y_name+'_mean'],
-                         yerr=self.dataFrame.loc[self.dataFrame.condition == cond, y_name+'_std'],
-                         linestyle = 'None', markersize = 8, elinewidth=1, capthick=1, capsize=6)
-            plt.xlabel('concentration [' + analyte_concentration_unit + ']')
-            plt.ylabel(y_axis_label)
-            plt.axhline(2.47e-8,linestyle = '--',  linewidth = 1, color = 'grey', marker = 'None')
-            figpng.savefig(os.path.join(save_dir, save_name)  + '_dose_errorbar.png',transparent=True, format = 'png', dpi = 300)
-            plt.close()
 
         fig.add_trace(
             go.Scattergl(
@@ -268,6 +258,7 @@ def plot_measurements(self, x_name = 'measurement_up_potential', y_name ='measur
         if label not in label_color_dict:
             label_color_dict[label] = color_list[index_color]
             index_color = (index_color + 1) % len(color_list)  # avoid going beyond the color list
+
 
         y = self.dataFrame[y_name].values[i]
         x = self.dataFrame[x_name].values[i]
@@ -527,6 +518,7 @@ def plot_multiple_measurements(self, x = 'measurement_up_potential', y ='measure
         save_dir = self.dataFrame['directory'].values[0]
     fig.savefig(os.path.join(save_dir, save_name) + '.png', format = 'png', dpi = 300, transparent=transparent)
     plt.close()
+
 
 
 

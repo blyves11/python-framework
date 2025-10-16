@@ -14,10 +14,10 @@ def levenes_test(data_1, data_2):
 
 
 
-#sample_size_array = np.arange(4,40,12)
-sample_size_array = [24]
-coeficient_of_variation_1 = 0.1
-coeficient_of_variation_2 = 0.2
+sample_size_array = np.arange(10,21,10) #4,40,12
+sample_size_array = [10]
+coeficient_of_variation_1 = 0.03 #0.1
+coeficient_of_variation_2 = 0.12 #0.3
 alpha_array = np.linspace(0.01,0.05,20)
 Power = []
 # for alpha in alpha_array:
@@ -74,6 +74,7 @@ for sample_size in sample_size_array:
 
 
         Power.append(np.size(test_results[test_results < alpha])/number_of_test)
+        print(test_results)
 
 
     plt.plot(alpha_array,1-np.asarray(Power), label = sample_size)
