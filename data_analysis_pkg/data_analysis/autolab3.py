@@ -87,17 +87,17 @@ def make_lists(entries, folder_in_label, analyte_concentration_unit ):
     condition_list = []
     concentration_list_log = []
     legend_label_list = []
-    for entry in entries:
-        folder_list.append(entry[0])
-        concentration_list.append(entry[1])
-        condition_list.append(entry[2])
-        if entry[2] == 0:
+    for entry in entries:   #entry can contain 3 or 4 elements (without & with other paths)
+        folder_list.append(entry[len(entry)-3])
+        concentration_list.append(entry[len(entry)-2])
+        condition_list.append(entry[len(entry)-1])
+        if entry[len(entry)-1] == 0:
             concentration_list_log.append(0.001)
         else:
-            concentration_list_log.append(entry[1])
+            concentration_list_log.append(entry[len(entry)-2])
         if folder_in_label==True:
-            legend_label_list.append(str(entry[1]) + ' ' + analyte_concentration_unit + ' - ' + entry[2] + ' folder ' + str(entry[0]))
+            legend_label_list.append(str(entry[len(entry)-2]) + ' ' + analyte_concentration_unit + ' - ' + entry[len(entry)-1] + ' folder ' + str(entry[len(entry)-3]))
         else:
-            legend_label_list.append(str(entry[1]) + ' ' + analyte_concentration_unit + ' - ' + entry[2])
+            legend_label_list.append(str(entry[len(entry)-2]) + ' ' + analyte_concentration_unit + ' - ' + entry[len(entry)-1])
 
     return legend_label_list, concentration_list, concentration_list_log, condition_list, folder_list,

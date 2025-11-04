@@ -7,9 +7,26 @@ from serial.serialutil import SerialException
 import numpy as np
 import webbrowser
 import os
+import json
 
 # Change directory here:
 directory = r'/Users/lenahirzel/Library/CloudStorage/OneDrive-HemetronAG/Dateien von Alex Tanno - HemetronData/Experiments_confidential/Lena Hirzel/251015_LH_check_measuring_on_mac'
+
+# Add measurement info
+experiment_settings = {
+    "experiment_date": "2025-10-17",
+    "operator_name": "Lena",
+    "plating_potential_mV": -1200,
+    "analyte": "CRP",
+    "concentration_ug/ml": 0,
+    "AuNP_info": "batch xy ,Ab density xy, vol-ratio x",
+    "MP_info": "batch xy, Ab density xy, vol ratio x",
+    "KCl_conc_M": 1,
+    "KI_conc_M": 1,
+    "I2_conc_M": 1,
+    "measurement_device": "Device 8",
+    "notes": "Testing measurement settings saving"
+}
 
 port_name = find_serial_port()  # Get the serial port dynamically
 print(f'port_name: {port_name}')
@@ -51,6 +68,7 @@ t_serial_print_values = []
 t_storage_values = []
 stop_application = False
 timestamps = False # Disable if running ADC output data rate higher than 180SPS
+
 def open_browser():
     if not os.environ.get("WERKZEUG_RUN_MAIN"):
         webbrowser.open_new(f"http://localhost:{8050}")
@@ -92,6 +110,14 @@ def read_serial():
     except (UnicodeDecodeError, NameError, SerialException):
         pass
 
+def save_experiment_settings(settings, folder_path):
+    """
+    Saves experimental settings as a JSON file in the given folder.
+    """
+    settings_path = os.path.join(folder_path, "settings.json")
+    with open(settings_path, "w") as f:
+        json.dump(settings, f, indent=4)
+    print(f"Settings saved to {settings_path}")
 
 def create_next_folder(directory):
     # Get list of folders
@@ -138,6 +164,7 @@ def save_data():
                 save_directory = create_next_folder(os.getcwd())
 
             np.savetxt(save_directory + '\CSV.txt', data_array, delimiter='\t', header=header, comments = '')
+            save_experiment_settings(experiment_settings, save_directory)
 
             # timestamp arrays
             if timestamps:
